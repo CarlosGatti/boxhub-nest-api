@@ -1,0 +1,62 @@
+import { Field } from '@nestjs/graphql';
+import { InputType } from '@nestjs/graphql';
+import { IntFilter } from '../prisma/int-filter.input';
+import { StringFilter } from '../prisma/string-filter.input';
+import { JsonFilter } from '../prisma/json-filter.input';
+import { FloatFilter } from '../prisma/float-filter.input';
+import { EnumDataAuditFieldClassificationFilter } from '../prisma/enum-data-audit-field-classification-filter.input';
+import { BoolNullableFilter } from '../prisma/bool-nullable-filter.input';
+import { StringNullableFilter } from '../prisma/string-nullable-filter.input';
+import { DateTimeFilter } from '../prisma/date-time-filter.input';
+
+@InputType()
+export class DataAuditSchemaFieldScalarWhereInput {
+
+    @Field(() => [DataAuditSchemaFieldScalarWhereInput], {nullable:true})
+    AND?: Array<DataAuditSchemaFieldScalarWhereInput>;
+
+    @Field(() => [DataAuditSchemaFieldScalarWhereInput], {nullable:true})
+    OR?: Array<DataAuditSchemaFieldScalarWhereInput>;
+
+    @Field(() => [DataAuditSchemaFieldScalarWhereInput], {nullable:true})
+    NOT?: Array<DataAuditSchemaFieldScalarWhereInput>;
+
+    @Field(() => IntFilter, {nullable:true})
+    id?: IntFilter;
+
+    @Field(() => IntFilter, {nullable:true})
+    auditRunId?: IntFilter;
+
+    @Field(() => StringFilter, {nullable:true})
+    fieldPath?: StringFilter;
+
+    @Field(() => JsonFilter, {nullable:true})
+    detectedTypes?: JsonFilter;
+
+    @Field(() => IntFilter, {nullable:true})
+    occurrenceCount?: IntFilter;
+
+    @Field(() => FloatFilter, {nullable:true})
+    profileCoverage?: FloatFilter;
+
+    @Field(() => EnumDataAuditFieldClassificationFilter, {nullable:true})
+    classification?: EnumDataAuditFieldClassificationFilter;
+
+    @Field(() => BoolNullableFilter, {nullable:true})
+    expectedPublic?: BoolNullableFilter;
+
+    @Field(() => BoolNullableFilter, {nullable:true})
+    academyUseful?: BoolNullableFilter;
+
+    @Field(() => StringNullableFilter, {nullable:true})
+    sampleValueMasked?: StringNullableFilter;
+
+    @Field(() => StringNullableFilter, {nullable:true})
+    notes?: StringNullableFilter;
+
+    @Field(() => DateTimeFilter, {nullable:true})
+    createdAt?: DateTimeFilter;
+
+    @Field(() => DateTimeFilter, {nullable:true})
+    updatedAt?: DateTimeFilter;
+}

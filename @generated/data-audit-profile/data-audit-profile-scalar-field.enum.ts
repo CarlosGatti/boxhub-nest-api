@@ -1,0 +1,45 @@
+import { registerEnumType } from '@nestjs/graphql';
+
+export enum DataAuditProfileScalarFieldEnum {
+    id = "id",
+    auditRunId = "auditRunId",
+    sourceProfileId = "sourceProfileId",
+    sourceUserId = "sourceUserId",
+    slug = "slug",
+    firstName = "firstName",
+    lastName = "lastName",
+    displayName = "displayName",
+    agentType = "agentType",
+    agencyName = "agencyName",
+    yearsInBusiness = "yearsInBusiness",
+    yearsInArea = "yearsInArea",
+    contractsCompleted = "contractsCompleted",
+    states = "states",
+    cities = "cities",
+    clientSpecializations = "clientSpecializations",
+    propertyTypes = "propertyTypes",
+    pricePoints = "pricePoints",
+    loanTypes = "loanTypes",
+    certifications = "certifications",
+    documentReferenceCount = "documentReferenceCount",
+    isPublic = "isPublic",
+    isVerified = "isVerified",
+    verificationStatus = "verificationStatus",
+    isProfileComplete = "isProfileComplete",
+    profileCompleteness = "profileCompleteness",
+    hasEmail = "hasEmail",
+    hasPhone = "hasPhone",
+    hasVerificationNote = "hasVerificationNote",
+    hasVerifiedBy = "hasVerifiedBy",
+    hasDocumentReferences = "hasDocumentReferences",
+    hasTokenLikeFields = "hasTokenLikeFields",
+    sourceCreatedAt = "sourceCreatedAt",
+    sourceUpdatedAt = "sourceUpdatedAt",
+    normalizedPayload = "normalizedPayload",
+    payloadHash = "payloadHash",
+    createdAt = "createdAt",
+    updatedAt = "updatedAt"
+}
+
+
+registerEnumType(DataAuditProfileScalarFieldEnum, { name: 'DataAuditProfileScalarFieldEnum', description: undefined })

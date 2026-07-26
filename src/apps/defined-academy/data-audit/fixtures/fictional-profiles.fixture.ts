@@ -1,0 +1,150 @@
+/**
+ * Fictional fixtures for Data Audit Lab tests.
+ * Do not include production personal data.
+ */
+export const fictionalPublicProfiles: Record<string, unknown>[] = [
+  {
+    id: 'agent-1001',
+    slug: 'alex-rivera',
+    firstName: 'Alex',
+    lastName: 'Rivera',
+    isPublic: true,
+    isVerified: true,
+    verificationStatus: 'APPROVED',
+    isProfileComplete: true,
+    profileCompleteness: 90,
+    city: 'Denver',
+    state: 'CO',
+    agentType: { name: 'Agent' },
+    fieldValues: [
+      { textValue: 'Alex', field: { slug: 'first_name' } },
+      { textValue: 'Rivera', field: { slug: 'last_name' } },
+      { textValue: 'Peak Realty', field: { slug: 'agency_name' } },
+      { numberValue: 5, field: { slug: 'years_in_business' } },
+      { numberValue: 12, field: { slug: 'contracts_completed' } },
+      { jsonValue: ['First-time buyers'], field: { slug: 'client_specialization' } },
+      { jsonValue: ['Single family'], field: { slug: 'property_type' } },
+    ],
+  },
+  {
+    id: 'lender-2001',
+    slug: 'blake-chen',
+    firstName: 'Blake',
+    lastName: 'Chen',
+    isPublic: true,
+    isVerified: true,
+    verificationStatus: 'APPROVED',
+    isProfileComplete: true,
+    profileCompleteness: 80,
+    agentType: { name: 'Lender' },
+    fieldValues: [
+      { textValue: 'Summit Lending', field: { slug: 'agency_name' } },
+      { numberValue: 8, field: { slug: 'years_in_business' } },
+      { jsonValue: ['VA'], field: { slug: 'loan_type' } },
+    ],
+  },
+  {
+    id: 'agent-1002',
+    slug: 'casey-incomplete',
+    firstName: 'Casey',
+    lastName: 'Incomplete',
+    isPublic: true,
+    isVerified: false,
+    isProfileComplete: false,
+    profileCompleteness: 0,
+    agentType: { name: 'Agent' },
+    fieldValues: [
+      { textValue: 'Casey', field: { slug: 'first_name' } },
+      { textValue: 'Incomplete', field: { slug: 'last_name' } },
+      { textValue: 'CO', field: { slug: 'state' } },
+      { textValue: 'Boulder', field: { slug: 'city' } },
+      { textValue: 'Trail Homes', field: { slug: 'agency_name' } },
+      { numberValue: 2, field: { slug: 'years_in_business' } },
+      { numberValue: 3, field: { slug: 'contracts_completed' } },
+      { jsonValue: ['Relocation'], field: { slug: 'client_specialization' } },
+    ],
+  },
+  {
+    id: 'agent-1003',
+    slug: 'dana-name-conflict',
+    firstName: 'Dana',
+    lastName: 'West',
+    isPublic: true,
+    agentType: { name: 'Agent' },
+    fieldValues: [
+      { textValue: 'Danielle', field: { slug: 'first_name' } },
+      { textValue: 'Weston', field: { slug: 'last_name' } },
+    ],
+  },
+  {
+    id: 'agent-1004',
+    slug: 'erin-exposed',
+    firstName: 'Erin',
+    lastName: 'Exposed',
+    isPublic: true,
+    phone: '7195550101',
+    user: { id: 44, email: 'erin.exposed@example.com' },
+    agentType: { name: 'Agent' },
+    fieldValues: [
+      { textValue: '7195550199', field: { slug: 'phone_number' } },
+    ],
+  },
+  {
+    id: 'agent-1005',
+    slug: 'fran-notes',
+    firstName: 'Fran',
+    lastName: 'Notes',
+    isPublic: true,
+    verificationNote: 'Internal review pending',
+    verifiedBy: { id: 9, name: 'Staff Reviewer' },
+    agentType: { name: 'Agent' },
+    fieldValues: [],
+  },
+  {
+    id: 'agent-1006',
+    slug: 'gabe-docs',
+    firstName: 'Gabe',
+    lastName: 'Docs',
+    isPublic: true,
+    agentType: { name: 'Agent' },
+    fieldValues: [
+      {
+        jsonValue: [{ url: 'https://example.com/files/license.pdf', name: 'License' }],
+        field: { slug: 'documents' },
+      },
+    ],
+  },
+  {
+    id: 'agent-1007',
+    slug: 'hugo-token',
+    firstName: 'Hugo',
+    lastName: 'Token',
+    isPublic: true,
+    testimonialToken: 'abcd1234efgh5678ijkl',
+    agentType: { name: 'Agent' },
+    fieldValues: [],
+  },
+  {
+    id: 'agent-1008',
+    slug: 'ivy-private',
+    firstName: 'Ivy',
+    lastName: 'Private',
+    isPublic: false,
+    isVerified: true,
+    verificationStatus: 'PENDING',
+    agentType: { name: 'Agent' },
+    fieldValues: [],
+  },
+];
+
+export const nestedListPayload = {
+  success: true,
+  data: {
+    data: fictionalPublicProfiles.slice(0, 2),
+  },
+};
+
+export const flatListPayload = {
+  success: true,
+  data: fictionalPublicProfiles.slice(0, 2),
+};

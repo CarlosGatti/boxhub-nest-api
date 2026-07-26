@@ -15,9 +15,10 @@ import { DefinedAcademyCareerService } from './defined-academy-career.service';
 import { DefinedAcademyCareerPublicResolver } from './defined-academy-career-public.resolver';
 import { DefinedAcademyCareerLearnerResolver } from './defined-academy-career-learner.resolver';
 import { DefinedAcademyCareerResolver } from './defined-academy-career.resolver';
+import { DataAuditModule } from './data-audit/data-audit.module';
 
 @Module({
-  imports: [AuthModule],
+  imports: [AuthModule, DataAuditModule],
   controllers: [DefinedAcademyUploadController],
   providers: [
     DefinedAcademyService,
@@ -42,6 +43,7 @@ import { DefinedAcademyCareerResolver } from './defined-academy-career.resolver'
     DefinedAcademyLearnerService,
     DefinedAcademyAnalyticsService,
     DefinedAcademyCareerService,
+    DataAuditModule,
   ],
 })
 export class DefinedAcademyModule {}

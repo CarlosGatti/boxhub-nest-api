@@ -2556,3 +2556,207 @@ model DefinedAcademyUserCareerStageCompletion {
   @@index([profileId])
   @@index([stageId])
 }
+
+// ---------------------------------------------------------------------------
+// Data Audit Lab (internal admin) — isolated, removable
+// ---------------------------------------------------------------------------
+
+enum DataAuditRunStatus {
+  PENDING
+  RUNNING
+  COMPLETED
+  FAILED
+}
+
+enum DataAuditFindingCategory {
+  DATA_CONFLICT
+  MISSING_DATA
+  DUPLICATE
+  INVALID_FORMAT
+  VISIBILITY_MISMATCH
+  SCHEMA_DRIFT
+  PUBLIC_DATA_EXPOSURE
+  POTENTIAL_SECURITY_EXPOSURE
+}
+
+enum DataAuditFindingSeverity {
+  INFO
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum DataAuditFindingStatus {
+  OPEN
+  REVIEWED
+  ACCEPTED_RISK
+  FALSE_POSITIVE
+  FIXED
+}
+
+enum DataAuditFieldClassification {
+  PUBLIC
+  PERSONAL
+  INTERNAL
+  SENSITIVE
+  SECURITY_RELEVANT
+  UNKNOWN
+}
+
+model DataAuditRun {
+  id                    Int                 @id @default(autoincrement())
+  status                DataAuditRunStatus  @default(PENDING)
+  source                String              @default("REQUEST_PUBLIC_API")
+  sourceBaseUrl         String?
+  startedAt             DateTime?
+  completedAt           DateTime?
+  failedAt              DateTime?
+  requestedByUserId     Int?
+  requestCount          Int                 @default(0)
+  profileCount          Int                 @default(0)
+  agentCount            Int                 @default(0)
+  lenderCount           Int                 @default(0)
+  newProfileCount       Int                 @default(0)
+  changedProfileCount   Int                 @default(0)
+  removedProfileCount   Int                 @default(0)
+  discrepancyCount      Int                 @default(0)
+  exposureFindingCount  Int                 @default(0)
+  schemaFieldCount      Int                 @default(0)
+  errorMessage          String?
+  overviewMetrics       Json?
+  contentInsights       Json?
+  createdAt             DateTime            @default(now())
+  updatedAt             DateTime            @updatedAt
+
+  snapshots    DataAuditSnapshot[]
+  profiles     DataAuditProfile[]
+  schemaFields DataAuditSchemaField[]
+  findings     DataAuditFinding[]
+
+  @@index([status])
+  @@index([createdAt])
+  @@index([requestedByUserId])
+}
+
+model DataAuditSnapshot {
+  id               Int      @id @default(autoincrement())
+  auditRunId       Int
+  sourceEndpoint   String
+  sourceRecordId   String?
+  sourceRecordType String?
+  payloadHash      String
+  rawPayload       Json
+  fetchedAt        DateTime @default(now())
+  createdAt        DateTime @default(now())
+
+  auditRun DataAuditRun @relation(fields: [auditRunId], references: [id], onDelete: Cascade)
+
+  @@index([auditRunId])
+  @@index([sourceRecordId])
+  @@index([payloadHash])
+}
+
+model DataAuditProfile {
+  id                     Int      @id @default(autoincrement())
+  auditRunId             Int
+  sourceProfileId        String
+  sourceUserId           String?
+  slug                   String?
+  firstName              String?
+  lastName               String?
+  displayName            String?
+  agentType              String?
+  agencyName             String?
+  yearsInBusiness        Float?
+  yearsInArea            Float?
+  contractsCompleted     Float?
+  states                 Json?
+  cities                 Json?
+  clientSpecializations  Json?
+  propertyTypes          Json?
+  pricePoints            Json?
+  loanTypes              Json?
+  certifications         Json?
+  documentReferenceCount Int      @default(0)
+  isPublic               Boolean?
+  isVerified             Boolean?
+  verificationStatus     String?
+  isProfileComplete      Boolean?
+  profileCompleteness    Float?
+  hasEmail               Boolean  @default(false)
+  hasPhone               Boolean  @default(false)
+  hasVerificationNote    Boolean  @default(false)
+  hasVerifiedBy          Boolean  @default(false)
+  hasDocumentReferences  Boolean  @default(false)
+  hasTokenLikeFields     Boolean  @default(false)
+  sourceCreatedAt        DateTime?
+  sourceUpdatedAt        DateTime?
+  normalizedPayload      Json?
+  payloadHash            String
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  auditRun DataAuditRun       @relation(fields: [auditRunId], references: [id], onDelete: Cascade)
+  findings DataAuditFinding[]
+
+  @@index([auditRunId])
+  @@index([sourceProfileId])
+  @@index([slug])
+  @@index([agentType])
+  @@index([auditRunId, agentType])
+}
+
+model DataAuditSchemaField {
+  id                Int                          @id @default(autoincrement())
+  auditRunId        Int
+  fieldPath         String
+  detectedTypes     Json
+  occurrenceCount   Int                          @default(0)
+  profileCoverage   Float                        @default(0)
+  classification    DataAuditFieldClassification @default(UNKNOWN)
+  expectedPublic    Boolean?
+  academyUseful     Boolean?
+  sampleValueMasked String?
+  notes             String?
+  createdAt         DateTime                     @default(now())
+  updatedAt         DateTime                     @updatedAt
+
+  auditRun DataAuditRun @relation(fields: [auditRunId], references: [id], onDelete: Cascade)
+
+  @@unique([auditRunId, fieldPath])
+  @@index([auditRunId])
+  @@index([classification])
+}
+
+model DataAuditFinding {
+  id               Int                      @id @default(autoincrement())
+  auditRunId       Int
+  profileId        Int?
+  category         DataAuditFindingCategory
+  severity         DataAuditFindingSeverity
+  status           DataAuditFindingStatus   @default(OPEN)
+  ruleCode         String
+  title            String
+  description      String
+  fieldPath        String?
+  expectedValue    Json?
+  actualValue      Json?
+  evidence         Json?
+  recommendation   String?
+  reviewedByUserId Int?
+  reviewedAt       DateTime?
+  reviewNote       String?
+  createdAt        DateTime                 @default(now())
+  updatedAt        DateTime                 @updatedAt
+
+  auditRun DataAuditRun      @relation(fields: [auditRunId], references: [id], onDelete: Cascade)
+  profile  DataAuditProfile? @relation(fields: [profileId], references: [id], onDelete: SetNull)
+
+  @@index([auditRunId])
+  @@index([profileId])
+  @@index([category])
+  @@index([severity])
+  @@index([status])
+  @@index([ruleCode])
+}
