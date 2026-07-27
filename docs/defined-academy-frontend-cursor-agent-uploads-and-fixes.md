@@ -17,6 +17,7 @@ In **`boxhub-nest-api`**:
 | Doc | Purpose |
 |-----|---------|
 | [`defined-academy-uploads.md`](./defined-academy-uploads.md) | REST upload endpoints |
+| [`defined-academy-frontend-cursor-agent-user-avatar-upload.md`](./defined-academy-frontend-cursor-agent-user-avatar-upload.md) | User profile photo (`/uploads/avatars`) |
 | [`DEFINED_ACADEMY_FRONTEND_IMPLEMENTATION_REPORT.md`](./DEFINED_ACADEMY_FRONTEND_IMPLEMENTATION_REPORT.md) | GraphQL API |
 | [`defined-academy-frontend-cursor-agent.md`](./defined-academy-frontend-cursor-agent.md) | Phase 1 routes & flows |
 | [`defined-auth-contract-for-frontend.md`](./defined-auth-contract-for-frontend.md) | JWT auth |
