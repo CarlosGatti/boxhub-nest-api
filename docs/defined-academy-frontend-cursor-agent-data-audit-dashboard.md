@@ -1,6 +1,9 @@
 # Cursor Agent Script — Data Audit Lab Dashboard (Frontend UX)
 
-Use this in the **RE-Quest Academy frontend repo** (`request-academy.vercel.app` or equivalent) to refactor the **Data Audit Lab** dashboard visualizations.
+> **Full implementation script (API + share links + charts):**  
+> [`defined-academy-frontend-cursor-agent-data-audit.md`](./defined-academy-frontend-cursor-agent-data-audit.md)
+
+Use this doc for **chart/card UX detail** when refactoring distribution cards on `/admin/data-audit`.
 
 Backend lives in **`boxhub-nest-api`** → `src/apps/defined-academy/data-audit/`.
 
