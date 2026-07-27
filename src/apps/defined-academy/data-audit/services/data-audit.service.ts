@@ -17,6 +17,7 @@ import {
   humanizeLabel,
 } from '../utils/display.util';
 import { extractAvatarFromNormalizedPayload } from '../utils/avatar.util';
+import { buildGeoMapPayload } from '../utils/geo-map.util';
 import { ContentInsightsService } from './content-insights.service';
 import { ProfileNormalizerService } from './profile-normalizer.service';
 import { RequestPublicApiService } from './request-public-api.service';
@@ -680,6 +681,15 @@ export class DataAuditService {
         return Boolean(payload.avatarPath || payload.avatarUrl);
       }).length;
 
+      const availableCount = normalized.filter((p) => p.isAvailable === true)
+        .length;
+      const unavailableCount = normalized.filter(
+        (p) => p.isAvailable === false,
+      ).length;
+      const availabilityUnknown = normalized.filter(
+        (p) => p.isAvailable == null,
+      ).length;
+
       const overviewMetrics = {
         totalProfiles: normalized.length,
         agents: agentCount,
@@ -688,6 +698,11 @@ export class DataAuditService {
         profilesMissingAvatar: normalized.length - profilesWithAvatar,
         verified: normalized.filter((p) => p.isVerified).length,
         publicProfiles: normalized.filter((p) => p.isPublic !== false).length,
+        privateProfiles: normalized.filter((p) => p.isPublic === false).length,
+        available: availableCount,
+        unavailable: unavailableCount,
+        availabilityUnknown,
+        featured: normalized.filter((p) => p.isFeatured === true).length,
         incomplete: normalized.filter((p) => p.isProfileComplete === false)
           .length,
         emailExposed: normalized.filter((p) => p.hasEmail).length,
@@ -702,6 +717,12 @@ export class DataAuditService {
         ).length,
         schemaAdded,
         schemaRemoved,
+        sourceScope: {
+          endpoint: '/agents',
+          listedProfiles: normalized.length,
+          note:
+            'Counts reflect only profiles returned by the public RE-Quest /agents listing. Private, deleted, or admin-only accounts are not included — re-running the audit will not change totals unless that public listing changes.',
+        },
         distributions: buildDistributions(normalized, [
           ...discrepancy,
           ...exposure,
@@ -854,9 +875,86 @@ function buildDistributions(
     ),
     propertyTypes: countMap(profiles.flatMap((p) => p.propertyTypes)),
     cities: countMap(profiles.flatMap((p) => p.cities)),
+    availability: countMap(
+      profiles.map((p) => {
+        if (p.isAvailable === true) return 'Available (active)';
+        if (p.isAvailable === false) return 'Unavailable (inactive)';
+        return 'Unknown';
+      }),
+    ),
+    verificationStatus: countMap(
+      profiles.map((p) => p.verificationStatus || 'Unknown'),
+    ),
+    subscriptionStatus: countMap(
+      profiles.map((p) => p.subscriptionStatus || 'None / unknown'),
+    ),
     findingsBySeverity: countMap(findings.map((f) => f.severity)),
     findingsBySeverityDetail,
     findingsCountingNote:
       'Each number is a count of individual rule findings from the latest audit — not unique profiles. One profile can generate multiple findings.',
+    /** New RE-Quest professionals by calendar month (source createdAt). */
+    newRegistrationsByMonth: buildNewRegistrationsByMonth(profiles),
+    /** Map pins for demographic visualization (API coords or city lookup). */
+    geoMap: buildGeoMapPayload(profiles),
+  };
+}
+
+const MONTH_LABELS = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+] as const;
+
+function buildNewRegistrationsByMonth(
+  profiles: ReturnType<ProfileNormalizerService['normalize']>[],
+) {
+  const byYearMonth = new Map<number, number[]>();
+
+  for (const profile of profiles) {
+    const created = profile.sourceCreatedAt;
+    if (!created || Number.isNaN(created.getTime())) continue;
+    const year = created.getUTCFullYear();
+    const monthIndex = created.getUTCMonth(); // 0–11
+    if (!byYearMonth.has(year)) {
+      byYearMonth.set(year, Array.from({ length: 12 }, () => 0));
+    }
+    const counts = byYearMonth.get(year)!;
+    counts[monthIndex] += 1;
+  }
+
+  const availableYears = [...byYearMonth.keys()].sort((a, b) => b - a);
+  const byYear: Record<
+    string,
+    Array<{ month: number; label: string; count: number }>
+  > = {};
+
+  for (const year of availableYears) {
+    const counts = byYearMonth.get(year)!;
+    byYear[String(year)] = MONTH_LABELS.map((label, index) => ({
+      month: index + 1,
+      label,
+      count: counts[index] ?? 0,
+    }));
+  }
+
+  const defaultYear =
+    availableYears[0] ?? new Date().getUTCFullYear();
+
+  return {
+    availableYears,
+    defaultYear,
+    byYear,
+    missingCreatedAt: profiles.filter(
+      (p) => !p.sourceCreatedAt || Number.isNaN(p.sourceCreatedAt.getTime()),
+    ).length,
   };
 }

@@ -2633,10 +2633,36 @@ model DataAuditRun {
   profiles     DataAuditProfile[]
   schemaFields DataAuditSchemaField[]
   findings     DataAuditFinding[]
+  shares       DataAuditShare[]
 
   @@index([status])
   @@index([createdAt])
   @@index([requestedByUserId])
+}
+
+model DataAuditShare {
+  id               Int       @id @default(autoincrement())
+  auditRunId       Int
+  token            String    @unique
+  title            String    @default("RE-Quest Data Quality Briefing")
+  recipientName    String?
+  personalMessage  String?
+  inviteCtaLabel   String?   @default("Explore RE-Quest Academy")
+  invitePath       String?   @default("/register")
+  reportPayload    Json
+  createdByUserId  Int?
+  viewCount        Int       @default(0)
+  lastViewedAt     DateTime?
+  expiresAt        DateTime?
+  revokedAt        DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  auditRun DataAuditRun @relation(fields: [auditRunId], references: [id], onDelete: Cascade)
+
+  @@index([auditRunId])
+  @@index([createdAt])
+  @@index([expiresAt])
 }
 
 model DataAuditSnapshot {

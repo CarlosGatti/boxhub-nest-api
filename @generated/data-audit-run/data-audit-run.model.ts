@@ -8,6 +8,7 @@ import { DataAuditSnapshot } from '../data-audit-snapshot/data-audit-snapshot.mo
 import { DataAuditProfile } from '../data-audit-profile/data-audit-profile.model';
 import { DataAuditSchemaField } from '../data-audit-schema-field/data-audit-schema-field.model';
 import { DataAuditFinding } from '../data-audit-finding/data-audit-finding.model';
+import { DataAuditShare } from '../data-audit-share/data-audit-share.model';
 import { DataAuditRunCount } from './data-audit-run-count.output';
 
 @ObjectType()
@@ -93,6 +94,9 @@ export class DataAuditRun {
 
     @Field(() => [DataAuditFinding], {nullable:true})
     findings?: Array<DataAuditFinding>;
+
+    @Field(() => [DataAuditShare], {nullable:true})
+    shares?: Array<DataAuditShare>;
 
     @Field(() => DataAuditRunCount, {nullable:false})
     _count?: DataAuditRunCount;

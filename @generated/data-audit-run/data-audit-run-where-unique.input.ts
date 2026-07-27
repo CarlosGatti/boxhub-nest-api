@@ -14,6 +14,7 @@ import { DataAuditSnapshotListRelationFilter } from '../data-audit-snapshot/data
 import { DataAuditProfileListRelationFilter } from '../data-audit-profile/data-audit-profile-list-relation-filter.input';
 import { DataAuditSchemaFieldListRelationFilter } from '../data-audit-schema-field/data-audit-schema-field-list-relation-filter.input';
 import { DataAuditFindingListRelationFilter } from '../data-audit-finding/data-audit-finding-list-relation-filter.input';
+import { DataAuditShareListRelationFilter } from '../data-audit-share/data-audit-share-list-relation-filter.input';
 
 @InputType()
 export class DataAuditRunWhereUniqueInput {
@@ -107,4 +108,7 @@ export class DataAuditRunWhereUniqueInput {
 
     @Field(() => DataAuditFindingListRelationFilter, {nullable:true})
     findings?: DataAuditFindingListRelationFilter;
+
+    @Field(() => DataAuditShareListRelationFilter, {nullable:true})
+    shares?: DataAuditShareListRelationFilter;
 }

@@ -6,6 +6,7 @@ import { DataAuditSnapshotOrderByRelationAggregateInput } from '../data-audit-sn
 import { DataAuditProfileOrderByRelationAggregateInput } from '../data-audit-profile/data-audit-profile-order-by-relation-aggregate.input';
 import { DataAuditSchemaFieldOrderByRelationAggregateInput } from '../data-audit-schema-field/data-audit-schema-field-order-by-relation-aggregate.input';
 import { DataAuditFindingOrderByRelationAggregateInput } from '../data-audit-finding/data-audit-finding-order-by-relation-aggregate.input';
+import { DataAuditShareOrderByRelationAggregateInput } from '../data-audit-share/data-audit-share-order-by-relation-aggregate.input';
 
 @InputType()
 export class DataAuditRunOrderByWithRelationInput {
@@ -90,4 +91,7 @@ export class DataAuditRunOrderByWithRelationInput {
 
     @Field(() => DataAuditFindingOrderByRelationAggregateInput, {nullable:true})
     findings?: DataAuditFindingOrderByRelationAggregateInput;
+
+    @Field(() => DataAuditShareOrderByRelationAggregateInput, {nullable:true})
+    shares?: DataAuditShareOrderByRelationAggregateInput;
 }

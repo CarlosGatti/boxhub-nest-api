@@ -11,6 +11,7 @@ import { DateTimeFieldUpdateOperationsInput } from '../prisma/date-time-field-up
 import { DataAuditProfileUncheckedUpdateManyWithoutAuditRunNestedInput } from '../data-audit-profile/data-audit-profile-unchecked-update-many-without-audit-run-nested.input';
 import { DataAuditSchemaFieldUncheckedUpdateManyWithoutAuditRunNestedInput } from '../data-audit-schema-field/data-audit-schema-field-unchecked-update-many-without-audit-run-nested.input';
 import { DataAuditFindingUncheckedUpdateManyWithoutAuditRunNestedInput } from '../data-audit-finding/data-audit-finding-unchecked-update-many-without-audit-run-nested.input';
+import { DataAuditShareUncheckedUpdateManyWithoutAuditRunNestedInput } from '../data-audit-share/data-audit-share-unchecked-update-many-without-audit-run-nested.input';
 
 @InputType()
 export class DataAuditRunUncheckedUpdateWithoutSnapshotsInput {
@@ -92,4 +93,7 @@ export class DataAuditRunUncheckedUpdateWithoutSnapshotsInput {
 
     @Field(() => DataAuditFindingUncheckedUpdateManyWithoutAuditRunNestedInput, {nullable:true})
     findings?: DataAuditFindingUncheckedUpdateManyWithoutAuditRunNestedInput;
+
+    @Field(() => DataAuditShareUncheckedUpdateManyWithoutAuditRunNestedInput, {nullable:true})
+    shares?: DataAuditShareUncheckedUpdateManyWithoutAuditRunNestedInput;
 }

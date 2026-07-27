@@ -16,4 +16,7 @@ export class DataAuditRunCount {
 
     @Field(() => Int, {nullable:false})
     findings?: number;
+
+    @Field(() => Int, {nullable:false})
+    shares?: number;
 }

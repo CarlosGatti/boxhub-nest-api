@@ -11,6 +11,7 @@ import { DateTimeFieldUpdateOperationsInput } from '../prisma/date-time-field-up
 import { DataAuditSnapshotUpdateManyWithoutAuditRunNestedInput } from '../data-audit-snapshot/data-audit-snapshot-update-many-without-audit-run-nested.input';
 import { DataAuditProfileUpdateManyWithoutAuditRunNestedInput } from '../data-audit-profile/data-audit-profile-update-many-without-audit-run-nested.input';
 import { DataAuditFindingUpdateManyWithoutAuditRunNestedInput } from '../data-audit-finding/data-audit-finding-update-many-without-audit-run-nested.input';
+import { DataAuditShareUpdateManyWithoutAuditRunNestedInput } from '../data-audit-share/data-audit-share-update-many-without-audit-run-nested.input';
 
 @InputType()
 export class DataAuditRunUpdateWithoutSchemaFieldsInput {
@@ -89,4 +90,7 @@ export class DataAuditRunUpdateWithoutSchemaFieldsInput {
 
     @Field(() => DataAuditFindingUpdateManyWithoutAuditRunNestedInput, {nullable:true})
     findings?: DataAuditFindingUpdateManyWithoutAuditRunNestedInput;
+
+    @Field(() => DataAuditShareUpdateManyWithoutAuditRunNestedInput, {nullable:true})
+    shares?: DataAuditShareUpdateManyWithoutAuditRunNestedInput;
 }

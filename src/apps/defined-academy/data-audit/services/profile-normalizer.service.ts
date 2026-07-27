@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { humanizeLabels } from '../utils/display.util';
+import { parseLocationToken } from '../utils/geo.util';
 import {
   getFieldValue,
   normalizePhoneDigits,
@@ -72,6 +73,8 @@ export type NormalizedAuditProfile = {
   contractsCompleted: number | null;
   states: string[];
   cities: string[];
+  latitude: number | null;
+  longitude: number | null;
   clientSpecializations: string[];
   propertyTypes: string[];
   pricePoints: string[];
@@ -80,6 +83,9 @@ export type NormalizedAuditProfile = {
   documentReferenceCount: number;
   isPublic: boolean | null;
   isVerified: boolean | null;
+  isAvailable: boolean | null;
+  isFeatured: boolean | null;
+  subscriptionStatus: string | null;
   verificationStatus: string | null;
   isProfileComplete: boolean | null;
   profileCompleteness: number | null;
@@ -160,6 +166,31 @@ export class ProfileNormalizerService {
     }).length;
 
     const { avatarPath, avatarUrl } = resolveAvatarFromRaw(raw);
+    const latitude = toNumber(raw.latitude ?? raw.lat);
+    const longitude = toNumber(raw.longitude ?? raw.lng ?? raw.lon);
+
+    const rawCities = asStringArray(dynamic.city ?? raw.city);
+    const cities = [
+      ...new Set(
+        rawCities
+          .map((city) => parseLocationToken(city).displayLabel)
+          .filter(Boolean),
+      ),
+    ];
+    const rawStates = asStringArray(dynamic.state ?? raw.state);
+    const states = [
+      ...new Set(
+        rawStates
+          .map((state) => {
+            const parsed = parseLocationToken(state);
+            return parsed.stateCode
+              ? parsed.stateCode.toUpperCase()
+              : parsed.displayCity || humanizeLabels([state])[0];
+          })
+          .filter(Boolean),
+      ),
+    ];
+
     const yearsInBusiness = toNumber(
       dynamic.years_in_business ??
         raw.yearsInBusiness ??
@@ -182,11 +213,16 @@ export class ProfileNormalizerService {
       avatarUrl,
       isPublic: raw.isPublic ?? null,
       isVerified: raw.isVerified ?? null,
+      isAvailable: raw.isAvailable ?? null,
+      isFeatured: raw.isFeatured ?? null,
+      subscriptionStatus: raw.subscriptionStatus ?? null,
       verificationStatus: raw.verificationStatus ?? null,
       isProfileComplete: raw.isProfileComplete ?? null,
       profileCompleteness: raw.profileCompleteness ?? null,
       hasVerificationNote: Boolean(raw.verificationNote),
       hasVerifiedBy: Boolean(raw.verifiedBy),
+      latitude,
+      longitude,
     };
 
     return {
@@ -201,8 +237,10 @@ export class ProfileNormalizerService {
       yearsInBusiness,
       yearsInArea,
       contractsCompleted,
-      states: humanizeLabels(asStringArray(dynamic.state ?? raw.state)),
-      cities: humanizeLabels(asStringArray(dynamic.city ?? raw.city)),
+      states,
+      cities,
+      latitude,
+      longitude,
       clientSpecializations: humanizeLabels(
         asStringArray(dynamic.client_specialization),
       ),
@@ -213,6 +251,14 @@ export class ProfileNormalizerService {
       documentReferenceCount,
       isPublic: typeof raw.isPublic === 'boolean' ? raw.isPublic : null,
       isVerified: typeof raw.isVerified === 'boolean' ? raw.isVerified : null,
+      isAvailable:
+        typeof raw.isAvailable === 'boolean' ? raw.isAvailable : null,
+      isFeatured:
+        typeof raw.isFeatured === 'boolean' ? raw.isFeatured : null,
+      subscriptionStatus:
+        raw.subscriptionStatus != null
+          ? String(raw.subscriptionStatus)
+          : null,
       verificationStatus: (raw.verificationStatus as string) ?? null,
       isProfileComplete:
         typeof raw.isProfileComplete === 'boolean' ? raw.isProfileComplete : null,

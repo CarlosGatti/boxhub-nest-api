@@ -6,6 +6,7 @@ import { GraphQLJSON } from 'graphql-type-json';
 import { DataAuditSnapshotUncheckedCreateNestedManyWithoutAuditRunInput } from '../data-audit-snapshot/data-audit-snapshot-unchecked-create-nested-many-without-audit-run.input';
 import { DataAuditProfileUncheckedCreateNestedManyWithoutAuditRunInput } from '../data-audit-profile/data-audit-profile-unchecked-create-nested-many-without-audit-run.input';
 import { DataAuditSchemaFieldUncheckedCreateNestedManyWithoutAuditRunInput } from '../data-audit-schema-field/data-audit-schema-field-unchecked-create-nested-many-without-audit-run.input';
+import { DataAuditShareUncheckedCreateNestedManyWithoutAuditRunInput } from '../data-audit-share/data-audit-share-unchecked-create-nested-many-without-audit-run.input';
 
 @InputType()
 export class DataAuditRunUncheckedCreateWithoutFindingsInput {
@@ -87,4 +88,7 @@ export class DataAuditRunUncheckedCreateWithoutFindingsInput {
 
     @Field(() => DataAuditSchemaFieldUncheckedCreateNestedManyWithoutAuditRunInput, {nullable:true})
     schemaFields?: DataAuditSchemaFieldUncheckedCreateNestedManyWithoutAuditRunInput;
+
+    @Field(() => DataAuditShareUncheckedCreateNestedManyWithoutAuditRunInput, {nullable:true})
+    shares?: DataAuditShareUncheckedCreateNestedManyWithoutAuditRunInput;
 }

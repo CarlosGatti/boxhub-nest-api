@@ -13,6 +13,8 @@ import {
   UpdateDataAuditFindingStatusInput,
   UpdateDataAuditSchemaFieldInput,
 } from './dto/data-audit.inputs';
+import { CreateDataAuditShareInput, DataAuditShareLinkType } from './types/data-audit-share.types';
+import { DataAuditShareService } from './services/data-audit-share.service';
 import { DataAuditService } from './services/data-audit.service';
 import {
   DataAuditFindingConnectionType,
@@ -30,11 +32,15 @@ import {
  * - data-audit.read  → queries
  * - data-audit.run   → startDataAuditRun
  * - data-audit.review → finding/schema mutations
+ * - data-audit.share → create/revoke share links
  */
 @Resolver()
 @UseGuards(JwtAuthGuard, AppPermissionGuard)
 export class DataAuditResolver {
-  constructor(private readonly dataAuditService: DataAuditService) {}
+  constructor(
+    private readonly dataAuditService: DataAuditService,
+    private readonly shareService: DataAuditShareService,
+  ) {}
 
   @RequireApp('DEFINED')
   @Query(() => DataAuditOverviewType, { name: 'dataAuditOverview' })
@@ -132,5 +138,36 @@ export class DataAuditResolver {
     @CurrentUser() user: User,
   ) {
     return this.dataAuditService.updateSchemaField(id, input, user.id);
+  }
+
+  @RequireApp('DEFINED')
+  @Query(() => [DataAuditShareLinkType], { name: 'dataAuditShares' })
+  async dataAuditShares(
+    @Args('take', { type: () => Int, nullable: true, defaultValue: 20 })
+    take?: number,
+  ) {
+    return this.shareService.listShares(take);
+  }
+
+  @RequireApp('DEFINED')
+  @Mutation(() => DataAuditShareLinkType, { name: 'createDataAuditShareLink' })
+  async createDataAuditShareLink(
+    @Args('input', {
+      type: () => CreateDataAuditShareInput,
+      nullable: true,
+    })
+    input: CreateDataAuditShareInput | null,
+    @CurrentUser() user: User,
+  ) {
+    return this.shareService.createShare(user.id, input ?? {});
+  }
+
+  @RequireApp('DEFINED')
+  @Mutation(() => DataAuditShareLinkType, { name: 'revokeDataAuditShareLink' })
+  async revokeDataAuditShareLink(
+    @Args('id', { type: () => Int }) id: number,
+    @CurrentUser() user: User,
+  ) {
+    return this.shareService.revokeShare(id, user.id);
   }
 }

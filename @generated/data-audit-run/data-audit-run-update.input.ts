@@ -12,6 +12,7 @@ import { DataAuditSnapshotUpdateManyWithoutAuditRunNestedInput } from '../data-a
 import { DataAuditProfileUpdateManyWithoutAuditRunNestedInput } from '../data-audit-profile/data-audit-profile-update-many-without-audit-run-nested.input';
 import { DataAuditSchemaFieldUpdateManyWithoutAuditRunNestedInput } from '../data-audit-schema-field/data-audit-schema-field-update-many-without-audit-run-nested.input';
 import { DataAuditFindingUpdateManyWithoutAuditRunNestedInput } from '../data-audit-finding/data-audit-finding-update-many-without-audit-run-nested.input';
+import { DataAuditShareUpdateManyWithoutAuditRunNestedInput } from '../data-audit-share/data-audit-share-update-many-without-audit-run-nested.input';
 
 @InputType()
 export class DataAuditRunUpdateInput {
@@ -93,4 +94,7 @@ export class DataAuditRunUpdateInput {
 
     @Field(() => DataAuditFindingUpdateManyWithoutAuditRunNestedInput, {nullable:true})
     findings?: DataAuditFindingUpdateManyWithoutAuditRunNestedInput;
+
+    @Field(() => DataAuditShareUpdateManyWithoutAuditRunNestedInput, {nullable:true})
+    shares?: DataAuditShareUpdateManyWithoutAuditRunNestedInput;
 }
