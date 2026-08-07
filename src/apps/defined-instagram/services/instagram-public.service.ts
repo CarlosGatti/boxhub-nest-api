@@ -1,8 +1,26 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { SocialMediaType } from '@prisma/client';
 import { PrismaService } from '../../../core/prisma/prisma.service';
 import { InstagramPublicFeedDto } from '../dto/instagram-public-response.dto';
 import { buildInstagramProfileUrl } from '../instagram.constants';
 import { isRenderableInstagramMediaType } from '../utils/instagram-media-type.util';
+
+type FeedItemRow = {
+  id: string;
+  mediaType: SocialMediaType;
+  mediaUrl: string;
+  thumbnailUrl: string | null;
+  permalink: string | null;
+  caption: string | null;
+  publishedAt: Date | null;
+  sortOrder: number;
+};
+
+function groupKey(row: FeedItemRow): string {
+  const permalink = row.permalink?.trim();
+  if (permalink) return `p:${permalink.replace(/\/+$/, '').toLowerCase()}`;
+  return `id:${row.id}`;
+}
 
 @Injectable()
 export class InstagramPublicService {
@@ -31,18 +49,43 @@ export class InstagramPublicService {
 
     const limit = feed.homepageLimit === 9 ? 9 : 6;
 
-    const items = feed.items
-      .filter((row) => isRenderableInstagramMediaType(row.mediaType))
-      .slice(0, limit)
-      .map((row) => ({
-        id: row.id,
-        type: row.mediaType,
-        mediaUrl: row.mediaUrl,
-        thumbnailUrl: row.thumbnailUrl ?? row.mediaUrl,
-        permalink: row.permalink,
-        caption: row.caption,
-        publishedAt: row.publishedAt?.toISOString() ?? null,
-      }));
+    const renderable = (feed.items as FeedItemRow[]).filter((row) =>
+      isRenderableInstagramMediaType(row.mediaType),
+    );
+
+    // Group carousel slides that share the same Instagram post URL.
+    const groups = new Map<string, FeedItemRow[]>();
+    const order: string[] = [];
+    for (const row of renderable) {
+      const key = groupKey(row);
+      if (!groups.has(key)) {
+        groups.set(key, []);
+        order.push(key);
+      }
+      groups.get(key)!.push(row);
+    }
+
+    const items = order.slice(0, limit).map((key) => {
+      const rows = groups.get(key)!;
+      const primary = rows[0];
+      const isCarousel = rows.length > 1 || primary.mediaType === SocialMediaType.CAROUSEL;
+
+      return {
+        id: primary.id,
+        type: isCarousel ? SocialMediaType.CAROUSEL : primary.mediaType,
+        mediaUrl: primary.mediaUrl,
+        thumbnailUrl: primary.thumbnailUrl ?? primary.mediaUrl,
+        permalink: primary.permalink,
+        caption: primary.caption,
+        publishedAt: primary.publishedAt?.toISOString() ?? null,
+        slides: rows.map((row) => ({
+          id: row.id,
+          mediaUrl: row.mediaUrl,
+          thumbnailUrl: row.thumbnailUrl ?? row.mediaUrl,
+          isVideo: row.mediaType === SocialMediaType.VIDEO,
+        })),
+      };
+    });
 
     if (items.length === 0) {
       return empty;
