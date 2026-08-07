@@ -12,9 +12,10 @@ This is a monorepo-safe brief: additive changes only, no global redesign.
 2. `docs/defined-backoffice-frontend-cursor-agent-phase-1a.md`
 3. `docs/defined-backoffice-cursor-agent-phase-1b.md`
 4. **`docs/defined-backoffice-frontend-cursor-agent-multi-tenant.md`** — Phase 3: workspace switcher + org header (required for all CRM/proposals/invoices/branding calls)
-5. **`docs/defined-backoffice-frontend-cursor-agent-instagram-integration.md`** — Instagram homepage manual feed (Settings CRUD + public widget)
-6. `docs/DEFINED_MULTI_TENANT.md` — backend tenant API reference
-7. `docs/DEFINED_INSTAGRAM_INTEGRATION.md` — backend Instagram REST API (manual curation, no OAuth)
+5. **`docs/defined-jucampos-frontend-cursor-agent-tenant.md`** — Juliana Campos white-label: lock to `jucampos` org (if building `jucampos.vercel.app`)
+6. **`docs/defined-backoffice-frontend-cursor-agent-instagram-integration.md`** — Instagram homepage manual feed (Settings CRUD + public widget)
+7. `docs/DEFINED_MULTI_TENANT.md` — backend tenant API reference
+8. `docs/DEFINED_INSTAGRAM_INTEGRATION.md` — backend Instagram REST API (manual curation, no OAuth)
 
 Do not invent a new auth/API pattern if frontend already has one.
 

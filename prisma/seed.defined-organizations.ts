@@ -2,56 +2,99 @@ import { DefinedOrganizationRole, PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
 
-const DEFAULT_ORG = {
-  name: 'Defined Lab',
-  slug: 'defined-lab',
-  legalName: 'Defined Lab LLC',
+type OrgSeed = {
+  name: string;
+  slug: string;
+  legalName?: string;
+  website?: string;
+  ownerEmailEnv: string;
+  fallbackOwnerEmail?: string;
 };
 
-/**
- * Ensures default Defined Lab organization exists and grants OWNER to dev user.
- * Safe to run after migration backfill or on fresh DB.
- */
-async function main() {
-  console.log('🌱 Seeding Defined organizations...');
+const ORGANIZATIONS: OrgSeed[] = [
+  {
+    name: 'Defined Lab',
+    slug: 'defined-lab',
+    legalName: 'Defined Lab LLC',
+    website: 'https://defined.one',
+    ownerEmailEnv: 'DEV_SEED_EMAIL',
+    fallbackOwnerEmail: 'eduardo.gf@hotmail.com',
+  },
+  {
+    name: 'Juliana Campos',
+    slug: 'jucampos',
+    legalName: 'Juliana Campos',
+    website: 'https://jucampos.vercel.app',
+    ownerEmailEnv: 'JUCAMPOS_OWNER_EMAIL',
+    fallbackOwnerEmail: 'hello@jucampos.com',
+  },
+];
 
+async function grantRole(
+  organizationId: number,
+  userId: number,
+  role: DefinedOrganizationRole,
+  email: string,
+) {
+  await prisma.definedOrganizationMember.upsert({
+    where: {
+      organizationId_userId: {
+        organizationId,
+        userId,
+      },
+    },
+    update: { role },
+    create: {
+      organizationId,
+      userId,
+      role,
+    },
+  });
+  console.log(`   👤 Granted ${role} to ${email}`);
+}
+
+async function seedOrganization(config: OrgSeed) {
   const org = await prisma.definedOrganization.upsert({
-    where: { slug: DEFAULT_ORG.slug },
+    where: { slug: config.slug },
     update: {
-      name: DEFAULT_ORG.name,
-      legalName: DEFAULT_ORG.legalName,
+      name: config.name,
+      legalName: config.legalName ?? null,
+      website: config.website ?? null,
       active: true,
     },
     create: {
-      name: DEFAULT_ORG.name,
-      slug: DEFAULT_ORG.slug,
-      legalName: DEFAULT_ORG.legalName,
+      name: config.name,
+      slug: config.slug,
+      legalName: config.legalName ?? null,
+      website: config.website ?? null,
       active: true,
     },
   });
 
-  console.log(`   🏢 Organization: ${org.name} (id=${org.id})`);
+  console.log(`   🏢 Organization: ${org.name} (id=${org.id}, slug=${org.slug})`);
 
-  const devEmail = process.env.DEV_SEED_EMAIL || 'eduardo.gf@hotmail.com';
-  const devUser = await prisma.user.findUnique({ where: { email: devEmail } });
-  if (devUser) {
-    await prisma.definedOrganizationMember.upsert({
-      where: {
-        organizationId_userId: {
-          organizationId: org.id,
-          userId: devUser.id,
-        },
-      },
-      update: { role: DefinedOrganizationRole.OWNER },
-      create: {
-        organizationId: org.id,
-        userId: devUser.id,
-        role: DefinedOrganizationRole.OWNER,
-      },
-    });
-    console.log(`   👤 Granted OWNER to ${devUser.email}`);
+  const ownerEmail =
+    process.env[config.ownerEmailEnv]?.trim() ||
+    config.fallbackOwnerEmail ||
+    '';
+
+  if (!ownerEmail) {
+    console.log(
+      `   ⚠️ No owner email for ${config.slug} — set ${config.ownerEmailEnv}`,
+    );
+    return org;
+  }
+
+  const ownerUser = await prisma.user.findUnique({
+    where: { email: ownerEmail },
+  });
+
+  if (ownerUser) {
+    await grantRole(org.id, ownerUser.id, DefinedOrganizationRole.OWNER, ownerEmail);
   } else {
-    console.log(`   ⚠️ Dev user ${devEmail} not found — skip membership seed`);
+    console.log(
+      `   ⚠️ User ${ownerEmail} not found — create account first, then re-run seed`,
+    );
   }
 
   const clientCount = await prisma.definedClient.count({
@@ -59,7 +102,26 @@ async function main() {
   });
   console.log(`   📋 Clients in org: ${clientCount}`);
 
-  console.log('✅ Defined organizations seed completed');
+  return org;
+}
+
+/**
+ * Ensures operator organizations exist and grants OWNER to configured users.
+ * Safe to run after migration backfill or on fresh DB.
+ *
+ * Env:
+ *   DEV_SEED_EMAIL          — OWNER of Defined Lab (default: eduardo.gf@hotmail.com)
+ *   JUCAMPOS_OWNER_EMAIL    — OWNER of Juliana Campos org (default: hello@jucampos.com)
+ */
+async function main() {
+  console.log('🌱 Seeding Defined organizations...');
+
+  for (const config of ORGANIZATIONS) {
+    console.log(`\n→ ${config.slug}`);
+    await seedOrganization(config);
+  }
+
+  console.log('\n✅ Defined organizations seed completed');
 }
 
 main()

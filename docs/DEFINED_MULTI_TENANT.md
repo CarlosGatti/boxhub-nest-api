@@ -107,14 +107,20 @@ Also whitelist each frontend origin (e.g. `https://jucampos.vercel.app`) in the 
 
 ---
 
-## Default tenant (migration)
+## Default tenants (seed + migration)
 
-Existing data was backfilled to:
+Historical CRM data was backfilled to **Defined Lab** only (`slug: defined-lab`). Juliana's org starts empty.
 
-- **Name:** Defined Lab  
-- **Slug:** `defined-lab`
+| Org | Slug | Owner env |
+|-----|------|-----------|
+| Defined Lab | `defined-lab` | `DEV_SEED_EMAIL` |
+| Juliana Campos | `jucampos` | `JUCAMPOS_OWNER_EMAIL` |
 
-Seed: `npm run seed:defined-organizations`
+```bash
+JUCAMPOS_OWNER_EMAIL="hello@jucampos.com" npm run seed:defined-organizations
+```
+
+Juliana's frontend must lock to slug `jucampos` — see [`defined-jucampos-frontend-cursor-agent-tenant.md`](./defined-jucampos-frontend-cursor-agent-tenant.md).
 
 ---
 
