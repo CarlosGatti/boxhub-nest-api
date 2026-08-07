@@ -23,6 +23,7 @@ import { CreateDefinedIntakeFormInput } from './dto/create-defined-intake-form.i
 import { SubmitDefinedIntakeFormInput } from './dto/submit-defined-intake-form.input';
 import { MarkDefinedIntakeFormReviewedInput } from './dto/mark-defined-intake-form-reviewed.input';
 import { SubmitDefinedIntakeFormByShareTokenInput } from './dto/submit-defined-intake-form-by-share-token.input';
+import { jucamposBrandingIntakeTemplate } from './intake-templates/jucampos-branding-intake.template';
 
 @Injectable()
 export class DefinedService {
@@ -55,6 +56,7 @@ export class DefinedService {
         { key: 'usage', label: 'Where the brand will be used' },
       ],
     },
+    JUCAMPOS_BRANDING_INTAKE: jucamposBrandingIntakeTemplate,
     WEBSITE_BRIEF: {
       formType: 'WEBSITE_BRIEF',
       title: 'Website Brief',

@@ -47,7 +47,7 @@ Add:
 
 Suggested enums:
 
-- `DefinedIntakeFormType`: `BUSINESS_INTAKE`, `BRANDING_BRIEF`, `WEBSITE_BRIEF`, `VIDEO_BRIEF`, `ADS_BRIEF`
+- `DefinedIntakeFormType`: `BUSINESS_INTAKE`, `BRANDING_BRIEF`, `JUCAMPOS_BRANDING_INTAKE`, `WEBSITE_BRIEF`, `VIDEO_BRIEF`, `ADS_BRIEF`
 - `DefinedIntakeFormStatus`: `DRAFT`, `SENT`, `SUBMITTED`, `REVIEWED`
 - `DefinedIntakeAnswerType`: `TEXT`, `LONG_TEXT`, `NUMBER`, `BOOLEAN`, `SELECT`, `MULTI_SELECT`, `JSON`
 
