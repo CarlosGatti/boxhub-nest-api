@@ -473,6 +473,7 @@ export class DefinedBrandingService {
     featuredOnly = false,
     take = 24,
     skip = 0,
+    organizationSlug?: string,
   ): Promise<DefinedPublicBrandingProject[]> {
     if (status && !PUBLIC_VISIBLE_STATUSES.includes(status)) {
       throw new BadRequestException('Status is not publicly visible');
@@ -480,12 +481,16 @@ export class DefinedBrandingService {
 
     const normalizedTake = Math.min(Math.max(take, 1), 100);
     const normalizedSkip = Math.max(skip, 0);
+    const orgSlug = organizationSlug?.trim() || null;
 
     const projects = await this.prisma.definedBrandingProject.findMany({
       where: {
         isPublic: true,
         status: status ?? { in: PUBLIC_VISIBLE_STATUSES },
         ...(featuredOnly ? { isFeatured: true } : {}),
+        ...(orgSlug
+          ? { client: { organization: { slug: orgSlug, active: true } } }
+          : {}),
       },
       include: BRANDING_PUBLIC_INCLUDE,
       orderBy: [
@@ -502,14 +507,22 @@ export class DefinedBrandingService {
 
   async getPublicBrandingProjectBySlug(
     slug: string,
+    organizationSlug?: string,
   ): Promise<DefinedPublicBrandingProject | null> {
     const normalizedSlug = slug?.trim();
     if (!normalizedSlug) {
       throw new BadRequestException('slug is required');
     }
 
-    const project = await this.prisma.definedBrandingProject.findUnique({
-      where: { slug: normalizedSlug },
+    const orgSlug = organizationSlug?.trim() || null;
+
+    const project = await this.prisma.definedBrandingProject.findFirst({
+      where: {
+        slug: normalizedSlug,
+        ...(orgSlug
+          ? { client: { organization: { slug: orgSlug, active: true } } }
+          : {}),
+      },
       include: BRANDING_PUBLIC_INCLUDE,
     });
 

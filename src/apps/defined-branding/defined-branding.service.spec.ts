@@ -125,7 +125,7 @@ describe('DefinedBrandingService public portfolio', () => {
 
   it('returns null for slug when project is private', async () => {
     const { service, prisma } = makeService();
-    prisma.definedBrandingProject.findUnique.mockResolvedValue(
+    prisma.definedBrandingProject.findFirst.mockResolvedValue(
       makePublicProject({ isPublic: false }),
     );
 
@@ -136,13 +136,35 @@ describe('DefinedBrandingService public portfolio', () => {
 
   it('returns null for slug when status is not public', async () => {
     const { service, prisma } = makeService();
-    prisma.definedBrandingProject.findUnique.mockResolvedValue(
+    prisma.definedBrandingProject.findFirst.mockResolvedValue(
       makePublicProject({ status: DefinedBrandingProjectStatus.DRAFT }),
     );
 
     const result = await service.getPublicBrandingProjectBySlug('test-slug');
 
     expect(result).toBeNull();
+  });
+
+  it('filters public list by organization slug when provided', async () => {
+    const { service, prisma } = makeService();
+    prisma.definedBrandingProject.findMany.mockResolvedValue([]);
+
+    await service.listPublicBrandingProjects(
+      undefined,
+      false,
+      24,
+      0,
+      'jucampos',
+    );
+
+    expect(prisma.definedBrandingProject.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          isPublic: true,
+          client: { organization: { slug: 'jucampos', active: true } },
+        }),
+      }),
+    );
   });
 
   it('throws for invalid requested public status', async () => {

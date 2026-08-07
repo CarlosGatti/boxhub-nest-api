@@ -17,12 +17,15 @@ export class DefinedBrandingPublicResolver {
     featuredOnly?: boolean,
     @Args('take', { type: () => Int, nullable: true }) take?: number,
     @Args('skip', { type: () => Int, nullable: true }) skip?: number,
+    @Args('organizationSlug', { type: () => String, nullable: true })
+    organizationSlug?: string,
   ) {
     return this.definedBrandingService.listPublicBrandingProjects(
       status,
       featuredOnly,
       take,
       skip,
+      organizationSlug,
     );
   }
 
@@ -30,7 +33,14 @@ export class DefinedBrandingPublicResolver {
     name: 'definedPublicBrandingProjectBySlug',
     nullable: true,
   })
-  async definedPublicBrandingProjectBySlug(@Args('slug') slug: string) {
-    return this.definedBrandingService.getPublicBrandingProjectBySlug(slug);
+  async definedPublicBrandingProjectBySlug(
+    @Args('slug') slug: string,
+    @Args('organizationSlug', { type: () => String, nullable: true })
+    organizationSlug?: string,
+  ) {
+    return this.definedBrandingService.getPublicBrandingProjectBySlug(
+      slug,
+      organizationSlug,
+    );
   }
 }
