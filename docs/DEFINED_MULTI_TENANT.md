@@ -122,6 +122,8 @@ JUCAMPOS_OWNER_EMAIL="hello@jucampos.com" npm run seed:defined-organizations
 
 Juliana's frontend must lock to slug `jucampos` — see [`defined-jucampos-frontend-cursor-agent-tenant.md`](./defined-jucampos-frontend-cursor-agent-tenant.md).
 
+Intake briefing (Identidade Visual) — see [`defined-jucampos-intake-frontend-cursor-agent.md`](./defined-jucampos-intake-frontend-cursor-agent.md).
+
 ---
 
 ## Frontend integration
