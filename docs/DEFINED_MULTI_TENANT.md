@@ -79,6 +79,16 @@ Membership is validated: non-members get `403 Forbidden`.
 
 Backend allows header `X-Defined-Organization-Id` in dev CORS preflight.
 
+### CORS (production / Nginx)
+
+Nginx must allow the same header on `/graphql` (and any REST admin routes). In `nginx-template.conf`:
+
+```nginx
+add_header Access-Control-Allow-Headers "...,X-Defined-Organization-Id" always;
+```
+
+Also whitelist each frontend origin (e.g. `https://jucampos.vercel.app`) in the `$http_origin` regex.
+
 ---
 
 ## Scoped modules
