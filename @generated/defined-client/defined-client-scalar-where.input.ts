@@ -1,0 +1,90 @@
+import { Field } from '@nestjs/graphql';
+import { InputType } from '@nestjs/graphql';
+import { IntFilter } from '../prisma/int-filter.input';
+import { EnumDefinedClientTypeFilter } from '../prisma/enum-defined-client-type-filter.input';
+import { StringNullableFilter } from '../prisma/string-nullable-filter.input';
+import { StringFilter } from '../prisma/string-filter.input';
+import { IntNullableFilter } from '../prisma/int-nullable-filter.input';
+import { DateTimeFilter } from '../prisma/date-time-filter.input';
+
+@InputType()
+export class DefinedClientScalarWhereInput {
+
+    @Field(() => [DefinedClientScalarWhereInput], {nullable:true})
+    AND?: Array<DefinedClientScalarWhereInput>;
+
+    @Field(() => [DefinedClientScalarWhereInput], {nullable:true})
+    OR?: Array<DefinedClientScalarWhereInput>;
+
+    @Field(() => [DefinedClientScalarWhereInput], {nullable:true})
+    NOT?: Array<DefinedClientScalarWhereInput>;
+
+    @Field(() => IntFilter, {nullable:true})
+    id?: IntFilter;
+
+    @Field(() => IntFilter, {nullable:true})
+    organizationId?: IntFilter;
+
+    @Field(() => EnumDefinedClientTypeFilter, {nullable:true})
+    type?: EnumDefinedClientTypeFilter;
+
+    @Field(() => StringNullableFilter, {nullable:true})
+    companyName?: StringNullableFilter;
+
+    @Field(() => StringNullableFilter, {nullable:true})
+    legalName?: StringNullableFilter;
+
+    @Field(() => StringFilter, {nullable:true})
+    contactName?: StringFilter;
+
+    @Field(() => StringFilter, {nullable:true})
+    email?: StringFilter;
+
+    @Field(() => StringNullableFilter, {nullable:true})
+    phone?: StringNullableFilter;
+
+    @Field(() => StringNullableFilter, {nullable:true})
+    website?: StringNullableFilter;
+
+    @Field(() => StringNullableFilter, {nullable:true})
+    instagram?: StringNullableFilter;
+
+    @Field(() => StringNullableFilter, {nullable:true})
+    facebook?: StringNullableFilter;
+
+    @Field(() => StringNullableFilter, {nullable:true})
+    addressLine1?: StringNullableFilter;
+
+    @Field(() => StringNullableFilter, {nullable:true})
+    addressLine2?: StringNullableFilter;
+
+    @Field(() => StringNullableFilter, {nullable:true})
+    city?: StringNullableFilter;
+
+    @Field(() => StringNullableFilter, {nullable:true})
+    state?: StringNullableFilter;
+
+    @Field(() => StringNullableFilter, {nullable:true})
+    postalCode?: StringNullableFilter;
+
+    @Field(() => StringNullableFilter, {nullable:true})
+    country?: StringNullableFilter;
+
+    @Field(() => StringNullableFilter, {nullable:true})
+    businessType?: StringNullableFilter;
+
+    @Field(() => StringNullableFilter, {nullable:true})
+    serviceArea?: StringNullableFilter;
+
+    @Field(() => IntNullableFilter, {nullable:true})
+    yearsInBusiness?: IntNullableFilter;
+
+    @Field(() => StringNullableFilter, {nullable:true})
+    notes?: StringNullableFilter;
+
+    @Field(() => DateTimeFilter, {nullable:true})
+    createdAt?: DateTimeFilter;
+
+    @Field(() => DateTimeFilter, {nullable:true})
+    updatedAt?: DateTimeFilter;
+}

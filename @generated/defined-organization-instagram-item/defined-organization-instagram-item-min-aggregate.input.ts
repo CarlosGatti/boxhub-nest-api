@@ -1,0 +1,39 @@
+import { Field } from '@nestjs/graphql';
+import { InputType } from '@nestjs/graphql';
+
+@InputType()
+export class DefinedOrganizationInstagramItemMinAggregateInput {
+
+    @Field(() => Boolean, {nullable:true})
+    id?: true;
+
+    @Field(() => Boolean, {nullable:true})
+    feedId?: true;
+
+    @Field(() => Boolean, {nullable:true})
+    sortOrder?: true;
+
+    @Field(() => Boolean, {nullable:true})
+    mediaType?: true;
+
+    @Field(() => Boolean, {nullable:true})
+    mediaUrl?: true;
+
+    @Field(() => Boolean, {nullable:true})
+    thumbnailUrl?: true;
+
+    @Field(() => Boolean, {nullable:true})
+    permalink?: true;
+
+    @Field(() => Boolean, {nullable:true})
+    caption?: true;
+
+    @Field(() => Boolean, {nullable:true})
+    publishedAt?: true;
+
+    @Field(() => Boolean, {nullable:true})
+    createdAt?: true;
+
+    @Field(() => Boolean, {nullable:true})
+    updatedAt?: true;
+}

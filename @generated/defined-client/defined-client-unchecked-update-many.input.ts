@@ -13,6 +13,9 @@ export class DefinedClientUncheckedUpdateManyInput {
     @Field(() => IntFieldUpdateOperationsInput, {nullable:true})
     id?: IntFieldUpdateOperationsInput;
 
+    @Field(() => IntFieldUpdateOperationsInput, {nullable:true})
+    organizationId?: IntFieldUpdateOperationsInput;
+
     @Field(() => EnumDefinedClientTypeFieldUpdateOperationsInput, {nullable:true})
     type?: EnumDefinedClientTypeFieldUpdateOperationsInput;
 

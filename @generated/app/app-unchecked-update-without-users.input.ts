@@ -7,6 +7,8 @@ import { DateTimeFieldUpdateOperationsInput } from '../prisma/date-time-field-up
 import { FeedbackUncheckedUpdateManyWithoutTargetAppNestedInput } from '../feedback/feedback-unchecked-update-many-without-target-app-nested.input';
 import { HomeOpsHouseholdUncheckedUpdateManyWithoutAppNestedInput } from '../home-ops-household/home-ops-household-unchecked-update-many-without-app-nested.input';
 import { DefinedAcademyUncheckedUpdateManyWithoutAppNestedInput } from '../defined-academy/defined-academy-unchecked-update-many-without-app-nested.input';
+import { BillingPlanUncheckedUpdateManyWithoutAppNestedInput } from '../billing-plan/billing-plan-unchecked-update-many-without-app-nested.input';
+import { BillingSubscriptionUncheckedUpdateManyWithoutAppNestedInput } from '../billing-subscription/billing-subscription-unchecked-update-many-without-app-nested.input';
 
 @InputType()
 export class AppUncheckedUpdateWithoutUsersInput {
@@ -37,4 +39,10 @@ export class AppUncheckedUpdateWithoutUsersInput {
 
     @Field(() => DefinedAcademyUncheckedUpdateManyWithoutAppNestedInput, {nullable:true})
     definedAcademies?: DefinedAcademyUncheckedUpdateManyWithoutAppNestedInput;
+
+    @Field(() => BillingPlanUncheckedUpdateManyWithoutAppNestedInput, {nullable:true})
+    billingPlans?: BillingPlanUncheckedUpdateManyWithoutAppNestedInput;
+
+    @Field(() => BillingSubscriptionUncheckedUpdateManyWithoutAppNestedInput, {nullable:true})
+    billingSubscriptions?: BillingSubscriptionUncheckedUpdateManyWithoutAppNestedInput;
 }

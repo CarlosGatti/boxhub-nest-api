@@ -34,6 +34,7 @@ import { BucketVisionBoardCreateNestedManyWithoutUserInput } from '../bucket-vis
 import { DefinedInternalNoteCreateNestedManyWithoutAuthorInput } from '../defined-internal-note/defined-internal-note-create-nested-many-without-author.input';
 import { DefinedInvoiceCreateNestedManyWithoutCreatedByInput } from '../defined-invoice/defined-invoice-create-nested-many-without-created-by.input';
 import { DefinedProposalCreateNestedManyWithoutCreatedByInput } from '../defined-proposal/defined-proposal-create-nested-many-without-created-by.input';
+import { DefinedOrganizationMemberCreateNestedManyWithoutUserInput } from '../defined-organization-member/defined-organization-member-create-nested-many-without-user.input';
 import { DefinedAcademyCourseCreateNestedManyWithoutCreatedByInput } from '../defined-academy-course/defined-academy-course-create-nested-many-without-created-by.input';
 import { DefinedAcademyResourceCreateNestedManyWithoutCreatedByInput } from '../defined-academy-resource/defined-academy-resource-create-nested-many-without-created-by.input';
 import { DefinedAcademyShortLinkCreateNestedManyWithoutCreatedByInput } from '../defined-academy-short-link/defined-academy-short-link-create-nested-many-without-created-by.input';
@@ -42,6 +43,8 @@ import { DefinedAcademyLessonProgressCreateNestedManyWithoutUserInput } from '..
 import { DefinedAcademyReferralCreateNestedManyWithoutReferrerUserInput } from '../defined-academy-referral/defined-academy-referral-create-nested-many-without-referrer-user.input';
 import { DefinedAcademyReferralCreateNestedManyWithoutReferredUserInput } from '../defined-academy-referral/defined-academy-referral-create-nested-many-without-referred-user.input';
 import { DefinedAcademyUserCareerProfileCreateNestedManyWithoutUserInput } from '../defined-academy-user-career-profile/defined-academy-user-career-profile-create-nested-many-without-user.input';
+import { BillingCustomerCreateNestedOneWithoutUserInput } from '../billing-customer/billing-customer-create-nested-one-without-user.input';
+import { BillingSubscriptionCreateNestedManyWithoutUserInput } from '../billing-subscription/billing-subscription-create-nested-many-without-user.input';
 import { PomodoroTaskCreateNestedManyWithoutUserInput } from '../pomodoro-task/pomodoro-task-create-nested-many-without-user.input';
 import { PomodoroSessionCreateNestedManyWithoutUserInput } from '../pomodoro-session/pomodoro-session-create-nested-many-without-user.input';
 import { PomodoroUserSettingsCreateNestedOneWithoutUserInput } from '../pomodoro-user-settings/pomodoro-user-settings-create-nested-one-without-user.input';
@@ -216,6 +219,9 @@ export class UserCreateWithoutCashflowCategoriesInput {
     @Type(() => DefinedProposalCreateNestedManyWithoutCreatedByInput)
     definedProposalsCreated?: DefinedProposalCreateNestedManyWithoutCreatedByInput;
 
+    @Field(() => DefinedOrganizationMemberCreateNestedManyWithoutUserInput, {nullable:true})
+    definedOrganizationMemberships?: DefinedOrganizationMemberCreateNestedManyWithoutUserInput;
+
     @Field(() => DefinedAcademyCourseCreateNestedManyWithoutCreatedByInput, {nullable:true})
     definedAcademyCoursesCreated?: DefinedAcademyCourseCreateNestedManyWithoutCreatedByInput;
 
@@ -239,6 +245,12 @@ export class UserCreateWithoutCashflowCategoriesInput {
 
     @Field(() => DefinedAcademyUserCareerProfileCreateNestedManyWithoutUserInput, {nullable:true})
     definedAcademyCareerProfiles?: DefinedAcademyUserCareerProfileCreateNestedManyWithoutUserInput;
+
+    @Field(() => BillingCustomerCreateNestedOneWithoutUserInput, {nullable:true})
+    billingCustomer?: BillingCustomerCreateNestedOneWithoutUserInput;
+
+    @Field(() => BillingSubscriptionCreateNestedManyWithoutUserInput, {nullable:true})
+    billingSubscriptions?: BillingSubscriptionCreateNestedManyWithoutUserInput;
 
     @Field(() => PomodoroTaskCreateNestedManyWithoutUserInput, {nullable:true})
     pomodoroTasks?: PomodoroTaskCreateNestedManyWithoutUserInput;

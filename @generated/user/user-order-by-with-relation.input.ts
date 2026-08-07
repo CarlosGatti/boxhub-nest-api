@@ -33,6 +33,7 @@ import { BucketVisionBoardOrderByRelationAggregateInput } from '../bucket-vision
 import { DefinedInternalNoteOrderByRelationAggregateInput } from '../defined-internal-note/defined-internal-note-order-by-relation-aggregate.input';
 import { DefinedInvoiceOrderByRelationAggregateInput } from '../defined-invoice/defined-invoice-order-by-relation-aggregate.input';
 import { DefinedProposalOrderByRelationAggregateInput } from '../defined-proposal/defined-proposal-order-by-relation-aggregate.input';
+import { DefinedOrganizationMemberOrderByRelationAggregateInput } from '../defined-organization-member/defined-organization-member-order-by-relation-aggregate.input';
 import { DefinedAcademyCourseOrderByRelationAggregateInput } from '../defined-academy-course/defined-academy-course-order-by-relation-aggregate.input';
 import { DefinedAcademyResourceOrderByRelationAggregateInput } from '../defined-academy-resource/defined-academy-resource-order-by-relation-aggregate.input';
 import { DefinedAcademyShortLinkOrderByRelationAggregateInput } from '../defined-academy-short-link/defined-academy-short-link-order-by-relation-aggregate.input';
@@ -40,6 +41,8 @@ import { DefinedAcademyEnrollmentOrderByRelationAggregateInput } from '../define
 import { DefinedAcademyLessonProgressOrderByRelationAggregateInput } from '../defined-academy-lesson-progress/defined-academy-lesson-progress-order-by-relation-aggregate.input';
 import { DefinedAcademyReferralOrderByRelationAggregateInput } from '../defined-academy-referral/defined-academy-referral-order-by-relation-aggregate.input';
 import { DefinedAcademyUserCareerProfileOrderByRelationAggregateInput } from '../defined-academy-user-career-profile/defined-academy-user-career-profile-order-by-relation-aggregate.input';
+import { BillingCustomerOrderByWithRelationInput } from '../billing-customer/billing-customer-order-by-with-relation.input';
+import { BillingSubscriptionOrderByRelationAggregateInput } from '../billing-subscription/billing-subscription-order-by-relation-aggregate.input';
 import { PomodoroTaskOrderByRelationAggregateInput } from '../pomodoro-task/pomodoro-task-order-by-relation-aggregate.input';
 import { PomodoroSessionOrderByRelationAggregateInput } from '../pomodoro-session/pomodoro-session-order-by-relation-aggregate.input';
 import { PomodoroUserSettingsOrderByWithRelationInput } from '../pomodoro-user-settings/pomodoro-user-settings-order-by-with-relation.input';
@@ -221,6 +224,9 @@ export class UserOrderByWithRelationInput {
     @Type(() => DefinedProposalOrderByRelationAggregateInput)
     definedProposalsCreated?: DefinedProposalOrderByRelationAggregateInput;
 
+    @Field(() => DefinedOrganizationMemberOrderByRelationAggregateInput, {nullable:true})
+    definedOrganizationMemberships?: DefinedOrganizationMemberOrderByRelationAggregateInput;
+
     @Field(() => DefinedAcademyCourseOrderByRelationAggregateInput, {nullable:true})
     definedAcademyCoursesCreated?: DefinedAcademyCourseOrderByRelationAggregateInput;
 
@@ -244,6 +250,12 @@ export class UserOrderByWithRelationInput {
 
     @Field(() => DefinedAcademyUserCareerProfileOrderByRelationAggregateInput, {nullable:true})
     definedAcademyCareerProfiles?: DefinedAcademyUserCareerProfileOrderByRelationAggregateInput;
+
+    @Field(() => BillingCustomerOrderByWithRelationInput, {nullable:true})
+    billingCustomer?: BillingCustomerOrderByWithRelationInput;
+
+    @Field(() => BillingSubscriptionOrderByRelationAggregateInput, {nullable:true})
+    billingSubscriptions?: BillingSubscriptionOrderByRelationAggregateInput;
 
     @Field(() => PomodoroTaskOrderByRelationAggregateInput, {nullable:true})
     pomodoroTasks?: PomodoroTaskOrderByRelationAggregateInput;

@@ -9,6 +9,8 @@ import { UserAppAccessListRelationFilter } from '../user-app-access/user-app-acc
 import { FeedbackListRelationFilter } from '../feedback/feedback-list-relation-filter.input';
 import { HomeOpsHouseholdListRelationFilter } from '../home-ops-household/home-ops-household-list-relation-filter.input';
 import { DefinedAcademyListRelationFilter } from '../defined-academy/defined-academy-list-relation-filter.input';
+import { BillingPlanListRelationFilter } from '../billing-plan/billing-plan-list-relation-filter.input';
+import { BillingSubscriptionListRelationFilter } from '../billing-subscription/billing-subscription-list-relation-filter.input';
 
 @InputType()
 export class AppWhereUniqueInput {
@@ -51,4 +53,10 @@ export class AppWhereUniqueInput {
 
     @Field(() => DefinedAcademyListRelationFilter, {nullable:true})
     definedAcademies?: DefinedAcademyListRelationFilter;
+
+    @Field(() => BillingPlanListRelationFilter, {nullable:true})
+    billingPlans?: BillingPlanListRelationFilter;
+
+    @Field(() => BillingSubscriptionListRelationFilter, {nullable:true})
+    billingSubscriptions?: BillingSubscriptionListRelationFilter;
 }

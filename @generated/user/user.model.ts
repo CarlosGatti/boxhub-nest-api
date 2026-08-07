@@ -32,6 +32,7 @@ import { BucketVisionBoard } from '../bucket-vision-board/bucket-vision-board.mo
 import { DefinedInternalNote } from '../defined-internal-note/defined-internal-note.model';
 import { DefinedInvoice } from '../defined-invoice/defined-invoice.model';
 import { DefinedProposal } from '../defined-proposal/defined-proposal.model';
+import { DefinedOrganizationMember } from '../defined-organization-member/defined-organization-member.model';
 import { DefinedAcademyCourse } from '../defined-academy-course/defined-academy-course.model';
 import { DefinedAcademyResource } from '../defined-academy-resource/defined-academy-resource.model';
 import { DefinedAcademyShortLink } from '../defined-academy-short-link/defined-academy-short-link.model';
@@ -39,6 +40,8 @@ import { DefinedAcademyEnrollment } from '../defined-academy-enrollment/defined-
 import { DefinedAcademyLessonProgress } from '../defined-academy-lesson-progress/defined-academy-lesson-progress.model';
 import { DefinedAcademyReferral } from '../defined-academy-referral/defined-academy-referral.model';
 import { DefinedAcademyUserCareerProfile } from '../defined-academy-user-career-profile/defined-academy-user-career-profile.model';
+import { BillingCustomer } from '../billing-customer/billing-customer.model';
+import { BillingSubscription } from '../billing-subscription/billing-subscription.model';
 import { PomodoroTask } from '../pomodoro-task/pomodoro-task.model';
 import { PomodoroSession } from '../pomodoro-session/pomodoro-session.model';
 import { PomodoroUserSettings } from '../pomodoro-user-settings/pomodoro-user-settings.model';
@@ -215,6 +218,9 @@ export class User {
     @Field(() => [DefinedProposal], {nullable:true})
     definedProposalsCreated?: Array<DefinedProposal>;
 
+    @Field(() => [DefinedOrganizationMember], {nullable:true})
+    definedOrganizationMemberships?: Array<DefinedOrganizationMember>;
+
     @Field(() => [DefinedAcademyCourse], {nullable:true})
     definedAcademyCoursesCreated?: Array<DefinedAcademyCourse>;
 
@@ -238,6 +244,12 @@ export class User {
 
     @Field(() => [DefinedAcademyUserCareerProfile], {nullable:true})
     definedAcademyCareerProfiles?: Array<DefinedAcademyUserCareerProfile>;
+
+    @Field(() => BillingCustomer, {nullable:true})
+    billingCustomer?: BillingCustomer | null;
+
+    @Field(() => [BillingSubscription], {nullable:true})
+    billingSubscriptions?: Array<BillingSubscription>;
 
     @Field(() => [PomodoroTask], {nullable:true})
     pomodoroTasks?: Array<PomodoroTask>;

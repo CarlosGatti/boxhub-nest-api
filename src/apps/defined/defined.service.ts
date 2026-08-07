@@ -95,9 +95,9 @@ export class DefinedService {
     },
   };
 
-  private async ensureClient(clientId: number) {
-    const client = await this.prisma.definedClient.findUnique({
-      where: { id: clientId },
+  private async ensureClientInOrg(clientId: number, organizationId: number) {
+    const client = await this.prisma.definedClient.findFirst({
+      where: { id: clientId, organizationId },
     });
     if (!client) {
       throw new NotFoundException(`Defined client ${clientId} not found`);
@@ -105,9 +105,9 @@ export class DefinedService {
     return client;
   }
 
-  private async ensureProject(projectId: number) {
-    const project = await this.prisma.definedProject.findUnique({
-      where: { id: projectId },
+  private async ensureProjectInOrg(projectId: number, organizationId: number) {
+    const project = await this.prisma.definedProject.findFirst({
+      where: { id: projectId, client: { organizationId } },
     });
     if (!project) {
       throw new NotFoundException(`Defined project ${projectId} not found`);
@@ -115,9 +115,9 @@ export class DefinedService {
     return project;
   }
 
-  private async ensureIntakeForm(intakeFormId: number) {
-    const form = await this.prisma.definedIntakeForm.findUnique({
-      where: { id: intakeFormId },
+  private async ensureIntakeFormInOrg(intakeFormId: number, organizationId: number) {
+    const form = await this.prisma.definedIntakeForm.findFirst({
+      where: { id: intakeFormId, client: { organizationId } },
       include: { project: true },
     });
     if (!form) {
@@ -190,9 +190,10 @@ export class DefinedService {
     });
   }
 
-  async createClient(input: CreateDefinedClientInput) {
+  async createClient(organizationId: number, input: CreateDefinedClientInput) {
     return this.prisma.definedClient.create({
       data: {
+        organizationId,
         type: input.type,
         companyName: input.companyName,
         legalName: input.legalName,
@@ -216,8 +217,13 @@ export class DefinedService {
     });
   }
 
-  async listClients(filter?: DefinedClientFilterInput, take = 50, skip = 0) {
-    const where: Prisma.DefinedClientWhereInput = {};
+  async listClients(
+    organizationId: number,
+    filter?: DefinedClientFilterInput,
+    take = 50,
+    skip = 0,
+  ) {
+    const where: Prisma.DefinedClientWhereInput = { organizationId };
     if (filter?.type) {
       where.type = filter.type;
     }
@@ -236,18 +242,12 @@ export class DefinedService {
     });
   }
 
-  async getClient(id: number) {
-    const client = await this.prisma.definedClient.findUnique({
-      where: { id },
-    });
-    if (!client) {
-      throw new NotFoundException(`Defined client ${id} not found`);
-    }
-    return client;
+  async getClient(organizationId: number, id: number) {
+    return this.ensureClientInOrg(id, organizationId);
   }
 
-  async updateClient(input: UpdateDefinedClientInput) {
-    await this.ensureClient(input.id);
+  async updateClient(organizationId: number, input: UpdateDefinedClientInput) {
+    await this.ensureClientInOrg(input.id, organizationId);
     const data: Prisma.DefinedClientUpdateInput = {};
     if (input.type !== undefined) data.type = input.type;
     if (input.companyName !== undefined) data.companyName = input.companyName;
@@ -276,8 +276,8 @@ export class DefinedService {
     });
   }
 
-  async createProject(input: CreateDefinedProjectInput) {
-    await this.ensureClient(input.clientId);
+  async createProject(organizationId: number, input: CreateDefinedProjectInput) {
+    await this.ensureClientInOrg(input.clientId, organizationId);
     return this.prisma.definedProject.create({
       data: {
         clientId: input.clientId,
@@ -294,8 +294,15 @@ export class DefinedService {
     });
   }
 
-  async listProjects(filter?: DefinedProjectFilterInput, take = 50, skip = 0) {
-    const where: Prisma.DefinedProjectWhereInput = {};
+  async listProjects(
+    organizationId: number,
+    filter?: DefinedProjectFilterInput,
+    take = 50,
+    skip = 0,
+  ) {
+    const where: Prisma.DefinedProjectWhereInput = {
+      client: { organizationId },
+    };
     if (filter?.clientId) {
       where.clientId = filter.clientId;
     }
@@ -314,20 +321,14 @@ export class DefinedService {
     });
   }
 
-  async getProject(id: number) {
-    const project = await this.prisma.definedProject.findUnique({
-      where: { id },
-    });
-    if (!project) {
-      throw new NotFoundException(`Defined project ${id} not found`);
-    }
-    return project;
+  async getProject(organizationId: number, id: number) {
+    return this.ensureProjectInOrg(id, organizationId);
   }
 
-  async updateProject(input: UpdateDefinedProjectInput) {
-    await this.ensureProject(input.id);
+  async updateProject(organizationId: number, input: UpdateDefinedProjectInput) {
+    await this.ensureProjectInOrg(input.id, organizationId);
     if (input.clientId !== undefined) {
-      await this.ensureClient(input.clientId);
+      await this.ensureClientInOrg(input.clientId, organizationId);
     }
 
     const data: Prisma.DefinedProjectUpdateInput = {};
@@ -350,15 +351,22 @@ export class DefinedService {
     });
   }
 
-  async changeProjectStatus(input: ChangeDefinedProjectStatusInput) {
-    await this.ensureProject(input.id);
+  async changeProjectStatus(
+    organizationId: number,
+    input: ChangeDefinedProjectStatusInput,
+  ) {
+    await this.ensureProjectInOrg(input.id, organizationId);
     return this.prisma.definedProject.update({
       where: { id: input.id },
       data: { status: input.status },
     });
   }
 
-  async createInternalNote(input: CreateDefinedInternalNoteInput, authorId: number) {
+  async createInternalNote(
+    organizationId: number,
+    input: CreateDefinedInternalNoteInput,
+    authorId: number,
+  ) {
     if (!input.clientId && !input.projectId) {
       throw new BadRequestException(
         'Provide at least clientId or projectId when creating a note',
@@ -367,11 +375,11 @@ export class DefinedService {
 
     let projectClientId: number | undefined;
     if (input.projectId) {
-      const project = await this.ensureProject(input.projectId);
+      const project = await this.ensureProjectInOrg(input.projectId, organizationId);
       projectClientId = project.clientId;
     }
     if (input.clientId) {
-      await this.ensureClient(input.clientId);
+      await this.ensureClientInOrg(input.clientId, organizationId);
     }
 
     if (input.clientId && projectClientId && input.clientId !== projectClientId) {
@@ -390,27 +398,27 @@ export class DefinedService {
     });
   }
 
-  async listInternalNotesByClient(clientId: number) {
-    await this.ensureClient(clientId);
+  async listInternalNotesByClient(organizationId: number, clientId: number) {
+    await this.ensureClientInOrg(clientId, organizationId);
     return this.prisma.definedInternalNote.findMany({
       where: { clientId },
       orderBy: { createdAt: 'desc' },
     });
   }
 
-  async listInternalNotesByProject(projectId: number) {
-    await this.ensureProject(projectId);
+  async listInternalNotesByProject(organizationId: number, projectId: number) {
+    await this.ensureProjectInOrg(projectId, organizationId);
     return this.prisma.definedInternalNote.findMany({
       where: { projectId },
       orderBy: { createdAt: 'desc' },
     });
   }
 
-  async createIntakeForm(input: CreateDefinedIntakeFormInput) {
-    await this.ensureClient(input.clientId);
+  async createIntakeForm(organizationId: number, input: CreateDefinedIntakeFormInput) {
+    await this.ensureClientInOrg(input.clientId, organizationId);
 
     if (input.projectId) {
-      const project = await this.ensureProject(input.projectId);
+      const project = await this.ensureProjectInOrg(input.projectId, organizationId);
       if (project.clientId !== input.clientId) {
         throw new BadRequestException(
           'projectId does not belong to the provided clientId',
@@ -430,25 +438,25 @@ export class DefinedService {
     });
   }
 
-  async listIntakeFormsByClient(clientId: number) {
-    await this.ensureClient(clientId);
+  async listIntakeFormsByClient(organizationId: number, clientId: number) {
+    await this.ensureClientInOrg(clientId, organizationId);
     return this.prisma.definedIntakeForm.findMany({
       where: { clientId },
       orderBy: { createdAt: 'desc' },
     });
   }
 
-  async listIntakeFormsByProject(projectId: number) {
-    await this.ensureProject(projectId);
+  async listIntakeFormsByProject(organizationId: number, projectId: number) {
+    await this.ensureProjectInOrg(projectId, organizationId);
     return this.prisma.definedIntakeForm.findMany({
       where: { projectId },
       orderBy: { createdAt: 'desc' },
     });
   }
 
-  async getIntakeForm(id: number) {
-    const form = await this.prisma.definedIntakeForm.findUnique({
-      where: { id },
+  async getIntakeForm(organizationId: number, id: number) {
+    const form = await this.prisma.definedIntakeForm.findFirst({
+      where: { id, client: { organizationId } },
       include: {
         answers: {
           orderBy: { createdAt: 'asc' },
@@ -461,8 +469,8 @@ export class DefinedService {
     return form;
   }
 
-  async submitIntakeForm(input: SubmitDefinedIntakeFormInput) {
-    const form = await this.ensureIntakeForm(input.intakeFormId);
+  async submitIntakeForm(organizationId: number, input: SubmitDefinedIntakeFormInput) {
+    const form = await this.ensureIntakeFormInOrg(input.intakeFormId, organizationId);
     if (form.project && form.project.status === DefinedProjectStatus.ARCHIVED) {
       throw new BadRequestException(
         'Cannot submit intake form for an archived project',
@@ -471,8 +479,11 @@ export class DefinedService {
     return this.persistSubmittedAnswers(form.id, input.answers);
   }
 
-  async markIntakeFormReviewed(input: MarkDefinedIntakeFormReviewedInput) {
-    await this.ensureIntakeForm(input.intakeFormId);
+  async markIntakeFormReviewed(
+    organizationId: number,
+    input: MarkDefinedIntakeFormReviewedInput,
+  ) {
+    await this.ensureIntakeFormInOrg(input.intakeFormId, organizationId);
     return this.prisma.definedIntakeForm.update({
       where: { id: input.intakeFormId },
       data: { status: DefinedIntakeFormStatus.REVIEWED },
@@ -483,8 +494,8 @@ export class DefinedService {
     return this.intakeTemplates[formType] ?? null;
   }
 
-  async generateIntakeShareLink(intakeFormId: number) {
-    await this.ensureIntakeForm(intakeFormId);
+  async generateIntakeShareLink(organizationId: number, intakeFormId: number) {
+    await this.ensureIntakeFormInOrg(intakeFormId, organizationId);
     const token = randomBytes(32).toString('hex');
 
     const ttlHoursRaw = process.env.DEFINED_INTAKE_SHARE_TOKEN_TTL_HOURS;

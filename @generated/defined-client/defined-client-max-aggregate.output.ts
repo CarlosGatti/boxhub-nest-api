@@ -9,6 +9,9 @@ export class DefinedClientMaxAggregate {
     @Field(() => Int, {nullable:true})
     id?: number;
 
+    @Field(() => Int, {nullable:true})
+    organizationId?: number;
+
     @Field(() => DefinedClientType, {nullable:true})
     type?: keyof typeof DefinedClientType;
 

@@ -6,6 +6,8 @@ import { DateTimeFieldUpdateOperationsInput } from '../prisma/date-time-field-up
 import { UserAppAccessUpdateManyWithoutAppNestedInput } from '../user-app-access/user-app-access-update-many-without-app-nested.input';
 import { HomeOpsHouseholdUpdateManyWithoutAppNestedInput } from '../home-ops-household/home-ops-household-update-many-without-app-nested.input';
 import { DefinedAcademyUpdateManyWithoutAppNestedInput } from '../defined-academy/defined-academy-update-many-without-app-nested.input';
+import { BillingPlanUpdateManyWithoutAppNestedInput } from '../billing-plan/billing-plan-update-many-without-app-nested.input';
+import { BillingSubscriptionUpdateManyWithoutAppNestedInput } from '../billing-subscription/billing-subscription-update-many-without-app-nested.input';
 
 @InputType()
 export class AppUpdateWithoutFeedbacksInput {
@@ -33,4 +35,10 @@ export class AppUpdateWithoutFeedbacksInput {
 
     @Field(() => DefinedAcademyUpdateManyWithoutAppNestedInput, {nullable:true})
     definedAcademies?: DefinedAcademyUpdateManyWithoutAppNestedInput;
+
+    @Field(() => BillingPlanUpdateManyWithoutAppNestedInput, {nullable:true})
+    billingPlans?: BillingPlanUpdateManyWithoutAppNestedInput;
+
+    @Field(() => BillingSubscriptionUpdateManyWithoutAppNestedInput, {nullable:true})
+    billingSubscriptions?: BillingSubscriptionUpdateManyWithoutAppNestedInput;
 }

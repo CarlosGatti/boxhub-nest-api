@@ -49,42 +49,63 @@ export class DefinedProposalsService {
   constructor(private readonly prisma: PrismaService) {}
 
   async listProposals(
+    organizationId: number,
     clientId?: number,
     projectId?: number,
     status?: DefinedProposalStatus,
   ) {
     return this.prisma.definedProposal.findMany({
-      where: { clientId, projectId, status },
+      where: {
+        client: { organizationId },
+        clientId,
+        projectId,
+        status,
+      },
       include: PROPOSAL_INCLUDE,
       orderBy: { createdAt: 'desc' },
     });
   }
 
-  async getProposal(id: number) {
-    return this.ensureProposal(id);
+  async getProposal(organizationId: number, id: number) {
+    return this.ensureProposalInOrg(id, organizationId);
   }
 
-  async getClientProposals(clientId: number) {
+  async getClientProposals(organizationId: number, clientId: number) {
+    await this.ensureClientInOrg(clientId, organizationId);
     return this.prisma.definedProposal.findMany({
-      where: { clientId },
+      where: { clientId, client: { organizationId } },
       include: PROPOSAL_INCLUDE,
       orderBy: { createdAt: 'desc' },
     });
   }
 
-  async getProjectProposals(projectId: number) {
+  async getProjectProposals(organizationId: number, projectId: number) {
+    await this.ensureProjectInOrg(projectId, organizationId);
     return this.prisma.definedProposal.findMany({
-      where: { projectId },
+      where: { projectId, client: { organizationId } },
       include: PROPOSAL_INCLUDE,
       orderBy: { createdAt: 'desc' },
     });
   }
 
-  async createProposal(input: CreateDefinedProposalInput, userId?: number) {
+  async createProposal(
+    organizationId: number,
+    input: CreateDefinedProposalInput,
+    userId?: number,
+  ) {
     return this.prisma.$transaction(async (tx) => {
-      await this.ensureClient(input.clientId, tx);
+      await this.ensureClientInOrg(input.clientId, organizationId, tx);
       if (input.projectId) {
-        await this.ensureProject(input.projectId, input.clientId, tx);
+        const project = await this.ensureProjectInOrg(
+          input.projectId,
+          organizationId,
+          tx,
+        );
+        if (project.clientId !== input.clientId) {
+          throw new BadRequestException(
+            'Defined project must belong to the selected client',
+          );
+        }
       }
 
       const proposal = await tx.definedProposal.create({
@@ -128,9 +149,14 @@ export class DefinedProposalsService {
     });
   }
 
-  async updateProposal(id: number, input: UpdateDefinedProposalInput, userId?: number) {
+  async updateProposal(
+    organizationId: number,
+    id: number,
+    input: UpdateDefinedProposalInput,
+    userId?: number,
+  ) {
     return this.prisma.$transaction(async (tx) => {
-      const current = await this.ensureProposal(id, tx);
+      const current = await this.ensureProposalInOrg(id, organizationId, tx);
 
       if (!isProposalEditable(current.status)) {
         if (current.status === DefinedProposalStatus.ARCHIVED) {
@@ -201,8 +227,8 @@ export class DefinedProposalsService {
     });
   }
 
-  async deleteProposal(id: number) {
-    const proposal = await this.ensureProposal(id);
+  async deleteProposal(organizationId: number, id: number) {
+    const proposal = await this.ensureProposalInOrg(id, organizationId);
     if (proposal.status !== DefinedProposalStatus.DRAFT) {
       throw new BadRequestException('Only DRAFT proposals can be deleted');
     }
@@ -210,8 +236,8 @@ export class DefinedProposalsService {
     return true;
   }
 
-  async publishProposal(id: number, userId?: number) {
-    const proposal = await this.ensureProposal(id);
+  async publishProposal(organizationId: number, id: number, userId?: number) {
+    const proposal = await this.ensureProposalInOrg(id, organizationId);
     const validation = this.validateProposalEntity(proposal);
     if (!validation.isValid) {
       throw new BadRequestException({
@@ -255,13 +281,20 @@ export class DefinedProposalsService {
     return updated;
   }
 
-  async validateProposal(id: number): Promise<DefinedProposalValidationResult> {
-    const proposal = await this.ensureProposal(id);
+  async validateProposal(
+    organizationId: number,
+    id: number,
+  ): Promise<DefinedProposalValidationResult> {
+    const proposal = await this.ensureProposalInOrg(id, organizationId);
     return this.validateProposalEntity(proposal);
   }
 
-  async regenerateProposalShareToken(id: number, userId?: number) {
-    await this.ensureProposal(id);
+  async regenerateProposalShareToken(
+    organizationId: number,
+    id: number,
+    userId?: number,
+  ) {
+    await this.ensureProposalInOrg(id, organizationId);
     const proposal = await this.prisma.definedProposal.update({
       where: { id },
       data: {
@@ -283,8 +316,8 @@ export class DefinedProposalsService {
     return proposal;
   }
 
-  async archiveProposal(id: number, userId?: number) {
-    await this.ensureProposal(id);
+  async archiveProposal(organizationId: number, id: number, userId?: number) {
+    await this.ensureProposalInOrg(id, organizationId);
     const proposal = await this.prisma.definedProposal.update({
       where: { id },
       data: { status: DefinedProposalStatus.ARCHIVED },
@@ -302,9 +335,9 @@ export class DefinedProposalsService {
     return proposal;
   }
 
-  async duplicateProposal(id: number, userId?: number) {
+  async duplicateProposal(organizationId: number, id: number, userId?: number) {
     return this.prisma.$transaction(async (tx) => {
-      const proposal = await this.ensureProposal(id, tx);
+      const proposal = await this.ensureProposalInOrg(id, organizationId, tx);
       const clone = await tx.definedProposal.create({
         data: {
           clientId: proposal.clientId,
@@ -478,9 +511,13 @@ export class DefinedProposalsService {
     return `${frontendUrl.replace(/\/$/, '')}/proposal/${proposal.shareToken}`;
   }
 
-  private async ensureProposal(id: number, tx: PrismaService | Prisma.TransactionClient = this.prisma) {
-    const proposal = await tx.definedProposal.findUnique({
-      where: { id },
+  private async ensureProposalInOrg(
+    id: number,
+    organizationId: number,
+    tx: PrismaService | Prisma.TransactionClient = this.prisma,
+  ) {
+    const proposal = await tx.definedProposal.findFirst({
+      where: { id, client: { organizationId } },
       include: PROPOSAL_INCLUDE,
     });
     if (!proposal) {
@@ -525,30 +562,30 @@ export class DefinedProposalsService {
     return proposal;
   }
 
-  private async ensureClient(
+  private async ensureClientInOrg(
     clientId: number,
-    tx: Prisma.TransactionClient,
+    organizationId: number,
+    tx: Prisma.TransactionClient | PrismaService = this.prisma,
   ) {
-    const client = await tx.definedClient.findUnique({ where: { id: clientId } });
+    const client = await tx.definedClient.findFirst({
+      where: { id: clientId, organizationId },
+    });
     if (!client) {
       throw new NotFoundException(`Defined client ${clientId} not found`);
     }
     return client;
   }
 
-  private async ensureProject(
+  private async ensureProjectInOrg(
     projectId: number,
-    clientId: number,
-    tx: Prisma.TransactionClient,
+    organizationId: number,
+    tx: Prisma.TransactionClient | PrismaService = this.prisma,
   ) {
-    const project = await tx.definedProject.findUnique({ where: { id: projectId } });
+    const project = await tx.definedProject.findFirst({
+      where: { id: projectId, client: { organizationId } },
+    });
     if (!project) {
       throw new NotFoundException(`Defined project ${projectId} not found`);
-    }
-    if (project.clientId !== clientId) {
-      throw new BadRequestException(
-        'Defined project must belong to the selected client',
-      );
     }
     return project;
   }
@@ -581,7 +618,7 @@ export class DefinedProposalsService {
   }
 
   private validateProposalEntity(
-    proposal: Awaited<ReturnType<DefinedProposalsService['ensureProposal']>>,
+    proposal: Awaited<ReturnType<DefinedProposalsService['ensureProposalInOrg']>>,
   ): DefinedProposalValidationResult {
     const errors: DefinedProposalValidationError[] = [];
 

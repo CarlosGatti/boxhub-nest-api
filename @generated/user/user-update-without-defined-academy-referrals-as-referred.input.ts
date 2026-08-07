@@ -40,6 +40,7 @@ import { BucketVisionBoardUpdateManyWithoutUserNestedInput } from '../bucket-vis
 import { DefinedInternalNoteUpdateManyWithoutAuthorNestedInput } from '../defined-internal-note/defined-internal-note-update-many-without-author-nested.input';
 import { DefinedInvoiceUpdateManyWithoutCreatedByNestedInput } from '../defined-invoice/defined-invoice-update-many-without-created-by-nested.input';
 import { DefinedProposalUpdateManyWithoutCreatedByNestedInput } from '../defined-proposal/defined-proposal-update-many-without-created-by-nested.input';
+import { DefinedOrganizationMemberUpdateManyWithoutUserNestedInput } from '../defined-organization-member/defined-organization-member-update-many-without-user-nested.input';
 import { DefinedAcademyCourseUpdateManyWithoutCreatedByNestedInput } from '../defined-academy-course/defined-academy-course-update-many-without-created-by-nested.input';
 import { DefinedAcademyResourceUpdateManyWithoutCreatedByNestedInput } from '../defined-academy-resource/defined-academy-resource-update-many-without-created-by-nested.input';
 import { DefinedAcademyShortLinkUpdateManyWithoutCreatedByNestedInput } from '../defined-academy-short-link/defined-academy-short-link-update-many-without-created-by-nested.input';
@@ -47,6 +48,8 @@ import { DefinedAcademyEnrollmentUpdateManyWithoutUserNestedInput } from '../def
 import { DefinedAcademyLessonProgressUpdateManyWithoutUserNestedInput } from '../defined-academy-lesson-progress/defined-academy-lesson-progress-update-many-without-user-nested.input';
 import { DefinedAcademyReferralUpdateManyWithoutReferrerUserNestedInput } from '../defined-academy-referral/defined-academy-referral-update-many-without-referrer-user-nested.input';
 import { DefinedAcademyUserCareerProfileUpdateManyWithoutUserNestedInput } from '../defined-academy-user-career-profile/defined-academy-user-career-profile-update-many-without-user-nested.input';
+import { BillingCustomerUpdateOneWithoutUserNestedInput } from '../billing-customer/billing-customer-update-one-without-user-nested.input';
+import { BillingSubscriptionUpdateManyWithoutUserNestedInput } from '../billing-subscription/billing-subscription-update-many-without-user-nested.input';
 import { PomodoroTaskUpdateManyWithoutUserNestedInput } from '../pomodoro-task/pomodoro-task-update-many-without-user-nested.input';
 import { PomodoroSessionUpdateManyWithoutUserNestedInput } from '../pomodoro-session/pomodoro-session-update-many-without-user-nested.input';
 import { PomodoroUserSettingsUpdateOneWithoutUserNestedInput } from '../pomodoro-user-settings/pomodoro-user-settings-update-one-without-user-nested.input';
@@ -225,6 +228,9 @@ export class UserUpdateWithoutDefinedAcademyReferralsAsReferredInput {
     @Type(() => DefinedProposalUpdateManyWithoutCreatedByNestedInput)
     definedProposalsCreated?: DefinedProposalUpdateManyWithoutCreatedByNestedInput;
 
+    @Field(() => DefinedOrganizationMemberUpdateManyWithoutUserNestedInput, {nullable:true})
+    definedOrganizationMemberships?: DefinedOrganizationMemberUpdateManyWithoutUserNestedInput;
+
     @Field(() => DefinedAcademyCourseUpdateManyWithoutCreatedByNestedInput, {nullable:true})
     definedAcademyCoursesCreated?: DefinedAcademyCourseUpdateManyWithoutCreatedByNestedInput;
 
@@ -245,6 +251,12 @@ export class UserUpdateWithoutDefinedAcademyReferralsAsReferredInput {
 
     @Field(() => DefinedAcademyUserCareerProfileUpdateManyWithoutUserNestedInput, {nullable:true})
     definedAcademyCareerProfiles?: DefinedAcademyUserCareerProfileUpdateManyWithoutUserNestedInput;
+
+    @Field(() => BillingCustomerUpdateOneWithoutUserNestedInput, {nullable:true})
+    billingCustomer?: BillingCustomerUpdateOneWithoutUserNestedInput;
+
+    @Field(() => BillingSubscriptionUpdateManyWithoutUserNestedInput, {nullable:true})
+    billingSubscriptions?: BillingSubscriptionUpdateManyWithoutUserNestedInput;
 
     @Field(() => PomodoroTaskUpdateManyWithoutUserNestedInput, {nullable:true})
     pomodoroTasks?: PomodoroTaskUpdateManyWithoutUserNestedInput;

@@ -1,4 +1,4 @@
-import { Args, Int, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { Args, Context, Int, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { UseGuards } from '@nestjs/common';
 import { DefinedClient } from '@generated/defined-client/defined-client.model';
 import { DefinedProject } from '@generated/defined-project/defined-project.model';
@@ -12,6 +12,7 @@ import {
   RequireApp,
 } from '../../core/auth/guards/app-permission.guard';
 import { CurrentUser } from '../../domains/user/current-user.decorator';
+import { DefinedOrganizationService } from '../defined-organization/defined-organization.service';
 import { GraphQLJSON } from 'graphql-type-json';
 import { CreateDefinedClientInput } from './dto/create-defined-client.input';
 import { UpdateDefinedClientInput } from './dto/update-defined-client.input';
@@ -27,102 +28,261 @@ import { MarkDefinedIntakeFormReviewedInput } from './dto/mark-defined-intake-fo
 import { DefinedIntakeShareLinkPayload } from './types/defined-intake-share-link-payload.type';
 import { DefinedService } from './defined.service';
 
+type GqlContext = {
+  req?: { headers?: Record<string, string | string[]> };
+};
+
 @Resolver()
 @UseGuards(JwtAuthGuard, AppPermissionGuard)
 export class DefinedResolver {
-  constructor(private readonly definedService: DefinedService) {}
+  constructor(
+    private readonly definedService: DefinedService,
+    private readonly organizationService: DefinedOrganizationService,
+  ) {}
+
+  private async resolveOrganizationId(
+    user: User,
+    organizationIdArg: number | undefined,
+    context: GqlContext,
+  ): Promise<number> {
+    const organizationId = this.organizationService.resolveOrganizationId(
+      organizationIdArg,
+      context.req?.headers?.['x-defined-organization-id'],
+    );
+    await this.organizationService.assertMember(user.id, organizationId);
+    return organizationId;
+  }
 
   @RequireApp('DEFINED')
   @Mutation(() => DefinedClient, { name: 'createDefinedClient' })
-  async createDefinedClient(@Args('input') input: CreateDefinedClientInput) {
-    return this.definedService.createClient(input);
+  async createDefinedClient(
+    @CurrentUser() user: User,
+    @Args('organizationId', { type: () => Int, nullable: true })
+    organizationIdArg: number | undefined,
+    @Context() context: GqlContext,
+    @Args('input') input: CreateDefinedClientInput,
+  ) {
+    const organizationId = await this.resolveOrganizationId(
+      user,
+      organizationIdArg,
+      context,
+    );
+    return this.definedService.createClient(organizationId, input);
   }
 
   @RequireApp('DEFINED')
   @Query(() => [DefinedClient], { name: 'definedClients' })
   async definedClients(
+    @CurrentUser() user: User,
+    @Args('organizationId', { type: () => Int, nullable: true })
+    organizationIdArg: number | undefined,
+    @Context() context: GqlContext,
     @Args('filter', { nullable: true }) filter?: DefinedClientFilterInput,
     @Args('take', { type: () => Int, nullable: true, defaultValue: 50 })
     take?: number,
     @Args('skip', { type: () => Int, nullable: true, defaultValue: 0 })
     skip?: number,
   ) {
-    return this.definedService.listClients(filter, take ?? 50, skip ?? 0);
+    const organizationId = await this.resolveOrganizationId(
+      user,
+      organizationIdArg,
+      context,
+    );
+    return this.definedService.listClients(
+      organizationId,
+      filter,
+      take ?? 50,
+      skip ?? 0,
+    );
   }
 
   @RequireApp('DEFINED')
   @Query(() => DefinedClient, { name: 'definedClient' })
-  async definedClient(@Args('id', { type: () => Int }) id: number) {
-    return this.definedService.getClient(id);
+  async definedClient(
+    @CurrentUser() user: User,
+    @Args('organizationId', { type: () => Int, nullable: true })
+    organizationIdArg: number | undefined,
+    @Context() context: GqlContext,
+    @Args('id', { type: () => Int }) id: number,
+  ) {
+    const organizationId = await this.resolveOrganizationId(
+      user,
+      organizationIdArg,
+      context,
+    );
+    return this.definedService.getClient(organizationId, id);
   }
 
   @RequireApp('DEFINED')
   @Mutation(() => DefinedClient, { name: 'updateDefinedClient' })
-  async updateDefinedClient(@Args('input') input: UpdateDefinedClientInput) {
-    return this.definedService.updateClient(input);
+  async updateDefinedClient(
+    @CurrentUser() user: User,
+    @Args('organizationId', { type: () => Int, nullable: true })
+    organizationIdArg: number | undefined,
+    @Context() context: GqlContext,
+    @Args('input') input: UpdateDefinedClientInput,
+  ) {
+    const organizationId = await this.resolveOrganizationId(
+      user,
+      organizationIdArg,
+      context,
+    );
+    return this.definedService.updateClient(organizationId, input);
   }
 
   @RequireApp('DEFINED')
   @Mutation(() => DefinedProject, { name: 'createDefinedProject' })
-  async createDefinedProject(@Args('input') input: CreateDefinedProjectInput) {
-    return this.definedService.createProject(input);
+  async createDefinedProject(
+    @CurrentUser() user: User,
+    @Args('organizationId', { type: () => Int, nullable: true })
+    organizationIdArg: number | undefined,
+    @Context() context: GqlContext,
+    @Args('input') input: CreateDefinedProjectInput,
+  ) {
+    const organizationId = await this.resolveOrganizationId(
+      user,
+      organizationIdArg,
+      context,
+    );
+    return this.definedService.createProject(organizationId, input);
   }
 
   @RequireApp('DEFINED')
   @Query(() => [DefinedProject], { name: 'definedProjects' })
   async definedProjects(
+    @CurrentUser() user: User,
+    @Args('organizationId', { type: () => Int, nullable: true })
+    organizationIdArg: number | undefined,
+    @Context() context: GqlContext,
     @Args('filter', { nullable: true }) filter?: DefinedProjectFilterInput,
     @Args('take', { type: () => Int, nullable: true, defaultValue: 50 })
     take?: number,
     @Args('skip', { type: () => Int, nullable: true, defaultValue: 0 })
     skip?: number,
   ) {
-    return this.definedService.listProjects(filter, take ?? 50, skip ?? 0);
+    const organizationId = await this.resolveOrganizationId(
+      user,
+      organizationIdArg,
+      context,
+    );
+    return this.definedService.listProjects(
+      organizationId,
+      filter,
+      take ?? 50,
+      skip ?? 0,
+    );
   }
 
   @RequireApp('DEFINED')
   @Query(() => DefinedProject, { name: 'definedProject' })
-  async definedProject(@Args('id', { type: () => Int }) id: number) {
-    return this.definedService.getProject(id);
+  async definedProject(
+    @CurrentUser() user: User,
+    @Args('organizationId', { type: () => Int, nullable: true })
+    organizationIdArg: number | undefined,
+    @Context() context: GqlContext,
+    @Args('id', { type: () => Int }) id: number,
+  ) {
+    const organizationId = await this.resolveOrganizationId(
+      user,
+      organizationIdArg,
+      context,
+    );
+    return this.definedService.getProject(organizationId, id);
   }
 
   @RequireApp('DEFINED')
   @Mutation(() => DefinedProject, { name: 'updateDefinedProject' })
-  async updateDefinedProject(@Args('input') input: UpdateDefinedProjectInput) {
-    return this.definedService.updateProject(input);
+  async updateDefinedProject(
+    @CurrentUser() user: User,
+    @Args('organizationId', { type: () => Int, nullable: true })
+    organizationIdArg: number | undefined,
+    @Context() context: GqlContext,
+    @Args('input') input: UpdateDefinedProjectInput,
+  ) {
+    const organizationId = await this.resolveOrganizationId(
+      user,
+      organizationIdArg,
+      context,
+    );
+    return this.definedService.updateProject(organizationId, input);
   }
 
   @RequireApp('DEFINED')
   @Mutation(() => DefinedProject, { name: 'changeDefinedProjectStatus' })
   async changeDefinedProjectStatus(
+    @CurrentUser() user: User,
+    @Args('organizationId', { type: () => Int, nullable: true })
+    organizationIdArg: number | undefined,
+    @Context() context: GqlContext,
     @Args('input') input: ChangeDefinedProjectStatusInput,
   ) {
-    return this.definedService.changeProjectStatus(input);
+    const organizationId = await this.resolveOrganizationId(
+      user,
+      organizationIdArg,
+      context,
+    );
+    return this.definedService.changeProjectStatus(organizationId, input);
   }
 
   @RequireApp('DEFINED')
   @Mutation(() => DefinedInternalNote, { name: 'createDefinedInternalNote' })
   async createDefinedInternalNote(
-    @Args('input') input: CreateDefinedInternalNoteInput,
     @CurrentUser() user: User,
+    @Args('organizationId', { type: () => Int, nullable: true })
+    organizationIdArg: number | undefined,
+    @Context() context: GqlContext,
+    @Args('input') input: CreateDefinedInternalNoteInput,
   ) {
-    return this.definedService.createInternalNote(input, user.id);
+    const organizationId = await this.resolveOrganizationId(
+      user,
+      organizationIdArg,
+      context,
+    );
+    return this.definedService.createInternalNote(
+      organizationId,
+      input,
+      user.id,
+    );
   }
 
   @RequireApp('DEFINED')
   @Query(() => [DefinedInternalNote], { name: 'definedInternalNotesByClient' })
   async definedInternalNotesByClient(
+    @CurrentUser() user: User,
+    @Args('organizationId', { type: () => Int, nullable: true })
+    organizationIdArg: number | undefined,
+    @Context() context: GqlContext,
     @Args('clientId', { type: () => Int }) clientId: number,
   ) {
-    return this.definedService.listInternalNotesByClient(clientId);
+    const organizationId = await this.resolveOrganizationId(
+      user,
+      organizationIdArg,
+      context,
+    );
+    return this.definedService.listInternalNotesByClient(
+      organizationId,
+      clientId,
+    );
   }
 
   @RequireApp('DEFINED')
   @Query(() => [DefinedInternalNote], { name: 'definedInternalNotesByProject' })
   async definedInternalNotesByProject(
+    @CurrentUser() user: User,
+    @Args('organizationId', { type: () => Int, nullable: true })
+    organizationIdArg: number | undefined,
+    @Context() context: GqlContext,
     @Args('projectId', { type: () => Int }) projectId: number,
   ) {
-    return this.definedService.listInternalNotesByProject(projectId);
+    const organizationId = await this.resolveOrganizationId(
+      user,
+      organizationIdArg,
+      context,
+    );
+    return this.definedService.listInternalNotesByProject(
+      organizationId,
+      projectId,
+    );
   }
 
   @RequireApp('DEFINED')
@@ -130,55 +290,129 @@ export class DefinedResolver {
     name: 'generateDefinedIntakeShareLink',
   })
   async generateDefinedIntakeShareLink(
+    @CurrentUser() user: User,
+    @Args('organizationId', { type: () => Int, nullable: true })
+    organizationIdArg: number | undefined,
+    @Context() context: GqlContext,
     @Args('intakeFormId', { type: () => Int }) intakeFormId: number,
   ) {
-    return this.definedService.generateIntakeShareLink(intakeFormId);
+    const organizationId = await this.resolveOrganizationId(
+      user,
+      organizationIdArg,
+      context,
+    );
+    return this.definedService.generateIntakeShareLink(
+      organizationId,
+      intakeFormId,
+    );
   }
 
   @RequireApp('DEFINED')
   @Mutation(() => DefinedIntakeForm, { name: 'createDefinedIntakeForm' })
   async createDefinedIntakeForm(
+    @CurrentUser() user: User,
+    @Args('organizationId', { type: () => Int, nullable: true })
+    organizationIdArg: number | undefined,
+    @Context() context: GqlContext,
     @Args('input') input: CreateDefinedIntakeFormInput,
   ) {
-    return this.definedService.createIntakeForm(input);
+    const organizationId = await this.resolveOrganizationId(
+      user,
+      organizationIdArg,
+      context,
+    );
+    return this.definedService.createIntakeForm(organizationId, input);
   }
 
   @RequireApp('DEFINED')
   @Query(() => [DefinedIntakeForm], { name: 'definedIntakeFormsByClient' })
   async definedIntakeFormsByClient(
+    @CurrentUser() user: User,
+    @Args('organizationId', { type: () => Int, nullable: true })
+    organizationIdArg: number | undefined,
+    @Context() context: GqlContext,
     @Args('clientId', { type: () => Int }) clientId: number,
   ) {
-    return this.definedService.listIntakeFormsByClient(clientId);
+    const organizationId = await this.resolveOrganizationId(
+      user,
+      organizationIdArg,
+      context,
+    );
+    return this.definedService.listIntakeFormsByClient(
+      organizationId,
+      clientId,
+    );
   }
 
   @RequireApp('DEFINED')
   @Query(() => [DefinedIntakeForm], { name: 'definedIntakeFormsByProject' })
   async definedIntakeFormsByProject(
+    @CurrentUser() user: User,
+    @Args('organizationId', { type: () => Int, nullable: true })
+    organizationIdArg: number | undefined,
+    @Context() context: GqlContext,
     @Args('projectId', { type: () => Int }) projectId: number,
   ) {
-    return this.definedService.listIntakeFormsByProject(projectId);
+    const organizationId = await this.resolveOrganizationId(
+      user,
+      organizationIdArg,
+      context,
+    );
+    return this.definedService.listIntakeFormsByProject(
+      organizationId,
+      projectId,
+    );
   }
 
   @RequireApp('DEFINED')
   @Query(() => DefinedIntakeForm, { name: 'definedIntakeForm' })
-  async definedIntakeForm(@Args('id', { type: () => Int }) id: number) {
-    return this.definedService.getIntakeForm(id);
+  async definedIntakeForm(
+    @CurrentUser() user: User,
+    @Args('organizationId', { type: () => Int, nullable: true })
+    organizationIdArg: number | undefined,
+    @Context() context: GqlContext,
+    @Args('id', { type: () => Int }) id: number,
+  ) {
+    const organizationId = await this.resolveOrganizationId(
+      user,
+      organizationIdArg,
+      context,
+    );
+    return this.definedService.getIntakeForm(organizationId, id);
   }
 
   @RequireApp('DEFINED')
   @Mutation(() => DefinedIntakeForm, { name: 'submitDefinedIntakeForm' })
   async submitDefinedIntakeForm(
+    @CurrentUser() user: User,
+    @Args('organizationId', { type: () => Int, nullable: true })
+    organizationIdArg: number | undefined,
+    @Context() context: GqlContext,
     @Args('input') input: SubmitDefinedIntakeFormInput,
   ) {
-    return this.definedService.submitIntakeForm(input);
+    const organizationId = await this.resolveOrganizationId(
+      user,
+      organizationIdArg,
+      context,
+    );
+    return this.definedService.submitIntakeForm(organizationId, input);
   }
 
   @RequireApp('DEFINED')
   @Mutation(() => DefinedIntakeForm, { name: 'markDefinedIntakeFormReviewed' })
   async markDefinedIntakeFormReviewed(
+    @CurrentUser() user: User,
+    @Args('organizationId', { type: () => Int, nullable: true })
+    organizationIdArg: number | undefined,
+    @Context() context: GqlContext,
     @Args('input') input: MarkDefinedIntakeFormReviewedInput,
   ) {
-    return this.definedService.markIntakeFormReviewed(input);
+    const organizationId = await this.resolveOrganizationId(
+      user,
+      organizationIdArg,
+      context,
+    );
+    return this.definedService.markIntakeFormReviewed(organizationId, input);
   }
 
   @RequireApp('DEFINED')

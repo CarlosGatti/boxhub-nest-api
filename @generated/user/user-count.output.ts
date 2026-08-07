@@ -102,6 +102,9 @@ export class UserCount {
     definedProposalsCreated?: number;
 
     @Field(() => Int, {nullable:false})
+    definedOrganizationMemberships?: number;
+
+    @Field(() => Int, {nullable:false})
     definedAcademyCoursesCreated?: number;
 
     @Field(() => Int, {nullable:false})
@@ -124,6 +127,9 @@ export class UserCount {
 
     @Field(() => Int, {nullable:false})
     definedAcademyCareerProfiles?: number;
+
+    @Field(() => Int, {nullable:false})
+    billingSubscriptions?: number;
 
     @Field(() => Int, {nullable:false})
     pomodoroTasks?: number;

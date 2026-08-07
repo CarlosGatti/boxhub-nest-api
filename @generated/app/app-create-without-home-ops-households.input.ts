@@ -3,6 +3,8 @@ import { InputType } from '@nestjs/graphql';
 import { UserAppAccessCreateNestedManyWithoutAppInput } from '../user-app-access/user-app-access-create-nested-many-without-app.input';
 import { FeedbackCreateNestedManyWithoutTargetAppInput } from '../feedback/feedback-create-nested-many-without-target-app.input';
 import { DefinedAcademyCreateNestedManyWithoutAppInput } from '../defined-academy/defined-academy-create-nested-many-without-app.input';
+import { BillingPlanCreateNestedManyWithoutAppInput } from '../billing-plan/billing-plan-create-nested-many-without-app.input';
+import { BillingSubscriptionCreateNestedManyWithoutAppInput } from '../billing-subscription/billing-subscription-create-nested-many-without-app.input';
 
 @InputType()
 export class AppCreateWithoutHomeOpsHouseholdsInput {
@@ -30,4 +32,10 @@ export class AppCreateWithoutHomeOpsHouseholdsInput {
 
     @Field(() => DefinedAcademyCreateNestedManyWithoutAppInput, {nullable:true})
     definedAcademies?: DefinedAcademyCreateNestedManyWithoutAppInput;
+
+    @Field(() => BillingPlanCreateNestedManyWithoutAppInput, {nullable:true})
+    billingPlans?: BillingPlanCreateNestedManyWithoutAppInput;
+
+    @Field(() => BillingSubscriptionCreateNestedManyWithoutAppInput, {nullable:true})
+    billingSubscriptions?: BillingSubscriptionCreateNestedManyWithoutAppInput;
 }

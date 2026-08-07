@@ -9,5 +9,8 @@ export class DefinedClientAvgAggregate {
     id?: number;
 
     @Field(() => Float, {nullable:true})
+    organizationId?: number;
+
+    @Field(() => Float, {nullable:true})
     yearsInBusiness?: number;
 }

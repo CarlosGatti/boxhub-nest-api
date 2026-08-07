@@ -2,6 +2,7 @@ import { Field } from '@nestjs/graphql';
 import { InputType } from '@nestjs/graphql';
 import { SortOrder } from '../prisma/sort-order.enum';
 import { SortOrderInput } from '../prisma/sort-order.input';
+import { DefinedOrganizationOrderByWithRelationInput } from '../defined-organization/defined-organization-order-by-with-relation.input';
 import { DefinedProjectOrderByRelationAggregateInput } from '../defined-project/defined-project-order-by-relation-aggregate.input';
 import { Type } from 'class-transformer';
 import { DefinedInvoiceOrderByRelationAggregateInput } from '../defined-invoice/defined-invoice-order-by-relation-aggregate.input';
@@ -15,6 +16,9 @@ export class DefinedClientOrderByWithRelationInput {
 
     @Field(() => SortOrder, {nullable:true})
     id?: keyof typeof SortOrder;
+
+    @Field(() => SortOrder, {nullable:true})
+    organizationId?: keyof typeof SortOrder;
 
     @Field(() => SortOrder, {nullable:true})
     type?: keyof typeof SortOrder;
@@ -78,6 +82,9 @@ export class DefinedClientOrderByWithRelationInput {
 
     @Field(() => SortOrder, {nullable:true})
     updatedAt?: keyof typeof SortOrder;
+
+    @Field(() => DefinedOrganizationOrderByWithRelationInput, {nullable:true})
+    organization?: DefinedOrganizationOrderByWithRelationInput;
 
     @Field(() => DefinedProjectOrderByRelationAggregateInput, {nullable:true})
     @Type(() => DefinedProjectOrderByRelationAggregateInput)

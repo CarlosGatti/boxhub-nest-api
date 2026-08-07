@@ -1,5 +1,5 @@
 import { UseGuards } from '@nestjs/common';
-import { Args, Int, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { Args, Context, Int, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { DefinedBrandingAsset } from '@generated/defined-branding-asset/defined-branding-asset.model';
 import { DefinedBrandingProject } from '@generated/defined-branding-project/defined-branding-project.model';
 import { DefinedBrandingSection } from '@generated/defined-branding-section/defined-branding-section.model';
@@ -11,6 +11,11 @@ import {
   RequireApp,
 } from '../../core/auth/guards/app-permission.guard';
 import { CurrentUser } from '../../domains/user/current-user.decorator';
+import {
+  DefinedGqlContext,
+  resolveDefinedOrganizationId,
+} from '../defined-organization/defined-org-context';
+import { DefinedOrganizationService } from '../defined-organization/defined-organization.service';
 import { CreateDefinedBrandingAssetInput } from './dto/create-defined-branding-asset.input';
 import { CreateDefinedBrandingProjectInput } from './dto/create-defined-branding-project.input';
 import { CreateDefinedBrandingSectionInput } from './dto/create-defined-branding-section.input';
@@ -24,17 +29,31 @@ import { DefinedBrandingService } from './defined-branding.service';
 @Resolver(() => DefinedBrandingProject)
 @UseGuards(JwtAuthGuard, AppPermissionGuard)
 export class DefinedBrandingResolver {
-  constructor(private readonly definedBrandingService: DefinedBrandingService) {}
+  constructor(
+    private readonly definedBrandingService: DefinedBrandingService,
+    private readonly organizationService: DefinedOrganizationService,
+  ) {}
 
   @RequireApp('DEFINED')
   @Query(() => [DefinedBrandingProject], { name: 'definedBrandingProjects' })
   async definedBrandingProjects(
+    @CurrentUser() user: User,
+    @Args('organizationId', { type: () => Int, nullable: true })
+    organizationIdArg: number | undefined,
+    @Context() context: DefinedGqlContext,
     @Args('clientId', { type: () => Int, nullable: true }) clientId?: number,
     @Args('projectId', { type: () => Int, nullable: true }) projectId?: number,
     @Args('status', { type: () => DefinedBrandingProjectStatus, nullable: true })
     status?: DefinedBrandingProjectStatus,
   ) {
+    const organizationId = await resolveDefinedOrganizationId(
+      this.organizationService,
+      user,
+      organizationIdArg,
+      context,
+    );
     return this.definedBrandingService.listBrandingProjects(
+      organizationId,
       clientId,
       projectId,
       status,
@@ -46,8 +65,20 @@ export class DefinedBrandingResolver {
     name: 'definedBrandingProject',
     nullable: true,
   })
-  async definedBrandingProject(@Args('id', { type: () => Int }) id: number) {
-    return this.definedBrandingService.getBrandingProject(id);
+  async definedBrandingProject(
+    @CurrentUser() user: User,
+    @Args('organizationId', { type: () => Int, nullable: true })
+    organizationIdArg: number | undefined,
+    @Context() context: DefinedGqlContext,
+    @Args('id', { type: () => Int }) id: number,
+  ) {
+    const organizationId = await resolveDefinedOrganizationId(
+      this.organizationService,
+      user,
+      organizationIdArg,
+      context,
+    );
+    return this.definedBrandingService.getBrandingProject(organizationId, id);
   }
 
   @RequireApp('DEFINED')
@@ -55,52 +86,133 @@ export class DefinedBrandingResolver {
     name: 'definedBrandingProjectBySlug',
     nullable: true,
   })
-  async definedBrandingProjectBySlug(@Args('slug') slug: string) {
-    return this.definedBrandingService.getBrandingProjectBySlug(slug);
+  async definedBrandingProjectBySlug(
+    @CurrentUser() user: User,
+    @Args('organizationId', { type: () => Int, nullable: true })
+    organizationIdArg: number | undefined,
+    @Context() context: DefinedGqlContext,
+    @Args('slug') slug: string,
+  ) {
+    const organizationId = await resolveDefinedOrganizationId(
+      this.organizationService,
+      user,
+      organizationIdArg,
+      context,
+    );
+    return this.definedBrandingService.getBrandingProjectBySlug(
+      organizationId,
+      slug,
+    );
   }
 
   @RequireApp('DEFINED')
   @Query(() => [DefinedBrandingProject], { name: 'definedBrandingProjectsByClient' })
   async definedBrandingProjectsByClient(
+    @CurrentUser() user: User,
+    @Args('organizationId', { type: () => Int, nullable: true })
+    organizationIdArg: number | undefined,
+    @Context() context: DefinedGqlContext,
     @Args('clientId', { type: () => Int }) clientId: number,
   ) {
-    return this.definedBrandingService.getBrandingProjectsByClient(clientId);
+    const organizationId = await resolveDefinedOrganizationId(
+      this.organizationService,
+      user,
+      organizationIdArg,
+      context,
+    );
+    return this.definedBrandingService.getBrandingProjectsByClient(
+      organizationId,
+      clientId,
+    );
   }
 
   @RequireApp('DEFINED')
   @Query(() => [DefinedBrandingProject], { name: 'definedBrandingProjectsByProject' })
   async definedBrandingProjectsByProject(
+    @CurrentUser() user: User,
+    @Args('organizationId', { type: () => Int, nullable: true })
+    organizationIdArg: number | undefined,
+    @Context() context: DefinedGqlContext,
     @Args('projectId', { type: () => Int }) projectId: number,
   ) {
-    return this.definedBrandingService.getBrandingProjectsByProject(projectId);
+    const organizationId = await resolveDefinedOrganizationId(
+      this.organizationService,
+      user,
+      organizationIdArg,
+      context,
+    );
+    return this.definedBrandingService.getBrandingProjectsByProject(
+      organizationId,
+      projectId,
+    );
   }
 
   @RequireApp('DEFINED')
   @Mutation(() => DefinedBrandingProject, { name: 'createDefinedBrandingProject' })
   async createDefinedBrandingProject(
-    @Args('input') input: CreateDefinedBrandingProjectInput,
     @CurrentUser() user: User,
+    @Args('organizationId', { type: () => Int, nullable: true })
+    organizationIdArg: number | undefined,
+    @Context() context: DefinedGqlContext,
+    @Args('input') input: CreateDefinedBrandingProjectInput,
   ) {
-    return this.definedBrandingService.createBrandingProject(input, user.id);
+    const organizationId = await resolveDefinedOrganizationId(
+      this.organizationService,
+      user,
+      organizationIdArg,
+      context,
+    );
+    return this.definedBrandingService.createBrandingProject(
+      organizationId,
+      input,
+      user.id,
+    );
   }
 
   @RequireApp('DEFINED')
   @Mutation(() => DefinedBrandingProject, { name: 'updateDefinedBrandingProject' })
   async updateDefinedBrandingProject(
+    @CurrentUser() user: User,
+    @Args('organizationId', { type: () => Int, nullable: true })
+    organizationIdArg: number | undefined,
+    @Context() context: DefinedGqlContext,
     @Args('id', { type: () => Int }) id: number,
     @Args('input') input: UpdateDefinedBrandingProjectInput,
-    @CurrentUser() user: User,
   ) {
-    return this.definedBrandingService.updateBrandingProject(id, input, user.id);
+    const organizationId = await resolveDefinedOrganizationId(
+      this.organizationService,
+      user,
+      organizationIdArg,
+      context,
+    );
+    return this.definedBrandingService.updateBrandingProject(
+      organizationId,
+      id,
+      input,
+      user.id,
+    );
   }
 
   @RequireApp('DEFINED')
   @Mutation(() => DefinedBrandingProject, { name: 'archiveDefinedBrandingProject' })
   async archiveDefinedBrandingProject(
-    @Args('id', { type: () => Int }) id: number,
     @CurrentUser() user: User,
+    @Args('organizationId', { type: () => Int, nullable: true })
+    organizationIdArg: number | undefined,
+    @Context() context: DefinedGqlContext,
+    @Args('id', { type: () => Int }) id: number,
   ) {
-    return this.definedBrandingService.archiveBrandingProject(id, user.id);
+    const organizationId = await resolveDefinedOrganizationId(
+      this.organizationService,
+      user,
+      organizationIdArg,
+      context,
+    );
+    return this.definedBrandingService.archiveBrandingProject(
+      organizationId,
+      id,
+      user.id,
+    );
   }
 
   @RequireApp('DEFINED')
@@ -108,11 +220,21 @@ export class DefinedBrandingResolver {
     name: 'updateDefinedBrandingProjectVisibility',
   })
   async updateDefinedBrandingProjectVisibility(
+    @CurrentUser() user: User,
+    @Args('organizationId', { type: () => Int, nullable: true })
+    organizationIdArg: number | undefined,
+    @Context() context: DefinedGqlContext,
     @Args('id', { type: () => Int }) id: number,
     @Args('input') input: UpdateDefinedBrandingProjectVisibilityInput,
-    @CurrentUser() user: User,
   ) {
+    const organizationId = await resolveDefinedOrganizationId(
+      this.organizationService,
+      user,
+      organizationIdArg,
+      context,
+    );
     return this.definedBrandingService.updateBrandingProjectVisibility(
+      organizationId,
       id,
       input,
       user.id,
@@ -121,66 +243,169 @@ export class DefinedBrandingResolver {
 
   @RequireApp('DEFINED')
   @Mutation(() => Boolean, { name: 'deleteDefinedBrandingProject' })
-  async deleteDefinedBrandingProject(@Args('id', { type: () => Int }) id: number) {
-    return this.definedBrandingService.deleteBrandingProject(id);
+  async deleteDefinedBrandingProject(
+    @CurrentUser() user: User,
+    @Args('organizationId', { type: () => Int, nullable: true })
+    organizationIdArg: number | undefined,
+    @Context() context: DefinedGqlContext,
+    @Args('id', { type: () => Int }) id: number,
+  ) {
+    const organizationId = await resolveDefinedOrganizationId(
+      this.organizationService,
+      user,
+      organizationIdArg,
+      context,
+    );
+    return this.definedBrandingService.deleteBrandingProject(organizationId, id);
   }
 
   @RequireApp('DEFINED')
   @Mutation(() => DefinedBrandingSection, { name: 'createDefinedBrandingSection' })
   async createDefinedBrandingSection(
-    @Args('input') input: CreateDefinedBrandingSectionInput,
     @CurrentUser() user: User,
+    @Args('organizationId', { type: () => Int, nullable: true })
+    organizationIdArg: number | undefined,
+    @Context() context: DefinedGqlContext,
+    @Args('input') input: CreateDefinedBrandingSectionInput,
   ) {
-    return this.definedBrandingService.createBrandingSection(input, user.id);
+    const organizationId = await resolveDefinedOrganizationId(
+      this.organizationService,
+      user,
+      organizationIdArg,
+      context,
+    );
+    return this.definedBrandingService.createBrandingSection(
+      organizationId,
+      input,
+      user.id,
+    );
   }
 
   @RequireApp('DEFINED')
   @Mutation(() => DefinedBrandingSection, { name: 'updateDefinedBrandingSection' })
   async updateDefinedBrandingSection(
+    @CurrentUser() user: User,
+    @Args('organizationId', { type: () => Int, nullable: true })
+    organizationIdArg: number | undefined,
+    @Context() context: DefinedGqlContext,
     @Args('id', { type: () => Int }) id: number,
     @Args('input') input: UpdateDefinedBrandingSectionInput,
-    @CurrentUser() user: User,
   ) {
-    return this.definedBrandingService.updateBrandingSection(id, input, user.id);
+    const organizationId = await resolveDefinedOrganizationId(
+      this.organizationService,
+      user,
+      organizationIdArg,
+      context,
+    );
+    return this.definedBrandingService.updateBrandingSection(
+      organizationId,
+      id,
+      input,
+      user.id,
+    );
   }
 
   @RequireApp('DEFINED')
   @Mutation(() => [DefinedBrandingSection], { name: 'reorderDefinedBrandingSections' })
   async reorderDefinedBrandingSections(
-    @Args('input') input: ReorderDefinedBrandingSectionsInput,
     @CurrentUser() user: User,
+    @Args('organizationId', { type: () => Int, nullable: true })
+    organizationIdArg: number | undefined,
+    @Context() context: DefinedGqlContext,
+    @Args('input') input: ReorderDefinedBrandingSectionsInput,
   ) {
-    return this.definedBrandingService.reorderBrandingSections(input, user.id);
+    const organizationId = await resolveDefinedOrganizationId(
+      this.organizationService,
+      user,
+      organizationIdArg,
+      context,
+    );
+    return this.definedBrandingService.reorderBrandingSections(
+      organizationId,
+      input,
+      user.id,
+    );
   }
 
   @RequireApp('DEFINED')
   @Mutation(() => Boolean, { name: 'deleteDefinedBrandingSection' })
-  async deleteDefinedBrandingSection(@Args('id', { type: () => Int }) id: number) {
-    return this.definedBrandingService.deleteBrandingSection(id);
+  async deleteDefinedBrandingSection(
+    @CurrentUser() user: User,
+    @Args('organizationId', { type: () => Int, nullable: true })
+    organizationIdArg: number | undefined,
+    @Context() context: DefinedGqlContext,
+    @Args('id', { type: () => Int }) id: number,
+  ) {
+    const organizationId = await resolveDefinedOrganizationId(
+      this.organizationService,
+      user,
+      organizationIdArg,
+      context,
+    );
+    return this.definedBrandingService.deleteBrandingSection(organizationId, id);
   }
 
   @RequireApp('DEFINED')
   @Mutation(() => DefinedBrandingAsset, { name: 'createDefinedBrandingAsset' })
   async createDefinedBrandingAsset(
-    @Args('input') input: CreateDefinedBrandingAssetInput,
     @CurrentUser() user: User,
+    @Args('organizationId', { type: () => Int, nullable: true })
+    organizationIdArg: number | undefined,
+    @Context() context: DefinedGqlContext,
+    @Args('input') input: CreateDefinedBrandingAssetInput,
   ) {
-    return this.definedBrandingService.createBrandingAsset(input, user.id);
+    const organizationId = await resolveDefinedOrganizationId(
+      this.organizationService,
+      user,
+      organizationIdArg,
+      context,
+    );
+    return this.definedBrandingService.createBrandingAsset(
+      organizationId,
+      input,
+      user.id,
+    );
   }
 
   @RequireApp('DEFINED')
   @Mutation(() => DefinedBrandingAsset, { name: 'updateDefinedBrandingAsset' })
   async updateDefinedBrandingAsset(
+    @CurrentUser() user: User,
+    @Args('organizationId', { type: () => Int, nullable: true })
+    organizationIdArg: number | undefined,
+    @Context() context: DefinedGqlContext,
     @Args('id', { type: () => Int }) id: number,
     @Args('input') input: UpdateDefinedBrandingAssetInput,
-    @CurrentUser() user: User,
   ) {
-    return this.definedBrandingService.updateBrandingAsset(id, input, user.id);
+    const organizationId = await resolveDefinedOrganizationId(
+      this.organizationService,
+      user,
+      organizationIdArg,
+      context,
+    );
+    return this.definedBrandingService.updateBrandingAsset(
+      organizationId,
+      id,
+      input,
+      user.id,
+    );
   }
 
   @RequireApp('DEFINED')
   @Mutation(() => Boolean, { name: 'deleteDefinedBrandingAsset' })
-  async deleteDefinedBrandingAsset(@Args('id', { type: () => Int }) id: number) {
-    return this.definedBrandingService.deleteBrandingAsset(id);
+  async deleteDefinedBrandingAsset(
+    @CurrentUser() user: User,
+    @Args('organizationId', { type: () => Int, nullable: true })
+    organizationIdArg: number | undefined,
+    @Context() context: DefinedGqlContext,
+    @Args('id', { type: () => Int }) id: number,
+  ) {
+    const organizationId = await resolveDefinedOrganizationId(
+      this.organizationService,
+      user,
+      organizationIdArg,
+      context,
+    );
+    return this.definedBrandingService.deleteBrandingAsset(organizationId, id);
   }
 }

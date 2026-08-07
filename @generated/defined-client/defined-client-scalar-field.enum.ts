@@ -2,6 +2,7 @@ import { registerEnumType } from '@nestjs/graphql';
 
 export enum DefinedClientScalarFieldEnum {
     id = "id",
+    organizationId = "organizationId",
     type = "type",
     companyName = "companyName",
     legalName = "legalName",

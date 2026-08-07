@@ -22,6 +22,9 @@ export class DefinedClientScalarWhereWithAggregatesInput {
     @Field(() => IntWithAggregatesFilter, {nullable:true})
     id?: IntWithAggregatesFilter;
 
+    @Field(() => IntWithAggregatesFilter, {nullable:true})
+    organizationId?: IntWithAggregatesFilter;
+
     @Field(() => EnumDefinedClientTypeWithAggregatesFilter, {nullable:true})
     type?: EnumDefinedClientTypeWithAggregatesFilter;
 

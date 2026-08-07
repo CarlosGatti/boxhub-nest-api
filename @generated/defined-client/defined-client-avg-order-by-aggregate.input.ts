@@ -9,5 +9,8 @@ export class DefinedClientAvgOrderByAggregateInput {
     id?: keyof typeof SortOrder;
 
     @Field(() => SortOrder, {nullable:true})
+    organizationId?: keyof typeof SortOrder;
+
+    @Field(() => SortOrder, {nullable:true})
     yearsInBusiness?: keyof typeof SortOrder;
 }

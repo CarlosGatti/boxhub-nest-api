@@ -107,6 +107,7 @@ async function bootstrap() {
         'X-App',
         'X-App-Code',
         'X-App-Name',
+        'X-Defined-Organization-Id',
       ],
     });
     
@@ -115,7 +116,7 @@ async function bootstrap() {
       if (req.method === 'OPTIONS') {
         res.header('Access-Control-Allow-Origin', req.headers.origin || '*');
         res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS, PATCH');
-        res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With, X-App, X-App-Code, X-App-Name');
+        res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With, X-App, X-App-Code, X-App-Name, X-Defined-Organization-Id');
         res.header('Access-Control-Allow-Credentials', 'true');
         res.header('Access-Control-Max-Age', '86400');
         return res.sendStatus(200);
@@ -136,9 +137,16 @@ async function bootstrap() {
     });
   }
 
+  // Stripe webhooks need raw body for signature verification
+  app.use('/webhooks/stripe', express.raw({ type: 'application/json' }));
+
   // 🟩 Disable body parser for GraphQL upload
   app.use((req: Request, res: Response, next: NextFunction) => {
-    if (req.path !== "/graphql" && !req.path.startsWith("/uploads")) {
+    if (
+      req.path !== '/graphql' &&
+      !req.path.startsWith('/uploads') &&
+      !req.path.startsWith('/webhooks')
+    ) {
       express.json({ strict: false })(req, res, next);
     } else {
       next();
@@ -146,7 +154,11 @@ async function bootstrap() {
   });
 
   app.use((req: Request, res: Response, next: NextFunction) => {
-    if (req.path !== "/graphql" && !req.path.startsWith("/uploads")) {
+    if (
+      req.path !== '/graphql' &&
+      !req.path.startsWith('/uploads') &&
+      !req.path.startsWith('/webhooks')
+    ) {
       express.urlencoded({ extended: true })(req, res, next);
     } else {
       next();

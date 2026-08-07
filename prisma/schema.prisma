@@ -184,6 +184,7 @@ model User {
   definedInternalNotes    DefinedInternalNote[]
   definedInvoicesCreated  DefinedInvoice[]      @relation("DefinedInvoiceCreator")
   definedProposalsCreated DefinedProposal[]     @relation("DefinedProposalCreator")
+  definedOrganizationMemberships DefinedOrganizationMember[]
 
   // Defined Academy
   definedAcademyCoursesCreated   DefinedAcademyCourse[]   @relation("DefinedAcademyCourseCreator")
@@ -194,6 +195,9 @@ model User {
   definedAcademyReferralsAsReferrer DefinedAcademyReferral[] @relation("DefinedAcademyReferrer")
   definedAcademyReferralsAsReferred DefinedAcademyReferral[] @relation("DefinedAcademyReferred")
   definedAcademyCareerProfiles      DefinedAcademyUserCareerProfile[]
+
+  billingCustomer      BillingCustomer?
+  billingSubscriptions BillingSubscription[]
 
   // Pomodoro
   pomodoroTasks    PomodoroTask[]
@@ -464,6 +468,8 @@ model App {
   feedbacks         Feedback[]
   homeOpsHouseholds HomeOpsHousehold[] @relation("HomeOpsHouseholdApp")
   definedAcademies  DefinedAcademy[]   @relation("DefinedAcademyApp")
+  billingPlans        BillingPlan[]
+  billingSubscriptions BillingSubscription[]
 }
 
 model UserAppAccess {
@@ -1623,8 +1629,49 @@ enum DefinedBrandingAssetType {
   OTHER
 }
 
+enum DefinedOrganizationRole {
+  OWNER
+  ADMIN
+  MEMBER
+}
+
+model DefinedOrganization {
+  id        Int      @id @default(autoincrement())
+  name      String
+  slug      String   @unique
+  legalName String?
+  website   String?
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  members DefinedOrganizationMember[]
+  clients DefinedClient[]
+  instagramFeed DefinedOrganizationInstagramFeed?
+
+  @@index([name])
+  @@index([active])
+}
+
+model DefinedOrganizationMember {
+  id             Int                     @id @default(autoincrement())
+  organizationId Int
+  userId         Int
+  role           DefinedOrganizationRole @default(MEMBER)
+  createdAt      DateTime                @default(now())
+  updatedAt      DateTime                @updatedAt
+
+  organization DefinedOrganization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, userId])
+  @@index([userId])
+  @@index([organizationId])
+}
+
 model DefinedClient {
   id              Int               @id @default(autoincrement())
+  organizationId  Int
   type            DefinedClientType
   companyName     String?
   legalName       String?
@@ -1647,6 +1694,7 @@ model DefinedClient {
   createdAt       DateTime          @default(now())
   updatedAt       DateTime          @updatedAt
 
+  organization     DefinedOrganization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   projects         DefinedProject[]
   invoices         DefinedInvoice[]
   proposals        DefinedProposal[]
@@ -1654,6 +1702,7 @@ model DefinedClient {
   internalNotes    DefinedInternalNote[]
   intakeForms      DefinedIntakeForm[]
 
+  @@index([organizationId])
   @@index([email])
   @@index([companyName])
   @@index([contactName])
@@ -2785,4 +2834,131 @@ model DataAuditFinding {
   @@index([severity])
   @@index([status])
   @@index([ruleCode])
+}
+
+// ============================================
+// Billing — multi-app subscriptions (Stripe / future Apple IAP)
+// ============================================
+
+enum BillingProvider {
+  STRIPE
+  APPLE
+  LEMON
+}
+
+enum BillingSubscriptionStatus {
+  ACTIVE
+  TRIALING
+  PAST_DUE
+  CANCELED
+  INCOMPLETE
+  UNPAID
+  PAUSED
+}
+
+model BillingCustomer {
+  id               Int      @id @default(autoincrement())
+  userId           Int      @unique
+  stripeCustomerId String   @unique
+  email            String
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model BillingPlan {
+  id            Int      @id @default(autoincrement())
+  appId         Int
+  code          String
+  name          String
+  description   String?
+  stripePriceId String?
+  stripeProductId String?
+  interval      String
+  amountCents   Int?
+  currency      String   @default("usd")
+  active        Boolean  @default(true)
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  app           App                   @relation(fields: [appId], references: [id], onDelete: Cascade)
+  subscriptions BillingSubscription[]
+
+  @@unique([appId, code])
+  @@index([appId])
+  @@index([active])
+}
+
+model BillingSubscription {
+  id                     Int                       @id @default(autoincrement())
+  userId                 Int
+  appId                  Int
+  planId                 Int?
+  provider               BillingProvider           @default(STRIPE)
+  externalCustomerId     String?
+  externalSubscriptionId String                    @unique
+  status                 BillingSubscriptionStatus @default(INCOMPLETE)
+  currentPeriodStart     DateTime?
+  currentPeriodEnd       DateTime?
+  cancelAtPeriodEnd      Boolean                   @default(false)
+  canceledAt             DateTime?
+  metadata               Json?
+  createdAt              DateTime                  @default(now())
+  updatedAt              DateTime                  @updatedAt
+
+  user User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  app  App          @relation(fields: [appId], references: [id], onDelete: Cascade)
+  plan BillingPlan? @relation(fields: [planId], references: [id], onDelete: SetNull)
+
+  @@unique([userId, appId])
+  @@index([userId])
+  @@index([appId])
+  @@index([status])
+  @@index([provider])
+}
+
+// ============================================
+// Defined Organization — Instagram homepage (manual curation)
+// ============================================
+
+enum SocialMediaType {
+  IMAGE
+  VIDEO
+  CAROUSEL
+}
+
+model DefinedOrganizationInstagramFeed {
+  id              String   @id @default(uuid())
+  organizationId  Int      @unique
+  homepageEnabled Boolean  @default(false)
+  homepageLimit   Int      @default(6)
+  username        String?
+  profileUrl      String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  organization DefinedOrganization              @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  items        DefinedOrganizationInstagramItem[]
+
+  @@index([organizationId])
+}
+
+model DefinedOrganizationInstagramItem {
+  id           String          @id @default(uuid())
+  feedId       String
+  sortOrder    Int             @default(0)
+  mediaType    SocialMediaType @default(IMAGE)
+  mediaUrl     String
+  thumbnailUrl String?
+  permalink    String?
+  caption      String?
+  publishedAt  DateTime?
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  feed DefinedOrganizationInstagramFeed @relation(fields: [feedId], references: [id], onDelete: Cascade)
+
+  @@index([feedId, sortOrder])
 }

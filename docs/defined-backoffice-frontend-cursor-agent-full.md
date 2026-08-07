@@ -11,6 +11,10 @@ This is a monorepo-safe brief: additive changes only, no global redesign.
 1. `docs/defined-auth-contract-for-frontend.md`
 2. `docs/defined-backoffice-frontend-cursor-agent-phase-1a.md`
 3. `docs/defined-backoffice-cursor-agent-phase-1b.md`
+4. **`docs/defined-backoffice-frontend-cursor-agent-multi-tenant.md`** — Phase 3: workspace switcher + org header (required for all CRM/proposals/invoices/branding calls)
+5. **`docs/defined-backoffice-frontend-cursor-agent-instagram-integration.md`** — Instagram homepage manual feed (Settings CRUD + public widget)
+6. `docs/DEFINED_MULTI_TENANT.md` — backend tenant API reference
+7. `docs/DEFINED_INSTAGRAM_INTEGRATION.md` — backend Instagram REST API (manual curation, no OAuth)
 
 Do not invent a new auth/API pattern if frontend already has one.
 
@@ -133,6 +137,9 @@ Behavior notes:
 - `resetPassword`
 
 ### Clients/Projects/Notes (1A)
+
+All operations below require **organization context** (`X-Defined-Organization-Id` header or `organizationId` arg). See Phase 3 doc.
+
 - `createDefinedClient`
 - `definedClients`
 - `definedClient`
@@ -217,9 +224,11 @@ Read and follow:
 2) docs/defined-backoffice-frontend-cursor-agent-phase-1a.md
 3) docs/defined-backoffice-cursor-agent-phase-1b.md
 4) docs/defined-backoffice-frontend-cursor-agent-full.md
+5) docs/defined-backoffice-frontend-cursor-agent-multi-tenant.md
 
 Deliver:
 - Auth screens integration (signin/signup/verify/forgot/reset) using existing backend contract.
+- **Multi-tenant workspace:** org provider, Apollo header link, switcher UI (Phase 3).
 - Protected /defined routes with proper 401/403 handling and app access check (apps includes DEFINED).
 - Phase 1A pages: clients/projects/notes CRUD integration.
 - Phase 1B pages: intake forms create/list/detail, submit answers, mark reviewed, template query rendering.

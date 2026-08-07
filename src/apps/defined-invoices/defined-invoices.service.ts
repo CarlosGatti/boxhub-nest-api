@@ -29,12 +29,14 @@ export class DefinedInvoicesService {
   ) {}
 
   async listInvoices(
+    organizationId: number,
     projectId?: number,
     clientId?: number,
     status?: DefinedInvoiceStatus,
   ) {
     return this.prisma.definedInvoice.findMany({
       where: {
+        client: { organizationId },
         projectId,
         clientId,
         status,
@@ -44,9 +46,9 @@ export class DefinedInvoicesService {
     });
   }
 
-  async getInvoice(id: number) {
-    const invoice = await this.prisma.definedInvoice.findUnique({
-      where: { id },
+  async getInvoice(organizationId: number, id: number) {
+    const invoice = await this.prisma.definedInvoice.findFirst({
+      where: { id, client: { organizationId } },
       include: { items: { orderBy: { sortOrder: 'asc' } } },
     });
     if (!invoice) {
@@ -55,18 +57,23 @@ export class DefinedInvoicesService {
     return invoice;
   }
 
-  async getProjectInvoices(projectId: number) {
+  async getProjectInvoices(organizationId: number, projectId: number) {
+    await this.ensureProjectInOrg(projectId, organizationId);
     return this.prisma.definedInvoice.findMany({
-      where: { projectId },
+      where: { projectId, client: { organizationId } },
       include: { items: { orderBy: { sortOrder: 'asc' } } },
       orderBy: { createdAt: 'desc' },
     });
   }
 
-  async createInvoice(input: CreateDefinedInvoiceInput, userId?: number) {
+  async createInvoice(
+    organizationId: number,
+    input: CreateDefinedInvoiceInput,
+    userId?: number,
+  ) {
     return this.prisma.$transaction(async (tx) => {
-      const project = await tx.definedProject.findUnique({
-        where: { id: input.projectId },
+      const project = await tx.definedProject.findFirst({
+        where: { id: input.projectId, client: { organizationId } },
         include: { client: true },
       });
       if (!project) {
@@ -74,7 +81,11 @@ export class DefinedInvoicesService {
       }
 
       const issueDate = input.issueDate ?? new Date();
-      const invoiceNumber = await this.generateInvoiceNumber(tx, issueDate);
+      const invoiceNumber = await this.generateInvoiceNumber(
+        tx,
+        organizationId,
+        issueDate,
+      );
       const items = this.mapItems(input.items);
       const totals = this.calculateTotals(items);
 
@@ -101,10 +112,14 @@ export class DefinedInvoicesService {
     });
   }
 
-  async updateInvoice(id: number, input: UpdateDefinedInvoiceInput) {
+  async updateInvoice(
+    organizationId: number,
+    id: number,
+    input: UpdateDefinedInvoiceInput,
+  ) {
     return this.prisma.$transaction(async (tx) => {
-      const invoice = await tx.definedInvoice.findUnique({
-        where: { id },
+      const invoice = await tx.definedInvoice.findFirst({
+        where: { id, client: { organizationId } },
         include: { items: true },
       });
       if (!invoice) {
@@ -141,13 +156,8 @@ export class DefinedInvoicesService {
     });
   }
 
-  async deleteInvoice(id: number) {
-    const invoice = await this.prisma.definedInvoice.findUnique({
-      where: { id },
-    });
-    if (!invoice) {
-      throw new NotFoundException(`Defined invoice ${id} not found`);
-    }
+  async deleteInvoice(organizationId: number, id: number) {
+    const invoice = await this.ensureInvoiceInOrg(id, organizationId);
     if (invoice.status !== DefinedInvoiceStatus.DRAFT) {
       throw new BadRequestException('Only DRAFT invoices can be deleted');
     }
@@ -156,8 +166,8 @@ export class DefinedInvoicesService {
     return true;
   }
 
-  async sendInvoice(id: number) {
-    const existing = await this.ensureInvoice(id);
+  async sendInvoice(organizationId: number, id: number) {
+    const existing = await this.ensureInvoiceInOrg(id, organizationId);
     return this.prisma.definedInvoice.update({
       where: { id },
       data: {
@@ -169,8 +179,8 @@ export class DefinedInvoicesService {
     });
   }
 
-  async markInvoicePaid(id: number) {
-    await this.ensureInvoice(id);
+  async markInvoicePaid(organizationId: number, id: number) {
+    await this.ensureInvoiceInOrg(id, organizationId);
     return this.prisma.definedInvoice.update({
       where: { id },
       data: {
@@ -182,8 +192,8 @@ export class DefinedInvoicesService {
     });
   }
 
-  async cancelInvoice(id: number) {
-    await this.ensureInvoice(id);
+  async cancelInvoice(organizationId: number, id: number) {
+    await this.ensureInvoiceInOrg(id, organizationId);
     return this.prisma.definedInvoice.update({
       where: { id },
       data: { status: DefinedInvoiceStatus.CANCELLED },
@@ -192,13 +202,14 @@ export class DefinedInvoicesService {
   }
 
   async sendInvoiceEmail(
+    organizationId: number,
     invoiceId: number,
     input?: SendDefinedInvoiceEmailInput,
     userId?: number,
     locale = 'en',
   ) {
-    const invoice = await this.prisma.definedInvoice.findUnique({
-      where: { id: invoiceId },
+    const invoice = await this.prisma.definedInvoice.findFirst({
+      where: { id: invoiceId, client: { organizationId } },
       include: {
         client: true,
         project: true,
@@ -326,13 +337,18 @@ export class DefinedInvoicesService {
     return updated;
   }
 
-  private async generateInvoiceNumber(tx: Prisma.TransactionClient, issueDate: Date) {
+  private async generateInvoiceNumber(
+    tx: Prisma.TransactionClient,
+    organizationId: number,
+    issueDate: Date,
+  ) {
     const year = issueDate.getUTCFullYear();
     const start = new Date(Date.UTC(year, 0, 1, 0, 0, 0));
     const end = new Date(Date.UTC(year, 11, 31, 23, 59, 59, 999));
 
     const count = await tx.definedInvoice.count({
       where: {
+        client: { organizationId },
         issueDate: {
           gte: start,
           lte: end,
@@ -378,12 +394,24 @@ export class DefinedInvoicesService {
     return { subtotal, total };
   }
 
-  private async ensureInvoice(id: number) {
-    const invoice = await this.prisma.definedInvoice.findUnique({ where: { id } });
+  private async ensureInvoiceInOrg(id: number, organizationId: number) {
+    const invoice = await this.prisma.definedInvoice.findFirst({
+      where: { id, client: { organizationId } },
+    });
     if (!invoice) {
       throw new NotFoundException(`Defined invoice ${id} not found`);
     }
     return invoice;
+  }
+
+  private async ensureProjectInOrg(projectId: number, organizationId: number) {
+    const project = await this.prisma.definedProject.findFirst({
+      where: { id: projectId, client: { organizationId } },
+    });
+    if (!project) {
+      throw new NotFoundException(`Defined project ${projectId} not found`);
+    }
+    return project;
   }
 
   private ensurePublicToken(publicToken?: string | null) {

@@ -2,6 +2,7 @@ import { Field } from '@nestjs/graphql';
 import { InputType } from '@nestjs/graphql';
 import { DefinedClientType } from '../prisma/defined-client-type.enum';
 import { Int } from '@nestjs/graphql';
+import { DefinedOrganizationCreateNestedOneWithoutClientsInput } from '../defined-organization/defined-organization-create-nested-one-without-clients.input';
 import { DefinedInvoiceCreateNestedManyWithoutClientInput } from '../defined-invoice/defined-invoice-create-nested-many-without-client.input';
 import { Type } from 'class-transformer';
 import { DefinedProposalCreateNestedManyWithoutClientInput } from '../defined-proposal/defined-proposal-create-nested-many-without-client.input';
@@ -74,6 +75,9 @@ export class DefinedClientCreateWithoutProjectsInput {
 
     @Field(() => Date, {nullable:true})
     updatedAt?: Date | string;
+
+    @Field(() => DefinedOrganizationCreateNestedOneWithoutClientsInput, {nullable:false})
+    organization!: DefinedOrganizationCreateNestedOneWithoutClientsInput;
 
     @Field(() => DefinedInvoiceCreateNestedManyWithoutClientInput, {nullable:true})
     @Type(() => DefinedInvoiceCreateNestedManyWithoutClientInput)

@@ -47,28 +47,34 @@ export class DefinedBrandingService {
   constructor(private readonly prisma: PrismaService) {}
 
   async listBrandingProjects(
+    organizationId: number,
     clientId?: number,
     projectId?: number,
     status?: DefinedBrandingProjectStatus,
   ) {
     return this.prisma.definedBrandingProject.findMany({
-      where: { clientId, projectId, status },
+      where: {
+        client: { organizationId },
+        clientId,
+        projectId,
+        status,
+      },
       include: BRANDING_INCLUDE,
       orderBy: { createdAt: 'desc' },
     });
   }
 
-  async getBrandingProject(id: number) {
-    return this.ensureBrandingProject(id);
+  async getBrandingProject(organizationId: number, id: number) {
+    return this.ensureBrandingProjectInOrg(id, organizationId);
   }
 
-  async getBrandingProjectBySlug(slug: string) {
+  async getBrandingProjectBySlug(organizationId: number, slug: string) {
     const normalizedSlug = slug?.trim();
     if (!normalizedSlug) {
       throw new BadRequestException('slug is required');
     }
-    const project = await this.prisma.definedBrandingProject.findUnique({
-      where: { slug: normalizedSlug },
+    const project = await this.prisma.definedBrandingProject.findFirst({
+      where: { slug: normalizedSlug, client: { organizationId } },
       include: BRANDING_INCLUDE,
     });
     if (!project) {
@@ -77,27 +83,42 @@ export class DefinedBrandingService {
     return project;
   }
 
-  async getBrandingProjectsByClient(clientId: number) {
+  async getBrandingProjectsByClient(organizationId: number, clientId: number) {
+    await this.ensureClientInOrg(clientId, organizationId, this.prisma);
     return this.prisma.definedBrandingProject.findMany({
-      where: { clientId },
+      where: { clientId, client: { organizationId } },
       include: BRANDING_INCLUDE,
       orderBy: { createdAt: 'desc' },
     });
   }
 
-  async getBrandingProjectsByProject(projectId: number) {
+  async getBrandingProjectsByProject(organizationId: number, projectId: number) {
+    await this.ensureProjectInOrg(projectId, organizationId, this.prisma);
     return this.prisma.definedBrandingProject.findMany({
-      where: { projectId },
+      where: { projectId, client: { organizationId } },
       include: BRANDING_INCLUDE,
       orderBy: { createdAt: 'desc' },
     });
   }
 
-  async createBrandingProject(input: CreateDefinedBrandingProjectInput, userId?: number) {
+  async createBrandingProject(
+    organizationId: number,
+    input: CreateDefinedBrandingProjectInput,
+    userId?: number,
+  ) {
     return this.prisma.$transaction(async (tx) => {
-      await this.ensureClient(input.clientId, tx);
+      await this.ensureClientInOrg(input.clientId, organizationId, tx);
       if (input.projectId) {
-        await this.ensureProject(input.projectId, input.clientId, tx);
+        const project = await this.ensureProjectInOrg(
+          input.projectId,
+          organizationId,
+          tx,
+        );
+        if (project.clientId !== input.clientId) {
+          throw new BadRequestException(
+            'Defined project must belong to the selected client',
+          );
+        }
       }
 
       const project = await tx.definedBrandingProject.create({
@@ -137,20 +158,30 @@ export class DefinedBrandingService {
   }
 
   async updateBrandingProject(
+    organizationId: number,
     id: number,
     input: UpdateDefinedBrandingProjectInput,
     userId?: number,
   ) {
     return this.prisma.$transaction(async (tx) => {
-      const existing = await this.ensureBrandingProject(id, tx);
+      const existing = await this.ensureBrandingProjectInOrg(id, organizationId, tx);
       const nextClientId = input.clientId ?? existing.clientId;
       const nextProjectId = input.projectId ?? existing.projectId;
 
       if (input.clientId) {
-        await this.ensureClient(input.clientId, tx);
+        await this.ensureClientInOrg(input.clientId, organizationId, tx);
       }
       if (nextProjectId) {
-        await this.ensureProject(nextProjectId, nextClientId, tx);
+        const project = await this.ensureProjectInOrg(
+          nextProjectId,
+          organizationId,
+          tx,
+        );
+        if (project.clientId !== nextClientId) {
+          throw new BadRequestException(
+            'Defined project must belong to the selected client',
+          );
+        }
       }
 
       const project = await tx.definedBrandingProject.update({
@@ -187,11 +218,12 @@ export class DefinedBrandingService {
   }
 
   async updateBrandingProjectVisibility(
+    organizationId: number,
     id: number,
     input: UpdateDefinedBrandingProjectVisibilityInput,
     userId?: number,
   ) {
-    const existing = await this.ensureBrandingProject(id);
+    const existing = await this.ensureBrandingProjectInOrg(id, organizationId);
     const project = await this.prisma.definedBrandingProject.update({
       where: { id },
       data: {
@@ -219,8 +251,8 @@ export class DefinedBrandingService {
     return project;
   }
 
-  async archiveBrandingProject(id: number, userId?: number) {
-    await this.ensureBrandingProject(id);
+  async archiveBrandingProject(organizationId: number, id: number, userId?: number) {
+    await this.ensureBrandingProjectInOrg(id, organizationId);
     const project = await this.prisma.definedBrandingProject.update({
       where: { id },
       data: { status: DefinedBrandingProjectStatus.ARCHIVED },
@@ -238,14 +270,18 @@ export class DefinedBrandingService {
     return project;
   }
 
-  async deleteBrandingProject(id: number) {
-    await this.ensureBrandingProject(id);
+  async deleteBrandingProject(organizationId: number, id: number) {
+    await this.ensureBrandingProjectInOrg(id, organizationId);
     await this.prisma.definedBrandingProject.delete({ where: { id } });
     return true;
   }
 
-  async createBrandingSection(input: CreateDefinedBrandingSectionInput, userId?: number) {
-    await this.ensureBrandingProject(input.brandingProjectId);
+  async createBrandingSection(
+    organizationId: number,
+    input: CreateDefinedBrandingSectionInput,
+    userId?: number,
+  ) {
+    await this.ensureBrandingProjectInOrg(input.brandingProjectId, organizationId);
     const section = await this.prisma.definedBrandingSection.create({
       data: {
         brandingProjectId: input.brandingProjectId,
@@ -272,11 +308,12 @@ export class DefinedBrandingService {
   }
 
   async updateBrandingSection(
+    organizationId: number,
     id: number,
     input: UpdateDefinedBrandingSectionInput,
     userId?: number,
   ) {
-    const section = await this.ensureBrandingSection(id);
+    const section = await this.ensureBrandingSectionInOrg(id, organizationId);
     const updated = await this.prisma.definedBrandingSection.update({
       where: { id },
       data: {
@@ -302,8 +339,12 @@ export class DefinedBrandingService {
     return updated;
   }
 
-  async reorderBrandingSections(input: ReorderDefinedBrandingSectionsInput, userId?: number) {
-    await this.ensureBrandingProject(input.brandingProjectId);
+  async reorderBrandingSections(
+    organizationId: number,
+    input: ReorderDefinedBrandingSectionsInput,
+    userId?: number,
+  ) {
+    await this.ensureBrandingProjectInOrg(input.brandingProjectId, organizationId);
 
     const sectionIds = input.items.map((item) => item.id);
     const existingSections = await this.prisma.definedBrandingSection.findMany({
@@ -346,14 +387,18 @@ export class DefinedBrandingService {
     });
   }
 
-  async deleteBrandingSection(id: number) {
-    await this.ensureBrandingSection(id);
+  async deleteBrandingSection(organizationId: number, id: number) {
+    await this.ensureBrandingSectionInOrg(id, organizationId);
     await this.prisma.definedBrandingSection.delete({ where: { id } });
     return true;
   }
 
-  async createBrandingAsset(input: CreateDefinedBrandingAssetInput, userId?: number) {
-    await this.ensureBrandingProject(input.brandingProjectId);
+  async createBrandingAsset(
+    organizationId: number,
+    input: CreateDefinedBrandingAssetInput,
+    userId?: number,
+  ) {
+    await this.ensureBrandingProjectInOrg(input.brandingProjectId, organizationId);
     const asset = await this.prisma.definedBrandingAsset.create({
       data: {
         brandingProjectId: input.brandingProjectId,
@@ -382,8 +427,13 @@ export class DefinedBrandingService {
     return asset;
   }
 
-  async updateBrandingAsset(id: number, input: UpdateDefinedBrandingAssetInput, userId?: number) {
-    const asset = await this.ensureBrandingAsset(id);
+  async updateBrandingAsset(
+    organizationId: number,
+    id: number,
+    input: UpdateDefinedBrandingAssetInput,
+    userId?: number,
+  ) {
+    const asset = await this.ensureBrandingAssetInOrg(id, organizationId);
     const updated = await this.prisma.definedBrandingAsset.update({
       where: { id },
       data: {
@@ -412,8 +462,8 @@ export class DefinedBrandingService {
     return updated;
   }
 
-  async deleteBrandingAsset(id: number) {
-    await this.ensureBrandingAsset(id);
+  async deleteBrandingAsset(organizationId: number, id: number) {
+    await this.ensureBrandingAssetInOrg(id, organizationId);
     await this.prisma.definedBrandingAsset.delete({ where: { id } });
     return true;
   }
@@ -474,12 +524,13 @@ export class DefinedBrandingService {
     return this.toPublicBrandingProject(project);
   }
 
-  private async ensureBrandingProject(
+  private async ensureBrandingProjectInOrg(
     id: number,
+    organizationId: number,
     tx: PrismaService | Prisma.TransactionClient = this.prisma,
   ) {
-    const project = await tx.definedBrandingProject.findUnique({
-      where: { id },
+    const project = await tx.definedBrandingProject.findFirst({
+      where: { id, client: { organizationId } },
       include: BRANDING_INCLUDE,
     });
     if (!project) {
@@ -488,9 +539,9 @@ export class DefinedBrandingService {
     return project;
   }
 
-  private async ensureBrandingSection(id: number) {
-    const section = await this.prisma.definedBrandingSection.findUnique({
-      where: { id },
+  private async ensureBrandingSectionInOrg(id: number, organizationId: number) {
+    const section = await this.prisma.definedBrandingSection.findFirst({
+      where: { id, brandingProject: { client: { organizationId } } },
     });
     if (!section) {
       throw new NotFoundException(`Defined branding section ${id} not found`);
@@ -498,9 +549,9 @@ export class DefinedBrandingService {
     return section;
   }
 
-  private async ensureBrandingAsset(id: number) {
-    const asset = await this.prisma.definedBrandingAsset.findUnique({
-      where: { id },
+  private async ensureBrandingAssetInOrg(id: number, organizationId: number) {
+    const asset = await this.prisma.definedBrandingAsset.findFirst({
+      where: { id, brandingProject: { client: { organizationId } } },
     });
     if (!asset) {
       throw new NotFoundException(`Defined branding asset ${id} not found`);
@@ -508,30 +559,30 @@ export class DefinedBrandingService {
     return asset;
   }
 
-  private async ensureClient(
+  private async ensureClientInOrg(
     clientId: number,
-    tx: Prisma.TransactionClient,
+    organizationId: number,
+    tx: Prisma.TransactionClient | PrismaService,
   ) {
-    const client = await tx.definedClient.findUnique({ where: { id: clientId } });
+    const client = await tx.definedClient.findFirst({
+      where: { id: clientId, organizationId },
+    });
     if (!client) {
       throw new NotFoundException(`Defined client ${clientId} not found`);
     }
     return client;
   }
 
-  private async ensureProject(
+  private async ensureProjectInOrg(
     projectId: number,
-    clientId: number,
-    tx: Prisma.TransactionClient,
+    organizationId: number,
+    tx: Prisma.TransactionClient | PrismaService,
   ) {
-    const project = await tx.definedProject.findUnique({ where: { id: projectId } });
+    const project = await tx.definedProject.findFirst({
+      where: { id: projectId, client: { organizationId } },
+    });
     if (!project) {
       throw new NotFoundException(`Defined project ${projectId} not found`);
-    }
-    if (project.clientId !== clientId) {
-      throw new BadRequestException(
-        'Defined project must belong to the selected client',
-      );
     }
     return project;
   }

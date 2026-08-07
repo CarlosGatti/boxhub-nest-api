@@ -11,9 +11,9 @@ import { Item } from "@generated/item/item.model";
 import { Container } from "@generated/container/container.model";
 import { DashboardData } from "./dashboard.dto";
 import { Storage } from "@generated/storage/storage.model";
-import { ProGuard } from "src/core/auth/guards/pro.guard";
 import { DiscartItem } from "@generated/discart-item/discart-item.model";
 import { DiscartItemType } from "@generated/prisma/discart-item-type.enum";
+import { QrackUsageSummaryType } from "./dto/qrack-usage.types";
 @Resolver(() => Storage)
 export class QrcodeResolver {
   constructor(private readonly qrcodeService: QrcodeService) {}
@@ -152,6 +152,13 @@ async removeStorage(
   @Query(() => DashboardData)
   async getDashboardData(@CurrentUser() user: User) {
     return this.qrcodeService.getDashboardData(user.id);
+  }
+
+  /** Free-tier usage vs Pro entitlement — for upgrade prompts in the app. */
+  @UseGuards(JwtAuthGuard)
+  @Query(() => QrackUsageSummaryType, { name: 'qrackUsageSummary' })
+  qrackUsageSummary(@CurrentUser() user: User) {
+    return this.qrcodeService.getUsageSummary(user.id);
   }
 
   //edit item

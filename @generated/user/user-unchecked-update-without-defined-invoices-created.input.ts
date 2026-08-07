@@ -40,6 +40,7 @@ import { BucketShareUncheckedUpdateManyWithoutUserNestedInput } from '../bucket-
 import { BucketVisionBoardUncheckedUpdateManyWithoutUserNestedInput } from '../bucket-vision-board/bucket-vision-board-unchecked-update-many-without-user-nested.input';
 import { DefinedInternalNoteUncheckedUpdateManyWithoutAuthorNestedInput } from '../defined-internal-note/defined-internal-note-unchecked-update-many-without-author-nested.input';
 import { DefinedProposalUncheckedUpdateManyWithoutCreatedByNestedInput } from '../defined-proposal/defined-proposal-unchecked-update-many-without-created-by-nested.input';
+import { DefinedOrganizationMemberUncheckedUpdateManyWithoutUserNestedInput } from '../defined-organization-member/defined-organization-member-unchecked-update-many-without-user-nested.input';
 import { DefinedAcademyCourseUncheckedUpdateManyWithoutCreatedByNestedInput } from '../defined-academy-course/defined-academy-course-unchecked-update-many-without-created-by-nested.input';
 import { DefinedAcademyResourceUncheckedUpdateManyWithoutCreatedByNestedInput } from '../defined-academy-resource/defined-academy-resource-unchecked-update-many-without-created-by-nested.input';
 import { DefinedAcademyShortLinkUncheckedUpdateManyWithoutCreatedByNestedInput } from '../defined-academy-short-link/defined-academy-short-link-unchecked-update-many-without-created-by-nested.input';
@@ -48,6 +49,8 @@ import { DefinedAcademyLessonProgressUncheckedUpdateManyWithoutUserNestedInput }
 import { DefinedAcademyReferralUncheckedUpdateManyWithoutReferrerUserNestedInput } from '../defined-academy-referral/defined-academy-referral-unchecked-update-many-without-referrer-user-nested.input';
 import { DefinedAcademyReferralUncheckedUpdateManyWithoutReferredUserNestedInput } from '../defined-academy-referral/defined-academy-referral-unchecked-update-many-without-referred-user-nested.input';
 import { DefinedAcademyUserCareerProfileUncheckedUpdateManyWithoutUserNestedInput } from '../defined-academy-user-career-profile/defined-academy-user-career-profile-unchecked-update-many-without-user-nested.input';
+import { BillingCustomerUncheckedUpdateOneWithoutUserNestedInput } from '../billing-customer/billing-customer-unchecked-update-one-without-user-nested.input';
+import { BillingSubscriptionUncheckedUpdateManyWithoutUserNestedInput } from '../billing-subscription/billing-subscription-unchecked-update-many-without-user-nested.input';
 import { PomodoroTaskUncheckedUpdateManyWithoutUserNestedInput } from '../pomodoro-task/pomodoro-task-unchecked-update-many-without-user-nested.input';
 import { PomodoroSessionUncheckedUpdateManyWithoutUserNestedInput } from '../pomodoro-session/pomodoro-session-unchecked-update-many-without-user-nested.input';
 import { PomodoroUserSettingsUncheckedUpdateOneWithoutUserNestedInput } from '../pomodoro-user-settings/pomodoro-user-settings-unchecked-update-one-without-user-nested.input';
@@ -225,6 +228,9 @@ export class UserUncheckedUpdateWithoutDefinedInvoicesCreatedInput {
     @Type(() => DefinedProposalUncheckedUpdateManyWithoutCreatedByNestedInput)
     definedProposalsCreated?: DefinedProposalUncheckedUpdateManyWithoutCreatedByNestedInput;
 
+    @Field(() => DefinedOrganizationMemberUncheckedUpdateManyWithoutUserNestedInput, {nullable:true})
+    definedOrganizationMemberships?: DefinedOrganizationMemberUncheckedUpdateManyWithoutUserNestedInput;
+
     @Field(() => DefinedAcademyCourseUncheckedUpdateManyWithoutCreatedByNestedInput, {nullable:true})
     definedAcademyCoursesCreated?: DefinedAcademyCourseUncheckedUpdateManyWithoutCreatedByNestedInput;
 
@@ -248,6 +254,12 @@ export class UserUncheckedUpdateWithoutDefinedInvoicesCreatedInput {
 
     @Field(() => DefinedAcademyUserCareerProfileUncheckedUpdateManyWithoutUserNestedInput, {nullable:true})
     definedAcademyCareerProfiles?: DefinedAcademyUserCareerProfileUncheckedUpdateManyWithoutUserNestedInput;
+
+    @Field(() => BillingCustomerUncheckedUpdateOneWithoutUserNestedInput, {nullable:true})
+    billingCustomer?: BillingCustomerUncheckedUpdateOneWithoutUserNestedInput;
+
+    @Field(() => BillingSubscriptionUncheckedUpdateManyWithoutUserNestedInput, {nullable:true})
+    billingSubscriptions?: BillingSubscriptionUncheckedUpdateManyWithoutUserNestedInput;
 
     @Field(() => PomodoroTaskUncheckedUpdateManyWithoutUserNestedInput, {nullable:true})
     pomodoroTasks?: PomodoroTaskUncheckedUpdateManyWithoutUserNestedInput;

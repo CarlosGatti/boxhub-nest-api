@@ -9,5 +9,8 @@ export class DefinedClientSumAggregate {
     id?: number;
 
     @Field(() => Int, {nullable:true})
+    organizationId?: number;
+
+    @Field(() => Int, {nullable:true})
     yearsInBusiness?: number;
 }

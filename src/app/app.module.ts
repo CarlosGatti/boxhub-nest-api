@@ -28,11 +28,14 @@ import { BucketModule } from '../modules/bucket/bucket.module';
 import { BucketVisionModule } from '../modules/bucket-vision/bucket-vision.module';
 import { DefinedLeadsModule } from '../domains/defined-leads/defined-leads.module';
 import { DefinedModule } from '../apps/defined/defined.module';
+import { DefinedOrganizationModule } from '../apps/defined-organization/defined-organization.module';
+import { DefinedInstagramModule } from '../apps/defined-instagram/defined-instagram.module';
 import { DefinedBrandingModule } from '../apps/defined-branding/defined-branding.module';
 import { DefinedInvoicesModule } from '../apps/defined-invoices/defined-invoices.module';
 import { DefinedProposalsModule } from '../apps/defined-proposals/defined-proposals.module';
 import { DefinedAcademyModule } from '../apps/defined-academy/defined-academy.module';
 import { PomodoroModule } from '../domains/pomodoro/pomodoro.module';
+import { BillingModule } from '../core/billing/billing.module';
 
 @Module({
   imports: [
@@ -112,6 +115,8 @@ import { PomodoroModule } from '../domains/pomodoro/pomodoro.module';
     DefinedLeadsModule,
     // Defined internal backoffice
     DefinedModule,
+    DefinedOrganizationModule,
+    DefinedInstagramModule,
     // Defined branding backoffice
     DefinedBrandingModule,
     // Defined invoices backoffice
@@ -122,6 +127,7 @@ import { PomodoroModule } from '../domains/pomodoro/pomodoro.module';
     DefinedAcademyModule,
     // Pomodoro focus/tasks sessions
     PomodoroModule,
+    BillingModule,
   ],
   controllers: [
     AppController,

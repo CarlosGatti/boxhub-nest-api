@@ -6,6 +6,7 @@ import { StringNullableFilter } from '../prisma/string-nullable-filter.input';
 import { StringFilter } from '../prisma/string-filter.input';
 import { IntNullableFilter } from '../prisma/int-nullable-filter.input';
 import { DateTimeFilter } from '../prisma/date-time-filter.input';
+import { DefinedOrganizationRelationFilter } from '../defined-organization/defined-organization-relation-filter.input';
 import { DefinedProjectListRelationFilter } from '../defined-project/defined-project-list-relation-filter.input';
 import { Type } from 'class-transformer';
 import { DefinedInvoiceListRelationFilter } from '../defined-invoice/defined-invoice-list-relation-filter.input';
@@ -28,6 +29,9 @@ export class DefinedClientWhereInput {
 
     @Field(() => IntFilter, {nullable:true})
     id?: IntFilter;
+
+    @Field(() => IntFilter, {nullable:true})
+    organizationId?: IntFilter;
 
     @Field(() => EnumDefinedClientTypeFilter, {nullable:true})
     type?: EnumDefinedClientTypeFilter;
@@ -91,6 +95,9 @@ export class DefinedClientWhereInput {
 
     @Field(() => DateTimeFilter, {nullable:true})
     updatedAt?: DateTimeFilter;
+
+    @Field(() => DefinedOrganizationRelationFilter, {nullable:true})
+    organization?: DefinedOrganizationRelationFilter;
 
     @Field(() => DefinedProjectListRelationFilter, {nullable:true})
     @Type(() => DefinedProjectListRelationFilter)

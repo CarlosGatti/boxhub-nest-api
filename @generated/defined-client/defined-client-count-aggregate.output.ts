@@ -9,6 +9,9 @@ export class DefinedClientCountAggregate {
     id!: number;
 
     @Field(() => Int, {nullable:false})
+    organizationId!: number;
+
+    @Field(() => Int, {nullable:false})
     type!: number;
 
     @Field(() => Int, {nullable:false})

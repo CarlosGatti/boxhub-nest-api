@@ -6,6 +6,8 @@ import { UserAppAccessOrderByRelationAggregateInput } from '../user-app-access/u
 import { FeedbackOrderByRelationAggregateInput } from '../feedback/feedback-order-by-relation-aggregate.input';
 import { HomeOpsHouseholdOrderByRelationAggregateInput } from '../home-ops-household/home-ops-household-order-by-relation-aggregate.input';
 import { DefinedAcademyOrderByRelationAggregateInput } from '../defined-academy/defined-academy-order-by-relation-aggregate.input';
+import { BillingPlanOrderByRelationAggregateInput } from '../billing-plan/billing-plan-order-by-relation-aggregate.input';
+import { BillingSubscriptionOrderByRelationAggregateInput } from '../billing-subscription/billing-subscription-order-by-relation-aggregate.input';
 
 @InputType()
 export class AppOrderByWithRelationInput {
@@ -39,4 +41,10 @@ export class AppOrderByWithRelationInput {
 
     @Field(() => DefinedAcademyOrderByRelationAggregateInput, {nullable:true})
     definedAcademies?: DefinedAcademyOrderByRelationAggregateInput;
+
+    @Field(() => BillingPlanOrderByRelationAggregateInput, {nullable:true})
+    billingPlans?: BillingPlanOrderByRelationAggregateInput;
+
+    @Field(() => BillingSubscriptionOrderByRelationAggregateInput, {nullable:true})
+    billingSubscriptions?: BillingSubscriptionOrderByRelationAggregateInput;
 }

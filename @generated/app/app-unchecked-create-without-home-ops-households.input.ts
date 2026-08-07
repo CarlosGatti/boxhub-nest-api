@@ -4,6 +4,8 @@ import { Int } from '@nestjs/graphql';
 import { UserAppAccessUncheckedCreateNestedManyWithoutAppInput } from '../user-app-access/user-app-access-unchecked-create-nested-many-without-app.input';
 import { FeedbackUncheckedCreateNestedManyWithoutTargetAppInput } from '../feedback/feedback-unchecked-create-nested-many-without-target-app.input';
 import { DefinedAcademyUncheckedCreateNestedManyWithoutAppInput } from '../defined-academy/defined-academy-unchecked-create-nested-many-without-app.input';
+import { BillingPlanUncheckedCreateNestedManyWithoutAppInput } from '../billing-plan/billing-plan-unchecked-create-nested-many-without-app.input';
+import { BillingSubscriptionUncheckedCreateNestedManyWithoutAppInput } from '../billing-subscription/billing-subscription-unchecked-create-nested-many-without-app.input';
 
 @InputType()
 export class AppUncheckedCreateWithoutHomeOpsHouseholdsInput {
@@ -34,4 +36,10 @@ export class AppUncheckedCreateWithoutHomeOpsHouseholdsInput {
 
     @Field(() => DefinedAcademyUncheckedCreateNestedManyWithoutAppInput, {nullable:true})
     definedAcademies?: DefinedAcademyUncheckedCreateNestedManyWithoutAppInput;
+
+    @Field(() => BillingPlanUncheckedCreateNestedManyWithoutAppInput, {nullable:true})
+    billingPlans?: BillingPlanUncheckedCreateNestedManyWithoutAppInput;
+
+    @Field(() => BillingSubscriptionUncheckedCreateNestedManyWithoutAppInput, {nullable:true})
+    billingSubscriptions?: BillingSubscriptionUncheckedCreateNestedManyWithoutAppInput;
 }

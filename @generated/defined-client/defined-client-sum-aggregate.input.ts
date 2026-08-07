@@ -8,5 +8,8 @@ export class DefinedClientSumAggregateInput {
     id?: true;
 
     @Field(() => Boolean, {nullable:true})
+    organizationId?: true;
+
+    @Field(() => Boolean, {nullable:true})
     yearsInBusiness?: true;
 }

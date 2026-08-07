@@ -5,6 +5,7 @@ import { NullableStringFieldUpdateOperationsInput } from '../prisma/nullable-str
 import { StringFieldUpdateOperationsInput } from '../prisma/string-field-update-operations.input';
 import { NullableIntFieldUpdateOperationsInput } from '../prisma/nullable-int-field-update-operations.input';
 import { DateTimeFieldUpdateOperationsInput } from '../prisma/date-time-field-update-operations.input';
+import { DefinedOrganizationUpdateOneRequiredWithoutClientsNestedInput } from '../defined-organization/defined-organization-update-one-required-without-clients-nested.input';
 import { DefinedInvoiceUpdateManyWithoutClientNestedInput } from '../defined-invoice/defined-invoice-update-many-without-client-nested.input';
 import { Type } from 'class-transformer';
 import { DefinedProposalUpdateManyWithoutClientNestedInput } from '../defined-proposal/defined-proposal-update-many-without-client-nested.input';
@@ -77,6 +78,9 @@ export class DefinedClientUpdateWithoutProjectsInput {
 
     @Field(() => DateTimeFieldUpdateOperationsInput, {nullable:true})
     updatedAt?: DateTimeFieldUpdateOperationsInput;
+
+    @Field(() => DefinedOrganizationUpdateOneRequiredWithoutClientsNestedInput, {nullable:true})
+    organization?: DefinedOrganizationUpdateOneRequiredWithoutClientsNestedInput;
 
     @Field(() => DefinedInvoiceUpdateManyWithoutClientNestedInput, {nullable:true})
     @Type(() => DefinedInvoiceUpdateManyWithoutClientNestedInput)

@@ -15,6 +15,9 @@ export class DefinedClientUncheckedCreateWithoutBrandingProjectsInput {
     @Field(() => Int, {nullable:true})
     id?: number;
 
+    @Field(() => Int, {nullable:false})
+    organizationId!: number;
+
     @Field(() => DefinedClientType, {nullable:false})
     type!: keyof typeof DefinedClientType;
 

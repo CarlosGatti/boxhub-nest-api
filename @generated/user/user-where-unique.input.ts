@@ -39,6 +39,7 @@ import { BucketVisionBoardListRelationFilter } from '../bucket-vision-board/buck
 import { DefinedInternalNoteListRelationFilter } from '../defined-internal-note/defined-internal-note-list-relation-filter.input';
 import { DefinedInvoiceListRelationFilter } from '../defined-invoice/defined-invoice-list-relation-filter.input';
 import { DefinedProposalListRelationFilter } from '../defined-proposal/defined-proposal-list-relation-filter.input';
+import { DefinedOrganizationMemberListRelationFilter } from '../defined-organization-member/defined-organization-member-list-relation-filter.input';
 import { DefinedAcademyCourseListRelationFilter } from '../defined-academy-course/defined-academy-course-list-relation-filter.input';
 import { DefinedAcademyResourceListRelationFilter } from '../defined-academy-resource/defined-academy-resource-list-relation-filter.input';
 import { DefinedAcademyShortLinkListRelationFilter } from '../defined-academy-short-link/defined-academy-short-link-list-relation-filter.input';
@@ -46,6 +47,8 @@ import { DefinedAcademyEnrollmentListRelationFilter } from '../defined-academy-e
 import { DefinedAcademyLessonProgressListRelationFilter } from '../defined-academy-lesson-progress/defined-academy-lesson-progress-list-relation-filter.input';
 import { DefinedAcademyReferralListRelationFilter } from '../defined-academy-referral/defined-academy-referral-list-relation-filter.input';
 import { DefinedAcademyUserCareerProfileListRelationFilter } from '../defined-academy-user-career-profile/defined-academy-user-career-profile-list-relation-filter.input';
+import { BillingCustomerNullableRelationFilter } from '../billing-customer/billing-customer-nullable-relation-filter.input';
+import { BillingSubscriptionListRelationFilter } from '../billing-subscription/billing-subscription-list-relation-filter.input';
 import { PomodoroTaskListRelationFilter } from '../pomodoro-task/pomodoro-task-list-relation-filter.input';
 import { PomodoroSessionListRelationFilter } from '../pomodoro-session/pomodoro-session-list-relation-filter.input';
 import { PomodoroUserSettingsNullableRelationFilter } from '../pomodoro-user-settings/pomodoro-user-settings-nullable-relation-filter.input';
@@ -236,6 +239,9 @@ export class UserWhereUniqueInput {
     @Type(() => DefinedProposalListRelationFilter)
     definedProposalsCreated?: DefinedProposalListRelationFilter;
 
+    @Field(() => DefinedOrganizationMemberListRelationFilter, {nullable:true})
+    definedOrganizationMemberships?: DefinedOrganizationMemberListRelationFilter;
+
     @Field(() => DefinedAcademyCourseListRelationFilter, {nullable:true})
     definedAcademyCoursesCreated?: DefinedAcademyCourseListRelationFilter;
 
@@ -259,6 +265,12 @@ export class UserWhereUniqueInput {
 
     @Field(() => DefinedAcademyUserCareerProfileListRelationFilter, {nullable:true})
     definedAcademyCareerProfiles?: DefinedAcademyUserCareerProfileListRelationFilter;
+
+    @Field(() => BillingCustomerNullableRelationFilter, {nullable:true})
+    billingCustomer?: BillingCustomerNullableRelationFilter;
+
+    @Field(() => BillingSubscriptionListRelationFilter, {nullable:true})
+    billingSubscriptions?: BillingSubscriptionListRelationFilter;
 
     @Field(() => PomodoroTaskListRelationFilter, {nullable:true})
     pomodoroTasks?: PomodoroTaskListRelationFilter;

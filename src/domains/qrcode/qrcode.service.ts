@@ -1,19 +1,25 @@
 import { BaseResult } from "src/shared/dto/base-error.dto";
-import { CurrentUser } from "src/domains/user/current-user.decorator";
 import { Injectable, ForbiddenException, NotFoundException } from "@nestjs/common";
-import { Item } from "@generated/item/item.model";
 import { LogAction, DiscartItemType, DiscartItemCategory, DiscartItemCondition } from "@prisma/client";
-import { PaginationArgs } from "src/shared/types/pagination.input";
 import { PrismaService } from "../../core/prisma/prisma.service";
-import { UseGuards } from "@nestjs/common";
 import { createLog } from "../../core/services/create-log";
-
-// Removido o import direto do nanoid
-// import { nanoid } from "nanoid";
+import { BillingService } from "../../core/billing/billing.service";
+import {
+  QRACK_APP_CODE,
+  QRACK_FREE_LIMITS,
+  QRACK_UPGRADE_MESSAGE,
+} from "./qrack-billing.constants";
+import {
+  QrackResourceUsageType,
+  QrackUsageSummaryType,
+} from "./dto/qrack-usage.types";
 
 @Injectable()
 export class QrcodeService {
-  constructor(private prismaService: PrismaService) {}
+  constructor(
+    private prismaService: PrismaService,
+    private readonly billingService: BillingService,
+  ) {}
 
   /**
    * Verifica se o usuário tem acesso a um storage
@@ -170,6 +176,8 @@ export class QrcodeService {
   }
 
   async createStorage(name: string, userId: number, ipAddress: string) {
+    await this.assertCanCreateStorage(userId);
+
     const { randomUUID } = await import("crypto");
 
     return await this.prismaService.storage.create({
@@ -234,6 +242,8 @@ async removeStorage(id: number, userId: number, ipAddress: string) {
 }
 
   async addMemberToStorage(familyId: number, userId: number) {
+    await this.assertCanAddStorageMember(familyId);
+
     return await this.prismaService.storage.update({
       where: {
         id: familyId,
@@ -263,6 +273,8 @@ async removeStorage(id: number, userId: number, ipAddress: string) {
       if (!hasAccess) {
         throw new ForbiddenException("You don't have access to this storage");
       }
+
+      await this.assertCanCreateContainer(userId);
 
       // Importação dinâmica do nanoid ANTES de criar o container
       const { randomUUID } = await import("crypto");
@@ -384,6 +396,8 @@ async removeStorage(id: number, userId: number, ipAddress: string) {
       if (!hasAccess) {
         throw new ForbiddenException("You don't have access to this container");
       }
+
+      await this.assertCanCreateItem(userId);
 
       const { randomUUID } = await import("crypto");
       await this.prismaService.item.create({
@@ -728,5 +742,114 @@ async removeStorage(id: number, userId: number, ipAddress: string) {
     });
 
     return result;
+  }
+
+  async getUsageSummary(userId: number): Promise<QrackUsageSummaryType> {
+    const isEntitled = await this.billingService.hasActiveEntitlement(
+      userId,
+      QRACK_APP_CODE,
+    );
+    const [storageCount, containerCount, itemCount] = await Promise.all([
+      this.countUserStorages(userId),
+      this.countUserContainers(userId),
+      this.countUserItems(userId),
+    ]);
+
+    const storages: QrackResourceUsageType = {
+      used: storageCount,
+      limit: isEntitled ? null : QRACK_FREE_LIMITS.maxStorages,
+    };
+    const containers: QrackResourceUsageType = {
+      used: containerCount,
+      limit: isEntitled ? null : QRACK_FREE_LIMITS.maxContainers,
+    };
+    const items: QrackResourceUsageType = {
+      used: itemCount,
+      limit: isEntitled ? null : QRACK_FREE_LIMITS.maxItems,
+    };
+
+    return {
+      appCode: QRACK_APP_CODE,
+      isEntitled,
+      storages,
+      containers,
+      items,
+      membersPerStorageLimit: isEntitled
+        ? null
+        : QRACK_FREE_LIMITS.maxMembersPerStorage,
+    };
+  }
+
+  private async isQrackPro(userId: number): Promise<boolean> {
+    return this.billingService.hasActiveEntitlement(userId, QRACK_APP_CODE);
+  }
+
+  private async assertCanCreateStorage(userId: number): Promise<void> {
+    if (await this.isQrackPro(userId)) return;
+    const used = await this.countUserStorages(userId);
+    if (used >= QRACK_FREE_LIMITS.maxStorages) {
+      throw new ForbiddenException(
+        `Free plan allows ${QRACK_FREE_LIMITS.maxStorages} storage. ${QRACK_UPGRADE_MESSAGE}`,
+      );
+    }
+  }
+
+  private async assertCanCreateContainer(userId: number): Promise<void> {
+    if (await this.isQrackPro(userId)) return;
+    const used = await this.countUserContainers(userId);
+    if (used >= QRACK_FREE_LIMITS.maxContainers) {
+      throw new ForbiddenException(
+        `Free plan allows ${QRACK_FREE_LIMITS.maxContainers} containers. ${QRACK_UPGRADE_MESSAGE}`,
+      );
+    }
+  }
+
+  private async assertCanCreateItem(userId: number): Promise<void> {
+    if (await this.isQrackPro(userId)) return;
+    const used = await this.countUserItems(userId);
+    if (used >= QRACK_FREE_LIMITS.maxItems) {
+      throw new ForbiddenException(
+        `Free plan allows ${QRACK_FREE_LIMITS.maxItems} items. ${QRACK_UPGRADE_MESSAGE}`,
+      );
+    }
+  }
+
+  private async assertCanAddStorageMember(storageId: number): Promise<void> {
+    const storage = await this.prismaService.storage.findUnique({
+      where: { id: storageId },
+      include: { members: true },
+    });
+    if (!storage) {
+      throw new NotFoundException('Storage not found');
+    }
+
+    const adminMember = storage.members.find((m) => m.role === 'ADMIN');
+    if (!adminMember) return;
+
+    if (await this.isQrackPro(adminMember.userId)) return;
+
+    if (storage.members.length >= QRACK_FREE_LIMITS.maxMembersPerStorage) {
+      throw new ForbiddenException(
+        `Free plan allows ${QRACK_FREE_LIMITS.maxMembersPerStorage} member per storage. ${QRACK_UPGRADE_MESSAGE}`,
+      );
+    }
+  }
+
+  private async countUserStorages(userId: number): Promise<number> {
+    return this.prismaService.storageMember.count({ where: { userId } });
+  }
+
+  private async countUserContainers(userId: number): Promise<number> {
+    return this.prismaService.container.count({
+      where: { storage: { members: { some: { userId } } } },
+    });
+  }
+
+  private async countUserItems(userId: number): Promise<number> {
+    return this.prismaService.item.count({
+      where: {
+        container: { storage: { members: { some: { userId } } } },
+      },
+    });
   }
 }

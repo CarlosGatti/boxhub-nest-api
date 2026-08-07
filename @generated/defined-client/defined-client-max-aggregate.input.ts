@@ -8,6 +8,9 @@ export class DefinedClientMaxAggregateInput {
     id?: true;
 
     @Field(() => Boolean, {nullable:true})
+    organizationId?: true;
+
+    @Field(() => Boolean, {nullable:true})
     type?: true;
 
     @Field(() => Boolean, {nullable:true})

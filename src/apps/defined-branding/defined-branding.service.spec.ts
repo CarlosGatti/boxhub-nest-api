@@ -84,6 +84,7 @@ describe('DefinedBrandingService public portfolio', () => {
       definedBrandingProject: {
         findMany: jest.fn(),
         findUnique: jest.fn(),
+        findFirst: jest.fn(),
         update: jest.fn(),
       },
     };
@@ -153,12 +154,12 @@ describe('DefinedBrandingService public portfolio', () => {
 
   it('updates visibility through admin mutation method', async () => {
     const { service, prisma } = makeService();
-    prisma.definedBrandingProject.findUnique.mockResolvedValue(makePublicProject());
+    prisma.definedBrandingProject.findFirst.mockResolvedValue(makePublicProject());
     prisma.definedBrandingProject.update.mockResolvedValue(
       makePublicProject({ isPublic: true, isFeatured: true }),
     );
 
-    const result = await service.updateBrandingProjectVisibility(1, {
+    const result = await service.updateBrandingProjectVisibility(1, 1, {
       isPublic: true,
       isFeatured: true,
     });

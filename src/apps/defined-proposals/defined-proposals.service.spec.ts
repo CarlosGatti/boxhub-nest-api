@@ -53,6 +53,7 @@ describe('DefinedProposalsService', () => {
     const tx = {
       definedProposal: {
         findUnique: jest.fn(),
+        findFirst: jest.fn(),
         findUniqueOrThrow: jest.fn(),
         update: jest.fn(),
       },
@@ -70,6 +71,7 @@ describe('DefinedProposalsService', () => {
       $transaction: jest.fn(async (callback) => callback(tx)),
       definedProposal: {
         findUnique: tx.definedProposal.findUnique,
+        findFirst: tx.definedProposal.findFirst,
         findUniqueOrThrow: tx.definedProposal.findUniqueOrThrow,
         update: tx.definedProposal.update,
       },
@@ -84,7 +86,7 @@ describe('DefinedProposalsService', () => {
 
   it('blocks publish when validation fails', async () => {
     const { prisma, service } = makeService();
-    prisma.definedProposal.findUnique.mockResolvedValue(
+    prisma.definedProposal.findFirst.mockResolvedValue(
       makeProposal({
         title: '',
         sections: [],
@@ -92,7 +94,7 @@ describe('DefinedProposalsService', () => {
       }),
     );
 
-    await expect(service.publishProposal(1, 9)).rejects.toBeInstanceOf(
+    await expect(service.publishProposal(1, 1, 9)).rejects.toBeInstanceOf(
       BadRequestException,
     );
     expect(prisma.definedProposal.update).not.toHaveBeenCalled();
@@ -100,14 +102,14 @@ describe('DefinedProposalsService', () => {
 
   it('publishes valid proposal and ensures share token', async () => {
     const { prisma, service } = makeService();
-    prisma.definedProposal.findUnique.mockResolvedValue(
+    prisma.definedProposal.findFirst.mockResolvedValue(
       makeProposal({ shareToken: null, status: DefinedProposalStatus.DRAFT }),
     );
     prisma.definedProposal.update.mockResolvedValue(
       makeProposal({ status: DefinedProposalStatus.SENT }),
     );
 
-    await service.publishProposal(1, 7);
+    await service.publishProposal(1, 1, 7);
 
     expect(prisma.definedProposal.update).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -192,14 +194,14 @@ describe('DefinedProposalsService', () => {
 
   it('updates proposal in DRAFT status', async () => {
     const { service, tx } = makeService();
-    tx.definedProposal.findUnique.mockResolvedValue(
+    tx.definedProposal.findFirst.mockResolvedValue(
       makeProposal({ status: DefinedProposalStatus.DRAFT }),
     );
     tx.definedProposal.update.mockResolvedValue(
       makeProposal({ status: DefinedProposalStatus.DRAFT, title: 'Updated title' }),
     );
 
-    const updated = await service.updateProposal(1, { title: 'Updated title' }, 5);
+    const updated = await service.updateProposal(1, 1, { title: 'Updated title' }, 5);
 
     expect(updated.title).toBe('Updated title');
     expect(tx.definedProposal.update).toHaveBeenCalled();
@@ -207,14 +209,14 @@ describe('DefinedProposalsService', () => {
 
   it('updates proposal in VIEWED status', async () => {
     const { service, tx } = makeService();
-    tx.definedProposal.findUnique.mockResolvedValue(
+    tx.definedProposal.findFirst.mockResolvedValue(
       makeProposal({ status: DefinedProposalStatus.VIEWED }),
     );
     tx.definedProposal.update.mockResolvedValue(
       makeProposal({ status: DefinedProposalStatus.VIEWED, title: 'Viewed updated' }),
     );
 
-    const updated = await service.updateProposal(1, { title: 'Viewed updated' }, 5);
+    const updated = await service.updateProposal(1, 1, { title: 'Viewed updated' }, 5);
 
     expect(updated.title).toBe('Viewed updated');
     expect(createLog).toHaveBeenCalledWith(
@@ -229,7 +231,7 @@ describe('DefinedProposalsService', () => {
 
   it('updates proposal in APPROVED status', async () => {
     const { service, tx } = makeService();
-    tx.definedProposal.findUnique.mockResolvedValue(
+    tx.definedProposal.findFirst.mockResolvedValue(
       makeProposal({ status: DefinedProposalStatus.APPROVED }),
     );
     tx.definedProposal.update.mockResolvedValue(
@@ -239,13 +241,13 @@ describe('DefinedProposalsService', () => {
       }),
     );
 
-    const updated = await service.updateProposal(1, { title: 'Approved updated' }, 5);
+    const updated = await service.updateProposal(1, 1, { title: 'Approved updated' }, 5);
     expect(updated.title).toBe('Approved updated');
   });
 
   it('updates proposal in DECLINED status', async () => {
     const { service, tx } = makeService();
-    tx.definedProposal.findUnique.mockResolvedValue(
+    tx.definedProposal.findFirst.mockResolvedValue(
       makeProposal({ status: DefinedProposalStatus.DECLINED }),
     );
     tx.definedProposal.update.mockResolvedValue(
@@ -255,17 +257,19 @@ describe('DefinedProposalsService', () => {
       }),
     );
 
-    const updated = await service.updateProposal(1, { title: 'Declined updated' }, 5);
+    const updated = await service.updateProposal(1, 1, { title: 'Declined updated' }, 5);
     expect(updated.title).toBe('Declined updated');
   });
 
   it('blocks update for ARCHIVED status', async () => {
     const { service, tx } = makeService();
-    tx.definedProposal.findUnique.mockResolvedValue(
+    tx.definedProposal.findFirst.mockResolvedValue(
       makeProposal({ status: DefinedProposalStatus.ARCHIVED }),
     );
 
-    await expect(service.updateProposal(1, { title: 'Should fail' }, 5)).rejects.toThrow(
+    await expect(
+      service.updateProposal(1, 1, { title: 'Should fail' }, 5),
+    ).rejects.toThrow(
       'Archived proposals cannot be edited.',
     );
     expect(tx.definedProposal.update).not.toHaveBeenCalled();

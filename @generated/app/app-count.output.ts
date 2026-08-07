@@ -16,4 +16,10 @@ export class AppCount {
 
     @Field(() => Int, {nullable:false})
     definedAcademies?: number;
+
+    @Field(() => Int, {nullable:false})
+    billingPlans?: number;
+
+    @Field(() => Int, {nullable:false})
+    billingSubscriptions?: number;
 }
