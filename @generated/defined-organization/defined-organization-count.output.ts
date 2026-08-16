@@ -10,4 +10,22 @@ export class DefinedOrganizationCount {
 
     @Field(() => Int, {nullable:false})
     clients?: number;
+
+    @Field(() => Int, {nullable:false})
+    blogPosts?: number;
+
+    @Field(() => Int, {nullable:false})
+    galleryPosts?: number;
+
+    @Field(() => Int, {nullable:false})
+    galleryTags?: number;
+
+    @Field(() => Int, {nullable:false})
+    galleryMedia?: number;
+
+    @Field(() => Int, {nullable:false})
+    formDefinitions?: number;
+
+    @Field(() => Int, {nullable:false})
+    formSubmissions?: number;
 }

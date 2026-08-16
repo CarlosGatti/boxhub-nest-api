@@ -6,6 +6,12 @@ import { DefinedOrganizationMemberOrderByRelationAggregateInput } from '../defin
 import { DefinedClientOrderByRelationAggregateInput } from '../defined-client/defined-client-order-by-relation-aggregate.input';
 import { Type } from 'class-transformer';
 import { DefinedOrganizationInstagramFeedOrderByWithRelationInput } from '../defined-organization-instagram-feed/defined-organization-instagram-feed-order-by-with-relation.input';
+import { DefinedOrganizationBlogPostOrderByRelationAggregateInput } from '../defined-organization-blog-post/defined-organization-blog-post-order-by-relation-aggregate.input';
+import { DefinedOrganizationGalleryPostOrderByRelationAggregateInput } from '../defined-organization-gallery-post/defined-organization-gallery-post-order-by-relation-aggregate.input';
+import { DefinedOrganizationGalleryTagOrderByRelationAggregateInput } from '../defined-organization-gallery-tag/defined-organization-gallery-tag-order-by-relation-aggregate.input';
+import { DefinedOrganizationGalleryMediaOrderByRelationAggregateInput } from '../defined-organization-gallery-media/defined-organization-gallery-media-order-by-relation-aggregate.input';
+import { DefinedOrganizationFormDefinitionOrderByRelationAggregateInput } from '../defined-organization-form-definition/defined-organization-form-definition-order-by-relation-aggregate.input';
+import { DefinedOrganizationFormSubmissionOrderByRelationAggregateInput } from '../defined-organization-form-submission/defined-organization-form-submission-order-by-relation-aggregate.input';
 
 @InputType()
 export class DefinedOrganizationOrderByWithRelationInput {
@@ -25,6 +31,9 @@ export class DefinedOrganizationOrderByWithRelationInput {
     @Field(() => SortOrderInput, {nullable:true})
     website?: SortOrderInput;
 
+    @Field(() => SortOrderInput, {nullable:true})
+    timezone?: SortOrderInput;
+
     @Field(() => SortOrder, {nullable:true})
     active?: keyof typeof SortOrder;
 
@@ -43,4 +52,22 @@ export class DefinedOrganizationOrderByWithRelationInput {
 
     @Field(() => DefinedOrganizationInstagramFeedOrderByWithRelationInput, {nullable:true})
     instagramFeed?: DefinedOrganizationInstagramFeedOrderByWithRelationInput;
+
+    @Field(() => DefinedOrganizationBlogPostOrderByRelationAggregateInput, {nullable:true})
+    blogPosts?: DefinedOrganizationBlogPostOrderByRelationAggregateInput;
+
+    @Field(() => DefinedOrganizationGalleryPostOrderByRelationAggregateInput, {nullable:true})
+    galleryPosts?: DefinedOrganizationGalleryPostOrderByRelationAggregateInput;
+
+    @Field(() => DefinedOrganizationGalleryTagOrderByRelationAggregateInput, {nullable:true})
+    galleryTags?: DefinedOrganizationGalleryTagOrderByRelationAggregateInput;
+
+    @Field(() => DefinedOrganizationGalleryMediaOrderByRelationAggregateInput, {nullable:true})
+    galleryMedia?: DefinedOrganizationGalleryMediaOrderByRelationAggregateInput;
+
+    @Field(() => DefinedOrganizationFormDefinitionOrderByRelationAggregateInput, {nullable:true})
+    formDefinitions?: DefinedOrganizationFormDefinitionOrderByRelationAggregateInput;
+
+    @Field(() => DefinedOrganizationFormSubmissionOrderByRelationAggregateInput, {nullable:true})
+    formSubmissions?: DefinedOrganizationFormSubmissionOrderByRelationAggregateInput;
 }

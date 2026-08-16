@@ -7,6 +7,7 @@ type OrgSeed = {
   slug: string;
   legalName?: string;
   website?: string;
+  timezone?: string;
   ownerEmailEnv: string;
   fallbackOwnerEmail?: string;
 };
@@ -27,6 +28,15 @@ const ORGANIZATIONS: OrgSeed[] = [
     website: 'https://jucampos.vercel.app',
     ownerEmailEnv: 'JUCAMPOS_OWNER_EMAIL',
     fallbackOwnerEmail: 'hello@jucampos.com',
+  },
+  {
+    name: 'Audio Spectrum Inc.',
+    slug: 'audiospectrum',
+    legalName: 'Audio Spectrum Inc.',
+    website: 'https://audiospectrum.com',
+    timezone: 'America/New_York',
+    ownerEmailEnv: 'AUDIOSPECTRUM_OWNER_EMAIL',
+    fallbackOwnerEmail: 'info@audiospectrum.com',
   },
 ];
 
@@ -60,6 +70,7 @@ async function seedOrganization(config: OrgSeed) {
       name: config.name,
       legalName: config.legalName ?? null,
       website: config.website ?? null,
+      timezone: config.timezone ?? null,
       active: true,
     },
     create: {
@@ -67,6 +78,7 @@ async function seedOrganization(config: OrgSeed) {
       slug: config.slug,
       legalName: config.legalName ?? null,
       website: config.website ?? null,
+      timezone: config.timezone ?? null,
       active: true,
     },
   });
@@ -112,6 +124,7 @@ async function seedOrganization(config: OrgSeed) {
  * Env:
  *   DEV_SEED_EMAIL          — OWNER of Defined Lab (default: eduardo.gf@hotmail.com)
  *   JUCAMPOS_OWNER_EMAIL    — OWNER of Juliana Campos org (default: hello@jucampos.com)
+ *   AUDIOSPECTRUM_OWNER_EMAIL — OWNER of Audio Spectrum org (default: info@audiospectrum.com)
  */
 async function main() {
   console.log('🌱 Seeding Defined organizations...');

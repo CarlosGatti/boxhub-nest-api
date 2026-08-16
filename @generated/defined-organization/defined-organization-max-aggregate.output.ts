@@ -20,6 +20,9 @@ export class DefinedOrganizationMaxAggregate {
     @Field(() => String, {nullable:true})
     website?: string;
 
+    @Field(() => String, {nullable:true})
+    timezone?: string;
+
     @Field(() => Boolean, {nullable:true})
     active?: boolean;
 

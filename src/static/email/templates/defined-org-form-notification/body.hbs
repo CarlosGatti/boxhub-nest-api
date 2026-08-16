@@ -1,0 +1,68 @@
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <style>
+      .wrapper {
+        width: 100%;
+        background: #f7fafc;
+        padding: 32px 0;
+        font-family: Arial, sans-serif;
+      }
+      .content {
+        max-width: 560px;
+        margin: auto;
+        background: #ffffff;
+        padding: 32px;
+        border-radius: 8px;
+        text-align: left;
+      }
+      .title {
+        font-size: 22px;
+        font-weight: bold;
+        color: #2d3748;
+        margin-bottom: 20px;
+      }
+      .info-row {
+        margin-bottom: 10px;
+        font-size: 14px;
+      }
+      .info-label {
+        font-weight: bold;
+        color: #2d3748;
+      }
+      .info-value {
+        color: #4a5568;
+      }
+      .payload-box {
+        background: #f7fafc;
+        border-left: 4px solid #3182ce;
+        padding: 16px;
+        margin: 16px 0;
+        border-radius: 4px;
+        white-space: pre-wrap;
+        font-family: monospace;
+        font-size: 12px;
+      }
+      .footer {
+        margin-top: 28px;
+        font-size: 12px;
+        color: #718096;
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrapper">
+      <div class="content">
+        <div class="title">New {{formLabel}} — {{organizationName}}</div>
+        <div class="info-row"><span class="info-label">Submission ID:</span> <span class="info-value">{{submissionId}}</span></div>
+        <div class="info-row"><span class="info-label">Submitted:</span> <span class="info-value">{{createdAt}}</span></div>
+        {{#each payloadRows}}
+        <div class="info-row"><span class="info-label">{{key}}:</span> <span class="info-value">{{value}}</span></div>
+        {{/each}}
+        <div class="payload-box">{{payloadJson}}</div>
+        <p class="footer">Defined organization form — internal notification only.<br />© {{year}} Defined</p>
+      </div>
+    </div>
+  </body>
+</html>

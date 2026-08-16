@@ -21,6 +21,9 @@ export class DefinedOrganizationMinOrderByAggregateInput {
     website?: keyof typeof SortOrder;
 
     @Field(() => SortOrder, {nullable:true})
+    timezone?: keyof typeof SortOrder;
+
+    @Field(() => SortOrder, {nullable:true})
     active?: keyof typeof SortOrder;
 
     @Field(() => SortOrder, {nullable:true})

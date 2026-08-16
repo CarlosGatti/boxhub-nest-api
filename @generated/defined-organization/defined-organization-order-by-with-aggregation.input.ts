@@ -26,6 +26,9 @@ export class DefinedOrganizationOrderByWithAggregationInput {
     @Field(() => SortOrderInput, {nullable:true})
     website?: SortOrderInput;
 
+    @Field(() => SortOrderInput, {nullable:true})
+    timezone?: SortOrderInput;
+
     @Field(() => SortOrder, {nullable:true})
     active?: keyof typeof SortOrder;
 

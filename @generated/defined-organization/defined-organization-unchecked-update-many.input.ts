@@ -24,6 +24,9 @@ export class DefinedOrganizationUncheckedUpdateManyInput {
     @Field(() => NullableStringFieldUpdateOperationsInput, {nullable:true})
     website?: NullableStringFieldUpdateOperationsInput;
 
+    @Field(() => NullableStringFieldUpdateOperationsInput, {nullable:true})
+    timezone?: NullableStringFieldUpdateOperationsInput;
+
     @Field(() => BoolFieldUpdateOperationsInput, {nullable:true})
     active?: BoolFieldUpdateOperationsInput;
 

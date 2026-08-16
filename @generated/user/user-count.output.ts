@@ -105,6 +105,12 @@ export class UserCount {
     definedOrganizationMemberships?: number;
 
     @Field(() => Int, {nullable:false})
+    definedOrganizationBlogPostsCreated?: number;
+
+    @Field(() => Int, {nullable:false})
+    definedGalleryPostsCreated?: number;
+
+    @Field(() => Int, {nullable:false})
     definedAcademyCoursesCreated?: number;
 
     @Field(() => Int, {nullable:false})

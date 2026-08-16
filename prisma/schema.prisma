@@ -185,6 +185,8 @@ model User {
   definedInvoicesCreated  DefinedInvoice[]      @relation("DefinedInvoiceCreator")
   definedProposalsCreated DefinedProposal[]     @relation("DefinedProposalCreator")
   definedOrganizationMemberships DefinedOrganizationMember[]
+  definedOrganizationBlogPostsCreated DefinedOrganizationBlogPost[] @relation("DefinedOrgBlogPostCreator")
+  definedGalleryPostsCreated DefinedOrganizationGalleryPost[] @relation("DefinedGalleryPostCreator")
 
   // Defined Academy
   definedAcademyCoursesCreated   DefinedAcademyCourse[]   @relation("DefinedAcademyCourseCreator")
@@ -1642,6 +1644,7 @@ model DefinedOrganization {
   slug      String   @unique
   legalName String?
   website   String?
+  timezone  String?
   active    Boolean  @default(true)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1649,6 +1652,12 @@ model DefinedOrganization {
   members DefinedOrganizationMember[]
   clients DefinedClient[]
   instagramFeed DefinedOrganizationInstagramFeed?
+  blogPosts DefinedOrganizationBlogPost[]
+  galleryPosts DefinedOrganizationGalleryPost[]
+  galleryTags DefinedOrganizationGalleryTag[]
+  galleryMedia DefinedOrganizationGalleryMedia[]
+  formDefinitions DefinedOrganizationFormDefinition[]
+  formSubmissions DefinedOrganizationFormSubmission[]
 
   @@index([name])
   @@index([active])
@@ -2918,6 +2927,176 @@ model BillingSubscription {
   @@index([appId])
   @@index([status])
   @@index([provider])
+}
+
+// ============================================
+// Defined Organization — Marketing blog (org-scoped)
+// ============================================
+
+enum DefinedOrganizationBlogPostStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+model DefinedOrganizationBlogPost {
+  id                 String                            @id @default(uuid())
+  organizationId     Int
+  slug               String
+  title              String
+  excerpt            String?                           @db.Text
+  body               String                            @db.Text
+  coverImageUrl      String?
+  authorName         String?
+  status             DefinedOrganizationBlogPostStatus @default(DRAFT)
+  publishedAt        DateTime?
+  tags               String[]                          @default([])
+  seoTitle           String?
+  seoDescription     String?                           @db.Text
+  readingTimeMinutes Int?
+  createdAt          DateTime                          @default(now())
+  updatedAt          DateTime                          @updatedAt
+  createdByUserId    Int?
+
+  organization DefinedOrganization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdBy    User?               @relation("DefinedOrgBlogPostCreator", fields: [createdByUserId], references: [id], onDelete: SetNull)
+
+  @@unique([organizationId, slug])
+  @@index([organizationId, status, publishedAt(sort: Desc)])
+  @@index([organizationId, createdAt(sort: Desc)])
+}
+
+// ============================================
+// Defined Organization — public site (gallery + forms)
+// ============================================
+
+enum DefinedOrganizationGalleryPostStatus {
+  DRAFT
+  PUBLISHED
+}
+
+enum DefinedOrganizationFormSubmissionStatus {
+  NEW
+  READ
+  ARCHIVED
+}
+
+enum DefinedOrganizationFormNotificationStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+model DefinedOrganizationFormDefinition {
+  id                Int      @id @default(autoincrement())
+  organizationId    Int
+  key               String
+  label             String
+  schema            Json
+  notificationEmail String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  organization DefinedOrganization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, key])
+  @@index([organizationId])
+}
+
+model DefinedOrganizationFormSubmission {
+  id                 String                                  @id @default(uuid())
+  organizationId     Int
+  formKey            String
+  payload            Json
+  status             DefinedOrganizationFormSubmissionStatus   @default(NEW)
+  source             String?
+  ipHash             String?
+  userAgent          String?
+  notificationStatus DefinedOrganizationFormNotificationStatus @default(PENDING)
+  createdAt          DateTime                                @default(now())
+  updatedAt          DateTime                                @updatedAt
+
+  organization DefinedOrganization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, formKey, createdAt(sort: Desc)])
+  @@index([organizationId, status])
+}
+
+model DefinedOrganizationGalleryPost {
+  id              String                               @id @default(uuid())
+  organizationId  Int
+  title           String
+  caption         String?                              @db.Text
+  eventDate       DateTime?                            @db.Date
+  venue           String?
+  city            String?
+  stateCode       String?                              @db.VarChar(2)
+  stateName       String?
+  locationLabel   String?
+  status          DefinedOrganizationGalleryPostStatus @default(DRAFT)
+  publishedAt     DateTime?
+  coverMediaId    String?                              @unique
+  sortOrder       Int                                  @default(0)
+  createdByUserId Int?
+  createdAt       DateTime                             @default(now())
+  updatedAt       DateTime                             @updatedAt
+
+  organization DefinedOrganization                 @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdBy    User?                               @relation("DefinedGalleryPostCreator", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  coverMedia   DefinedOrganizationGalleryMedia?    @relation("GalleryPostCover", fields: [coverMediaId], references: [id], onDelete: SetNull)
+  media        DefinedOrganizationGalleryMedia[]   @relation("GalleryPostMedia")
+  tags         DefinedOrganizationGalleryPostTag[]
+
+  @@index([organizationId, status, publishedAt(sort: Desc)])
+  @@index([organizationId, sortOrder])
+}
+
+model DefinedOrganizationGalleryMedia {
+  id             String   @id @default(uuid())
+  organizationId Int
+  galleryPostId  String
+  position       Int      @default(0)
+  kind           String   @default("image")
+  alt            String?
+  width          Int?
+  height         Int?
+  bytes          Int?
+  mime           String
+  storageKey     String
+  url            String
+  thumbUrl       String
+  createdAt      DateTime @default(now())
+
+  organization DefinedOrganization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  post         DefinedOrganizationGalleryPost @relation("GalleryPostMedia", fields: [galleryPostId], references: [id], onDelete: Cascade)
+  coverForPost DefinedOrganizationGalleryPost? @relation("GalleryPostCover")
+
+  @@unique([galleryPostId, position])
+  @@index([galleryPostId, position])
+  @@index([organizationId])
+}
+
+model DefinedOrganizationGalleryTag {
+  id             String @id @default(uuid())
+  organizationId Int
+  slug           String
+  label          String
+
+  organization DefinedOrganization                 @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  posts        DefinedOrganizationGalleryPostTag[]
+
+  @@unique([organizationId, slug])
+  @@index([organizationId])
+}
+
+model DefinedOrganizationGalleryPostTag {
+  galleryPostId String
+  galleryTagId  String
+
+  post DefinedOrganizationGalleryPost @relation(fields: [galleryPostId], references: [id], onDelete: Cascade)
+  tag  DefinedOrganizationGalleryTag  @relation(fields: [galleryTagId], references: [id], onDelete: Cascade)
+
+  @@id([galleryPostId, galleryTagId])
 }
 
 // ============================================

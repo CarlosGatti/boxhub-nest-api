@@ -34,6 +34,8 @@ import { DefinedInternalNoteOrderByRelationAggregateInput } from '../defined-int
 import { DefinedInvoiceOrderByRelationAggregateInput } from '../defined-invoice/defined-invoice-order-by-relation-aggregate.input';
 import { DefinedProposalOrderByRelationAggregateInput } from '../defined-proposal/defined-proposal-order-by-relation-aggregate.input';
 import { DefinedOrganizationMemberOrderByRelationAggregateInput } from '../defined-organization-member/defined-organization-member-order-by-relation-aggregate.input';
+import { DefinedOrganizationBlogPostOrderByRelationAggregateInput } from '../defined-organization-blog-post/defined-organization-blog-post-order-by-relation-aggregate.input';
+import { DefinedOrganizationGalleryPostOrderByRelationAggregateInput } from '../defined-organization-gallery-post/defined-organization-gallery-post-order-by-relation-aggregate.input';
 import { DefinedAcademyCourseOrderByRelationAggregateInput } from '../defined-academy-course/defined-academy-course-order-by-relation-aggregate.input';
 import { DefinedAcademyResourceOrderByRelationAggregateInput } from '../defined-academy-resource/defined-academy-resource-order-by-relation-aggregate.input';
 import { DefinedAcademyShortLinkOrderByRelationAggregateInput } from '../defined-academy-short-link/defined-academy-short-link-order-by-relation-aggregate.input';
@@ -226,6 +228,12 @@ export class UserOrderByWithRelationInput {
 
     @Field(() => DefinedOrganizationMemberOrderByRelationAggregateInput, {nullable:true})
     definedOrganizationMemberships?: DefinedOrganizationMemberOrderByRelationAggregateInput;
+
+    @Field(() => DefinedOrganizationBlogPostOrderByRelationAggregateInput, {nullable:true})
+    definedOrganizationBlogPostsCreated?: DefinedOrganizationBlogPostOrderByRelationAggregateInput;
+
+    @Field(() => DefinedOrganizationGalleryPostOrderByRelationAggregateInput, {nullable:true})
+    definedGalleryPostsCreated?: DefinedOrganizationGalleryPostOrderByRelationAggregateInput;
 
     @Field(() => DefinedAcademyCourseOrderByRelationAggregateInput, {nullable:true})
     definedAcademyCoursesCreated?: DefinedAcademyCourseOrderByRelationAggregateInput;

@@ -41,6 +41,8 @@ import { DefinedInternalNoteUncheckedUpdateManyWithoutAuthorNestedInput } from '
 import { DefinedInvoiceUncheckedUpdateManyWithoutCreatedByNestedInput } from '../defined-invoice/defined-invoice-unchecked-update-many-without-created-by-nested.input';
 import { DefinedProposalUncheckedUpdateManyWithoutCreatedByNestedInput } from '../defined-proposal/defined-proposal-unchecked-update-many-without-created-by-nested.input';
 import { DefinedOrganizationMemberUncheckedUpdateManyWithoutUserNestedInput } from '../defined-organization-member/defined-organization-member-unchecked-update-many-without-user-nested.input';
+import { DefinedOrganizationBlogPostUncheckedUpdateManyWithoutCreatedByNestedInput } from '../defined-organization-blog-post/defined-organization-blog-post-unchecked-update-many-without-created-by-nested.input';
+import { DefinedOrganizationGalleryPostUncheckedUpdateManyWithoutCreatedByNestedInput } from '../defined-organization-gallery-post/defined-organization-gallery-post-unchecked-update-many-without-created-by-nested.input';
 import { DefinedAcademyCourseUncheckedUpdateManyWithoutCreatedByNestedInput } from '../defined-academy-course/defined-academy-course-unchecked-update-many-without-created-by-nested.input';
 import { DefinedAcademyResourceUncheckedUpdateManyWithoutCreatedByNestedInput } from '../defined-academy-resource/defined-academy-resource-unchecked-update-many-without-created-by-nested.input';
 import { DefinedAcademyShortLinkUncheckedUpdateManyWithoutCreatedByNestedInput } from '../defined-academy-short-link/defined-academy-short-link-unchecked-update-many-without-created-by-nested.input';
@@ -231,6 +233,12 @@ export class UserUncheckedUpdateWithoutHomeOpsTaskInstancesAssignedInput {
 
     @Field(() => DefinedOrganizationMemberUncheckedUpdateManyWithoutUserNestedInput, {nullable:true})
     definedOrganizationMemberships?: DefinedOrganizationMemberUncheckedUpdateManyWithoutUserNestedInput;
+
+    @Field(() => DefinedOrganizationBlogPostUncheckedUpdateManyWithoutCreatedByNestedInput, {nullable:true})
+    definedOrganizationBlogPostsCreated?: DefinedOrganizationBlogPostUncheckedUpdateManyWithoutCreatedByNestedInput;
+
+    @Field(() => DefinedOrganizationGalleryPostUncheckedUpdateManyWithoutCreatedByNestedInput, {nullable:true})
+    definedGalleryPostsCreated?: DefinedOrganizationGalleryPostUncheckedUpdateManyWithoutCreatedByNestedInput;
 
     @Field(() => DefinedAcademyCourseUncheckedUpdateManyWithoutCreatedByNestedInput, {nullable:true})
     definedAcademyCoursesCreated?: DefinedAcademyCourseUncheckedUpdateManyWithoutCreatedByNestedInput;

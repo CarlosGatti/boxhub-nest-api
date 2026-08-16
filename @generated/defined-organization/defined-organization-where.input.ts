@@ -9,6 +9,12 @@ import { DefinedOrganizationMemberListRelationFilter } from '../defined-organiza
 import { DefinedClientListRelationFilter } from '../defined-client/defined-client-list-relation-filter.input';
 import { Type } from 'class-transformer';
 import { DefinedOrganizationInstagramFeedNullableRelationFilter } from '../defined-organization-instagram-feed/defined-organization-instagram-feed-nullable-relation-filter.input';
+import { DefinedOrganizationBlogPostListRelationFilter } from '../defined-organization-blog-post/defined-organization-blog-post-list-relation-filter.input';
+import { DefinedOrganizationGalleryPostListRelationFilter } from '../defined-organization-gallery-post/defined-organization-gallery-post-list-relation-filter.input';
+import { DefinedOrganizationGalleryTagListRelationFilter } from '../defined-organization-gallery-tag/defined-organization-gallery-tag-list-relation-filter.input';
+import { DefinedOrganizationGalleryMediaListRelationFilter } from '../defined-organization-gallery-media/defined-organization-gallery-media-list-relation-filter.input';
+import { DefinedOrganizationFormDefinitionListRelationFilter } from '../defined-organization-form-definition/defined-organization-form-definition-list-relation-filter.input';
+import { DefinedOrganizationFormSubmissionListRelationFilter } from '../defined-organization-form-submission/defined-organization-form-submission-list-relation-filter.input';
 
 @InputType()
 export class DefinedOrganizationWhereInput {
@@ -37,6 +43,9 @@ export class DefinedOrganizationWhereInput {
     @Field(() => StringNullableFilter, {nullable:true})
     website?: StringNullableFilter;
 
+    @Field(() => StringNullableFilter, {nullable:true})
+    timezone?: StringNullableFilter;
+
     @Field(() => BoolFilter, {nullable:true})
     active?: BoolFilter;
 
@@ -55,4 +64,22 @@ export class DefinedOrganizationWhereInput {
 
     @Field(() => DefinedOrganizationInstagramFeedNullableRelationFilter, {nullable:true})
     instagramFeed?: DefinedOrganizationInstagramFeedNullableRelationFilter;
+
+    @Field(() => DefinedOrganizationBlogPostListRelationFilter, {nullable:true})
+    blogPosts?: DefinedOrganizationBlogPostListRelationFilter;
+
+    @Field(() => DefinedOrganizationGalleryPostListRelationFilter, {nullable:true})
+    galleryPosts?: DefinedOrganizationGalleryPostListRelationFilter;
+
+    @Field(() => DefinedOrganizationGalleryTagListRelationFilter, {nullable:true})
+    galleryTags?: DefinedOrganizationGalleryTagListRelationFilter;
+
+    @Field(() => DefinedOrganizationGalleryMediaListRelationFilter, {nullable:true})
+    galleryMedia?: DefinedOrganizationGalleryMediaListRelationFilter;
+
+    @Field(() => DefinedOrganizationFormDefinitionListRelationFilter, {nullable:true})
+    formDefinitions?: DefinedOrganizationFormDefinitionListRelationFilter;
+
+    @Field(() => DefinedOrganizationFormSubmissionListRelationFilter, {nullable:true})
+    formSubmissions?: DefinedOrganizationFormSubmissionListRelationFilter;
 }

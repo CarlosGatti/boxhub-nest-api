@@ -8,6 +8,12 @@ import { DefinedOrganizationMemberUpdateManyWithoutOrganizationNestedInput } fro
 import { DefinedClientUpdateManyWithoutOrganizationNestedInput } from '../defined-client/defined-client-update-many-without-organization-nested.input';
 import { Type } from 'class-transformer';
 import { DefinedOrganizationInstagramFeedUpdateOneWithoutOrganizationNestedInput } from '../defined-organization-instagram-feed/defined-organization-instagram-feed-update-one-without-organization-nested.input';
+import { DefinedOrganizationBlogPostUpdateManyWithoutOrganizationNestedInput } from '../defined-organization-blog-post/defined-organization-blog-post-update-many-without-organization-nested.input';
+import { DefinedOrganizationGalleryPostUpdateManyWithoutOrganizationNestedInput } from '../defined-organization-gallery-post/defined-organization-gallery-post-update-many-without-organization-nested.input';
+import { DefinedOrganizationGalleryTagUpdateManyWithoutOrganizationNestedInput } from '../defined-organization-gallery-tag/defined-organization-gallery-tag-update-many-without-organization-nested.input';
+import { DefinedOrganizationGalleryMediaUpdateManyWithoutOrganizationNestedInput } from '../defined-organization-gallery-media/defined-organization-gallery-media-update-many-without-organization-nested.input';
+import { DefinedOrganizationFormDefinitionUpdateManyWithoutOrganizationNestedInput } from '../defined-organization-form-definition/defined-organization-form-definition-update-many-without-organization-nested.input';
+import { DefinedOrganizationFormSubmissionUpdateManyWithoutOrganizationNestedInput } from '../defined-organization-form-submission/defined-organization-form-submission-update-many-without-organization-nested.input';
 
 @InputType()
 export class DefinedOrganizationUpdateInput {
@@ -23,6 +29,9 @@ export class DefinedOrganizationUpdateInput {
 
     @Field(() => NullableStringFieldUpdateOperationsInput, {nullable:true})
     website?: NullableStringFieldUpdateOperationsInput;
+
+    @Field(() => NullableStringFieldUpdateOperationsInput, {nullable:true})
+    timezone?: NullableStringFieldUpdateOperationsInput;
 
     @Field(() => BoolFieldUpdateOperationsInput, {nullable:true})
     active?: BoolFieldUpdateOperationsInput;
@@ -42,4 +51,22 @@ export class DefinedOrganizationUpdateInput {
 
     @Field(() => DefinedOrganizationInstagramFeedUpdateOneWithoutOrganizationNestedInput, {nullable:true})
     instagramFeed?: DefinedOrganizationInstagramFeedUpdateOneWithoutOrganizationNestedInput;
+
+    @Field(() => DefinedOrganizationBlogPostUpdateManyWithoutOrganizationNestedInput, {nullable:true})
+    blogPosts?: DefinedOrganizationBlogPostUpdateManyWithoutOrganizationNestedInput;
+
+    @Field(() => DefinedOrganizationGalleryPostUpdateManyWithoutOrganizationNestedInput, {nullable:true})
+    galleryPosts?: DefinedOrganizationGalleryPostUpdateManyWithoutOrganizationNestedInput;
+
+    @Field(() => DefinedOrganizationGalleryTagUpdateManyWithoutOrganizationNestedInput, {nullable:true})
+    galleryTags?: DefinedOrganizationGalleryTagUpdateManyWithoutOrganizationNestedInput;
+
+    @Field(() => DefinedOrganizationGalleryMediaUpdateManyWithoutOrganizationNestedInput, {nullable:true})
+    galleryMedia?: DefinedOrganizationGalleryMediaUpdateManyWithoutOrganizationNestedInput;
+
+    @Field(() => DefinedOrganizationFormDefinitionUpdateManyWithoutOrganizationNestedInput, {nullable:true})
+    formDefinitions?: DefinedOrganizationFormDefinitionUpdateManyWithoutOrganizationNestedInput;
+
+    @Field(() => DefinedOrganizationFormSubmissionUpdateManyWithoutOrganizationNestedInput, {nullable:true})
+    formSubmissions?: DefinedOrganizationFormSubmissionUpdateManyWithoutOrganizationNestedInput;
 }

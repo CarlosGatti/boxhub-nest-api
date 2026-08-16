@@ -40,6 +40,8 @@ import { BucketVisionBoardUpdateManyWithoutUserNestedInput } from '../bucket-vis
 import { DefinedInternalNoteUpdateManyWithoutAuthorNestedInput } from '../defined-internal-note/defined-internal-note-update-many-without-author-nested.input';
 import { DefinedProposalUpdateManyWithoutCreatedByNestedInput } from '../defined-proposal/defined-proposal-update-many-without-created-by-nested.input';
 import { DefinedOrganizationMemberUpdateManyWithoutUserNestedInput } from '../defined-organization-member/defined-organization-member-update-many-without-user-nested.input';
+import { DefinedOrganizationBlogPostUpdateManyWithoutCreatedByNestedInput } from '../defined-organization-blog-post/defined-organization-blog-post-update-many-without-created-by-nested.input';
+import { DefinedOrganizationGalleryPostUpdateManyWithoutCreatedByNestedInput } from '../defined-organization-gallery-post/defined-organization-gallery-post-update-many-without-created-by-nested.input';
 import { DefinedAcademyCourseUpdateManyWithoutCreatedByNestedInput } from '../defined-academy-course/defined-academy-course-update-many-without-created-by-nested.input';
 import { DefinedAcademyResourceUpdateManyWithoutCreatedByNestedInput } from '../defined-academy-resource/defined-academy-resource-update-many-without-created-by-nested.input';
 import { DefinedAcademyShortLinkUpdateManyWithoutCreatedByNestedInput } from '../defined-academy-short-link/defined-academy-short-link-update-many-without-created-by-nested.input';
@@ -226,6 +228,12 @@ export class UserUpdateWithoutDefinedInvoicesCreatedInput {
 
     @Field(() => DefinedOrganizationMemberUpdateManyWithoutUserNestedInput, {nullable:true})
     definedOrganizationMemberships?: DefinedOrganizationMemberUpdateManyWithoutUserNestedInput;
+
+    @Field(() => DefinedOrganizationBlogPostUpdateManyWithoutCreatedByNestedInput, {nullable:true})
+    definedOrganizationBlogPostsCreated?: DefinedOrganizationBlogPostUpdateManyWithoutCreatedByNestedInput;
+
+    @Field(() => DefinedOrganizationGalleryPostUpdateManyWithoutCreatedByNestedInput, {nullable:true})
+    definedGalleryPostsCreated?: DefinedOrganizationGalleryPostUpdateManyWithoutCreatedByNestedInput;
 
     @Field(() => DefinedAcademyCourseUpdateManyWithoutCreatedByNestedInput, {nullable:true})
     definedAcademyCoursesCreated?: DefinedAcademyCourseUpdateManyWithoutCreatedByNestedInput;

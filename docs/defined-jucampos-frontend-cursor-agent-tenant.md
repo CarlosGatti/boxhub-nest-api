@@ -14,6 +14,7 @@ Backend org already exists after seed (`slug: jucampos`). **Do not create new AP
 | [`defined-backoffice-frontend-cursor-agent-multi-tenant.md`](./defined-backoffice-frontend-cursor-agent-multi-tenant.md) | Org context + Apollo header (base implementation) |
 | [`defined-backoffice-frontend-cursor-agent-instagram-integration.md`](./defined-backoffice-frontend-cursor-agent-instagram-integration.md) | Instagram manual feed |
 | [`defined-jucampos-intake-frontend-cursor-agent.md`](./defined-jucampos-intake-frontend-cursor-agent.md) | Intake Identidade Visual + link público |
+| [`defined-jucampos-blog-frontend-cursor-agent.md`](./defined-jucampos-blog-frontend-cursor-agent.md) | Marketing blog (public + CMS) |
 | This file | **Lock app to `jucampos` org** — tenant isolation for Juliana |
 
 ---

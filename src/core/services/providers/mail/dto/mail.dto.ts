@@ -14,7 +14,8 @@ type MailPath =
   | 'email-verification'
   | 'defined_lead_notification'
   | 'defined_lead_client_welcome'
-  | 'defined_invoice_email';
+  | 'defined_invoice_email'
+  | 'defined_org_form_notification';
 
 interface IMailSendDTO {
   to: string;

@@ -21,6 +21,9 @@ export class DefinedOrganizationCountAggregate {
     website!: number;
 
     @Field(() => Int, {nullable:false})
+    timezone!: number;
+
+    @Field(() => Int, {nullable:false})
     active!: number;
 
     @Field(() => Int, {nullable:false})

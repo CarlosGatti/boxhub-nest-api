@@ -20,6 +20,9 @@ export class DefinedOrganizationCountAggregateInput {
     website?: true;
 
     @Field(() => Boolean, {nullable:true})
+    timezone?: true;
+
+    @Field(() => Boolean, {nullable:true})
     active?: true;
 
     @Field(() => Boolean, {nullable:true})

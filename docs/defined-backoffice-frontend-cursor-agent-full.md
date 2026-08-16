@@ -12,11 +12,15 @@ This is a monorepo-safe brief: additive changes only, no global redesign.
 2. `docs/defined-backoffice-frontend-cursor-agent-phase-1a.md`
 3. `docs/defined-backoffice-cursor-agent-phase-1b.md`
 4. **`docs/defined-backoffice-frontend-cursor-agent-multi-tenant.md`** — Phase 3: workspace switcher + org header (required for all CRM/proposals/invoices/branding calls)
-5. **`docs/defined-jucampos-frontend-cursor-agent-tenant.md`** — Juliana Campos white-label: lock to `jucampos` org (if building `jucampos.vercel.app`)
-6. **`docs/defined-jucampos-intake-frontend-cursor-agent.md`** — Intake Identidade Visual (`JUCAMPOS_BRANDING_INTAKE` / `intake-jucampos`)
-7. **`docs/defined-backoffice-frontend-cursor-agent-instagram-integration.md`** — Instagram homepage manual feed (Settings CRUD + public widget)
-8. `docs/DEFINED_MULTI_TENANT.md` — backend tenant API reference
-9. `docs/DEFINED_INSTAGRAM_INTEGRATION.md` — backend Instagram REST API (manual curation, no OAuth)
+5. **`docs/defined-backoffice-frontend-cursor-agent-branding-portfolio.md`** — Branding portfolio editor (sections + assets + upload) + public case ordering
+6. **`docs/defined-backoffice-frontend-cursor-agent-fix-org-context.md`** — Fix wrong `NEXT_PUBLIC_DEFINED_ORGANIZATION_ID`; correct runtime org discovery for Defined Lab
+7. **`docs/defined-jucampos-frontend-cursor-agent-tenant.md`** — Juliana Campos white-label: lock to `jucampos` org (if building `jucampos.vercel.app`)
+8. **`docs/defined-jucampos-intake-frontend-cursor-agent.md`** — Intake Identidade Visual (`JUCAMPOS_BRANDING_INTAKE`)
+9. **`docs/defined-jucampos-blog-frontend-cursor-agent.md`** — Org marketing blog (public + backoffice CMS)
+10. **`docs/DEFINED_ORG_BLOG.md`** — Backend blog API reference
+11. **`docs/defined-backoffice-frontend-cursor-agent-instagram-integration.md`** — Instagram homepage manual feed
+12. `docs/DEFINED_MULTI_TENANT.md` — backend tenant API reference
+13. `docs/DEFINED_INSTAGRAM_INTEGRATION.md` — backend Instagram REST API
 
 Do not invent a new auth/API pattern if frontend already has one.
 

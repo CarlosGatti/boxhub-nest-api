@@ -36,6 +36,8 @@ import { DefinedInternalNoteCreateNestedManyWithoutAuthorInput } from '../define
 import { DefinedInvoiceCreateNestedManyWithoutCreatedByInput } from '../defined-invoice/defined-invoice-create-nested-many-without-created-by.input';
 import { DefinedProposalCreateNestedManyWithoutCreatedByInput } from '../defined-proposal/defined-proposal-create-nested-many-without-created-by.input';
 import { DefinedOrganizationMemberCreateNestedManyWithoutUserInput } from '../defined-organization-member/defined-organization-member-create-nested-many-without-user.input';
+import { DefinedOrganizationBlogPostCreateNestedManyWithoutCreatedByInput } from '../defined-organization-blog-post/defined-organization-blog-post-create-nested-many-without-created-by.input';
+import { DefinedOrganizationGalleryPostCreateNestedManyWithoutCreatedByInput } from '../defined-organization-gallery-post/defined-organization-gallery-post-create-nested-many-without-created-by.input';
 import { DefinedAcademyResourceCreateNestedManyWithoutCreatedByInput } from '../defined-academy-resource/defined-academy-resource-create-nested-many-without-created-by.input';
 import { DefinedAcademyShortLinkCreateNestedManyWithoutCreatedByInput } from '../defined-academy-short-link/defined-academy-short-link-create-nested-many-without-created-by.input';
 import { DefinedAcademyEnrollmentCreateNestedManyWithoutUserInput } from '../defined-academy-enrollment/defined-academy-enrollment-create-nested-many-without-user.input';
@@ -225,6 +227,12 @@ export class UserCreateWithoutDefinedAcademyCoursesCreatedInput {
 
     @Field(() => DefinedOrganizationMemberCreateNestedManyWithoutUserInput, {nullable:true})
     definedOrganizationMemberships?: DefinedOrganizationMemberCreateNestedManyWithoutUserInput;
+
+    @Field(() => DefinedOrganizationBlogPostCreateNestedManyWithoutCreatedByInput, {nullable:true})
+    definedOrganizationBlogPostsCreated?: DefinedOrganizationBlogPostCreateNestedManyWithoutCreatedByInput;
+
+    @Field(() => DefinedOrganizationGalleryPostCreateNestedManyWithoutCreatedByInput, {nullable:true})
+    definedGalleryPostsCreated?: DefinedOrganizationGalleryPostCreateNestedManyWithoutCreatedByInput;
 
     @Field(() => DefinedAcademyResourceCreateNestedManyWithoutCreatedByInput, {nullable:true})
     definedAcademyResourcesCreated?: DefinedAcademyResourceCreateNestedManyWithoutCreatedByInput;

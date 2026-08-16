@@ -68,6 +68,7 @@ async function bootstrap() {
     "academy/logo",
     "academy/partners/logo",
     "academy/resources",
+    "org-gallery",
   ];
 
   if (!existsSync(uploadsDir)) {

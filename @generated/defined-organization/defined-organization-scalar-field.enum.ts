@@ -6,6 +6,7 @@ export enum DefinedOrganizationScalarFieldEnum {
     slug = "slug",
     legalName = "legalName",
     website = "website",
+    timezone = "timezone",
     active = "active",
     createdAt = "createdAt",
     updatedAt = "updatedAt"

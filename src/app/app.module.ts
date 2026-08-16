@@ -29,7 +29,9 @@ import { BucketVisionModule } from '../modules/bucket-vision/bucket-vision.modul
 import { DefinedLeadsModule } from '../domains/defined-leads/defined-leads.module';
 import { DefinedModule } from '../apps/defined/defined.module';
 import { DefinedOrganizationModule } from '../apps/defined-organization/defined-organization.module';
+import { DefinedOrgBlogModule } from '../apps/defined-org-blog/defined-org-blog.module';
 import { DefinedInstagramModule } from '../apps/defined-instagram/defined-instagram.module';
+import { DefinedOrgSiteModule } from '../apps/defined-org-site/defined-org-site.module';
 import { DefinedBrandingModule } from '../apps/defined-branding/defined-branding.module';
 import { DefinedInvoicesModule } from '../apps/defined-invoices/defined-invoices.module';
 import { DefinedProposalsModule } from '../apps/defined-proposals/defined-proposals.module';
@@ -116,7 +118,9 @@ import { BillingModule } from '../core/billing/billing.module';
     // Defined internal backoffice
     DefinedModule,
     DefinedOrganizationModule,
+    DefinedOrgBlogModule,
     DefinedInstagramModule,
+    DefinedOrgSiteModule,
     // Defined branding backoffice
     DefinedBrandingModule,
     // Defined invoices backoffice

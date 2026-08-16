@@ -39,6 +39,8 @@ import { DefinedInternalNoteListRelationFilter } from '../defined-internal-note/
 import { DefinedInvoiceListRelationFilter } from '../defined-invoice/defined-invoice-list-relation-filter.input';
 import { DefinedProposalListRelationFilter } from '../defined-proposal/defined-proposal-list-relation-filter.input';
 import { DefinedOrganizationMemberListRelationFilter } from '../defined-organization-member/defined-organization-member-list-relation-filter.input';
+import { DefinedOrganizationBlogPostListRelationFilter } from '../defined-organization-blog-post/defined-organization-blog-post-list-relation-filter.input';
+import { DefinedOrganizationGalleryPostListRelationFilter } from '../defined-organization-gallery-post/defined-organization-gallery-post-list-relation-filter.input';
 import { DefinedAcademyCourseListRelationFilter } from '../defined-academy-course/defined-academy-course-list-relation-filter.input';
 import { DefinedAcademyResourceListRelationFilter } from '../defined-academy-resource/defined-academy-resource-list-relation-filter.input';
 import { DefinedAcademyShortLinkListRelationFilter } from '../defined-academy-short-link/defined-academy-short-link-list-relation-filter.input';
@@ -240,6 +242,12 @@ export class UserWhereInput {
 
     @Field(() => DefinedOrganizationMemberListRelationFilter, {nullable:true})
     definedOrganizationMemberships?: DefinedOrganizationMemberListRelationFilter;
+
+    @Field(() => DefinedOrganizationBlogPostListRelationFilter, {nullable:true})
+    definedOrganizationBlogPostsCreated?: DefinedOrganizationBlogPostListRelationFilter;
+
+    @Field(() => DefinedOrganizationGalleryPostListRelationFilter, {nullable:true})
+    definedGalleryPostsCreated?: DefinedOrganizationGalleryPostListRelationFilter;
 
     @Field(() => DefinedAcademyCourseListRelationFilter, {nullable:true})
     definedAcademyCoursesCreated?: DefinedAcademyCourseListRelationFilter;

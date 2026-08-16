@@ -99,6 +99,7 @@ Also whitelist each frontend origin (e.g. `https://jucampos.vercel.app`) in the 
 | Proposals | All auth ops | Recipient view / approve / decline by token |
 | Invoices | All auth ops | Recipient view by public token |
 | Branding | All auth ops | Public portfolio list/slug |
+| Org blog | All auth ops | Public REST `/public/organizations/:slug/blog` |
 | Organizations | Own queries (no parent org) | — |
 
 ### Invoice numbering

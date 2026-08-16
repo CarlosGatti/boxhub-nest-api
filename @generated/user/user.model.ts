@@ -33,6 +33,8 @@ import { DefinedInternalNote } from '../defined-internal-note/defined-internal-n
 import { DefinedInvoice } from '../defined-invoice/defined-invoice.model';
 import { DefinedProposal } from '../defined-proposal/defined-proposal.model';
 import { DefinedOrganizationMember } from '../defined-organization-member/defined-organization-member.model';
+import { DefinedOrganizationBlogPost } from '../defined-organization-blog-post/defined-organization-blog-post.model';
+import { DefinedOrganizationGalleryPost } from '../defined-organization-gallery-post/defined-organization-gallery-post.model';
 import { DefinedAcademyCourse } from '../defined-academy-course/defined-academy-course.model';
 import { DefinedAcademyResource } from '../defined-academy-resource/defined-academy-resource.model';
 import { DefinedAcademyShortLink } from '../defined-academy-short-link/defined-academy-short-link.model';
@@ -220,6 +222,12 @@ export class User {
 
     @Field(() => [DefinedOrganizationMember], {nullable:true})
     definedOrganizationMemberships?: Array<DefinedOrganizationMember>;
+
+    @Field(() => [DefinedOrganizationBlogPost], {nullable:true})
+    definedOrganizationBlogPostsCreated?: Array<DefinedOrganizationBlogPost>;
+
+    @Field(() => [DefinedOrganizationGalleryPost], {nullable:true})
+    definedGalleryPostsCreated?: Array<DefinedOrganizationGalleryPost>;
 
     @Field(() => [DefinedAcademyCourse], {nullable:true})
     definedAcademyCoursesCreated?: Array<DefinedAcademyCourse>;

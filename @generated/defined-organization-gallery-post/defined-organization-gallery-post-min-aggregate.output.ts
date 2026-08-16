@@ -1,0 +1,59 @@
+import { Field } from '@nestjs/graphql';
+import { ObjectType } from '@nestjs/graphql';
+import { Int } from '@nestjs/graphql';
+import { DefinedOrganizationGalleryPostStatus } from '../prisma/defined-organization-gallery-post-status.enum';
+
+@ObjectType()
+export class DefinedOrganizationGalleryPostMinAggregate {
+
+    @Field(() => String, {nullable:true})
+    id?: string;
+
+    @Field(() => Int, {nullable:true})
+    organizationId?: number;
+
+    @Field(() => String, {nullable:true})
+    title?: string;
+
+    @Field(() => String, {nullable:true})
+    caption?: string;
+
+    @Field(() => Date, {nullable:true})
+    eventDate?: Date | string;
+
+    @Field(() => String, {nullable:true})
+    venue?: string;
+
+    @Field(() => String, {nullable:true})
+    city?: string;
+
+    @Field(() => String, {nullable:true})
+    stateCode?: string;
+
+    @Field(() => String, {nullable:true})
+    stateName?: string;
+
+    @Field(() => String, {nullable:true})
+    locationLabel?: string;
+
+    @Field(() => DefinedOrganizationGalleryPostStatus, {nullable:true})
+    status?: keyof typeof DefinedOrganizationGalleryPostStatus;
+
+    @Field(() => Date, {nullable:true})
+    publishedAt?: Date | string;
+
+    @Field(() => String, {nullable:true})
+    coverMediaId?: string;
+
+    @Field(() => Int, {nullable:true})
+    sortOrder?: number;
+
+    @Field(() => Int, {nullable:true})
+    createdByUserId?: number;
+
+    @Field(() => Date, {nullable:true})
+    createdAt?: Date | string;
+
+    @Field(() => Date, {nullable:true})
+    updatedAt?: Date | string;
+}

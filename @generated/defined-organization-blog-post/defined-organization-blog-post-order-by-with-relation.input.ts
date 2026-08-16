@@ -1,0 +1,69 @@
+import { Field } from '@nestjs/graphql';
+import { InputType } from '@nestjs/graphql';
+import { SortOrder } from '../prisma/sort-order.enum';
+import { SortOrderInput } from '../prisma/sort-order.input';
+import { DefinedOrganizationOrderByWithRelationInput } from '../defined-organization/defined-organization-order-by-with-relation.input';
+import { UserOrderByWithRelationInput } from '../user/user-order-by-with-relation.input';
+import { Type } from 'class-transformer';
+
+@InputType()
+export class DefinedOrganizationBlogPostOrderByWithRelationInput {
+
+    @Field(() => SortOrder, {nullable:true})
+    id?: keyof typeof SortOrder;
+
+    @Field(() => SortOrder, {nullable:true})
+    organizationId?: keyof typeof SortOrder;
+
+    @Field(() => SortOrder, {nullable:true})
+    slug?: keyof typeof SortOrder;
+
+    @Field(() => SortOrder, {nullable:true})
+    title?: keyof typeof SortOrder;
+
+    @Field(() => SortOrderInput, {nullable:true})
+    excerpt?: SortOrderInput;
+
+    @Field(() => SortOrder, {nullable:true})
+    body?: keyof typeof SortOrder;
+
+    @Field(() => SortOrderInput, {nullable:true})
+    coverImageUrl?: SortOrderInput;
+
+    @Field(() => SortOrderInput, {nullable:true})
+    authorName?: SortOrderInput;
+
+    @Field(() => SortOrder, {nullable:true})
+    status?: keyof typeof SortOrder;
+
+    @Field(() => SortOrderInput, {nullable:true})
+    publishedAt?: SortOrderInput;
+
+    @Field(() => SortOrder, {nullable:true})
+    tags?: keyof typeof SortOrder;
+
+    @Field(() => SortOrderInput, {nullable:true})
+    seoTitle?: SortOrderInput;
+
+    @Field(() => SortOrderInput, {nullable:true})
+    seoDescription?: SortOrderInput;
+
+    @Field(() => SortOrderInput, {nullable:true})
+    readingTimeMinutes?: SortOrderInput;
+
+    @Field(() => SortOrder, {nullable:true})
+    createdAt?: keyof typeof SortOrder;
+
+    @Field(() => SortOrder, {nullable:true})
+    updatedAt?: keyof typeof SortOrder;
+
+    @Field(() => SortOrderInput, {nullable:true})
+    createdByUserId?: SortOrderInput;
+
+    @Field(() => DefinedOrganizationOrderByWithRelationInput, {nullable:true})
+    organization?: DefinedOrganizationOrderByWithRelationInput;
+
+    @Field(() => UserOrderByWithRelationInput, {nullable:true})
+    @Type(() => UserOrderByWithRelationInput)
+    createdBy?: UserOrderByWithRelationInput;
+}

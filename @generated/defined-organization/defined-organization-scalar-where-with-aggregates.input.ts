@@ -33,6 +33,9 @@ export class DefinedOrganizationScalarWhereWithAggregatesInput {
     @Field(() => StringNullableWithAggregatesFilter, {nullable:true})
     website?: StringNullableWithAggregatesFilter;
 
+    @Field(() => StringNullableWithAggregatesFilter, {nullable:true})
+    timezone?: StringNullableWithAggregatesFilter;
+
     @Field(() => BoolWithAggregatesFilter, {nullable:true})
     active?: BoolWithAggregatesFilter;
 

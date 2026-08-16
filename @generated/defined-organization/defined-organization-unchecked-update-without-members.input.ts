@@ -8,6 +8,12 @@ import { DateTimeFieldUpdateOperationsInput } from '../prisma/date-time-field-up
 import { DefinedClientUncheckedUpdateManyWithoutOrganizationNestedInput } from '../defined-client/defined-client-unchecked-update-many-without-organization-nested.input';
 import { Type } from 'class-transformer';
 import { DefinedOrganizationInstagramFeedUncheckedUpdateOneWithoutOrganizationNestedInput } from '../defined-organization-instagram-feed/defined-organization-instagram-feed-unchecked-update-one-without-organization-nested.input';
+import { DefinedOrganizationBlogPostUncheckedUpdateManyWithoutOrganizationNestedInput } from '../defined-organization-blog-post/defined-organization-blog-post-unchecked-update-many-without-organization-nested.input';
+import { DefinedOrganizationGalleryPostUncheckedUpdateManyWithoutOrganizationNestedInput } from '../defined-organization-gallery-post/defined-organization-gallery-post-unchecked-update-many-without-organization-nested.input';
+import { DefinedOrganizationGalleryTagUncheckedUpdateManyWithoutOrganizationNestedInput } from '../defined-organization-gallery-tag/defined-organization-gallery-tag-unchecked-update-many-without-organization-nested.input';
+import { DefinedOrganizationGalleryMediaUncheckedUpdateManyWithoutOrganizationNestedInput } from '../defined-organization-gallery-media/defined-organization-gallery-media-unchecked-update-many-without-organization-nested.input';
+import { DefinedOrganizationFormDefinitionUncheckedUpdateManyWithoutOrganizationNestedInput } from '../defined-organization-form-definition/defined-organization-form-definition-unchecked-update-many-without-organization-nested.input';
+import { DefinedOrganizationFormSubmissionUncheckedUpdateManyWithoutOrganizationNestedInput } from '../defined-organization-form-submission/defined-organization-form-submission-unchecked-update-many-without-organization-nested.input';
 
 @InputType()
 export class DefinedOrganizationUncheckedUpdateWithoutMembersInput {
@@ -27,6 +33,9 @@ export class DefinedOrganizationUncheckedUpdateWithoutMembersInput {
     @Field(() => NullableStringFieldUpdateOperationsInput, {nullable:true})
     website?: NullableStringFieldUpdateOperationsInput;
 
+    @Field(() => NullableStringFieldUpdateOperationsInput, {nullable:true})
+    timezone?: NullableStringFieldUpdateOperationsInput;
+
     @Field(() => BoolFieldUpdateOperationsInput, {nullable:true})
     active?: BoolFieldUpdateOperationsInput;
 
@@ -42,4 +51,22 @@ export class DefinedOrganizationUncheckedUpdateWithoutMembersInput {
 
     @Field(() => DefinedOrganizationInstagramFeedUncheckedUpdateOneWithoutOrganizationNestedInput, {nullable:true})
     instagramFeed?: DefinedOrganizationInstagramFeedUncheckedUpdateOneWithoutOrganizationNestedInput;
+
+    @Field(() => DefinedOrganizationBlogPostUncheckedUpdateManyWithoutOrganizationNestedInput, {nullable:true})
+    blogPosts?: DefinedOrganizationBlogPostUncheckedUpdateManyWithoutOrganizationNestedInput;
+
+    @Field(() => DefinedOrganizationGalleryPostUncheckedUpdateManyWithoutOrganizationNestedInput, {nullable:true})
+    galleryPosts?: DefinedOrganizationGalleryPostUncheckedUpdateManyWithoutOrganizationNestedInput;
+
+    @Field(() => DefinedOrganizationGalleryTagUncheckedUpdateManyWithoutOrganizationNestedInput, {nullable:true})
+    galleryTags?: DefinedOrganizationGalleryTagUncheckedUpdateManyWithoutOrganizationNestedInput;
+
+    @Field(() => DefinedOrganizationGalleryMediaUncheckedUpdateManyWithoutOrganizationNestedInput, {nullable:true})
+    galleryMedia?: DefinedOrganizationGalleryMediaUncheckedUpdateManyWithoutOrganizationNestedInput;
+
+    @Field(() => DefinedOrganizationFormDefinitionUncheckedUpdateManyWithoutOrganizationNestedInput, {nullable:true})
+    formDefinitions?: DefinedOrganizationFormDefinitionUncheckedUpdateManyWithoutOrganizationNestedInput;
+
+    @Field(() => DefinedOrganizationFormSubmissionUncheckedUpdateManyWithoutOrganizationNestedInput, {nullable:true})
+    formSubmissions?: DefinedOrganizationFormSubmissionUncheckedUpdateManyWithoutOrganizationNestedInput;
 }

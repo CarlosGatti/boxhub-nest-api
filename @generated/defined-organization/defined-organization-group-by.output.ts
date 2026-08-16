@@ -25,6 +25,9 @@ export class DefinedOrganizationGroupBy {
     @Field(() => String, {nullable:true})
     website?: string;
 
+    @Field(() => String, {nullable:true})
+    timezone?: string;
+
     @Field(() => Boolean, {nullable:false})
     active!: boolean;
 
