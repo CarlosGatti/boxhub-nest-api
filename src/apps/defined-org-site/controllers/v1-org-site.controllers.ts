@@ -9,15 +9,17 @@ import {
   Post,
   Query,
   Req,
+  UploadedFile,
   UploadedFiles,
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
-import { FilesInterceptor } from '@nestjs/platform-express';
+import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
 import type { Request } from 'express';
 import { JwtAuthGuard } from '../../../core/auth/guards/jwt-auth.guard';
 import { DefinedAppHttpGuard } from '../../defined-instagram/guards/defined-app-http.guard';
+import { CatalogSanityService } from '../services/catalog-sanity.service';
 import { GalleryPublicService } from '../services/gallery-public.service';
 import { GalleryService } from '../services/gallery.service';
 import { GalleryUploadService } from '../services/gallery-upload.service';
@@ -295,6 +297,263 @@ export class V1OrgFormsAdminController {
       'production_event',
       id,
       body,
+    );
+  }
+}
+
+@Controller('v1/admin/organizations/:slug/catalog')
+@UseGuards(JwtAuthGuard, DefinedAppHttpGuard)
+export class V1OrgCatalogAdminController {
+  constructor(private readonly catalog: CatalogSanityService) {}
+
+  @Get('meta')
+  getMeta(@Req() req: { user: { id: number } }, @Param('slug') slug: string) {
+    return this.catalog.getMeta(req.user.id, slug);
+  }
+
+  @Get('stats')
+  getStats(@Req() req: { user: { id: number } }, @Param('slug') slug: string) {
+    return this.catalog.getStats(req.user.id, slug);
+  }
+
+  @Get('products')
+  listProducts(
+    @Req() req: { user: { id: number } },
+    @Param('slug') slug: string,
+  ) {
+    return this.catalog.listProducts(req.user.id, slug);
+  }
+
+  @Post('products')
+  createProduct(
+    @Req() req: { user: { id: number } },
+    @Param('slug') slug: string,
+    @Body() body: Record<string, unknown>,
+  ) {
+    return this.catalog.createProduct(req.user.id, slug, body || {});
+  }
+
+  @Get('products/:id')
+  getProduct(
+    @Req() req: { user: { id: number } },
+    @Param('slug') slug: string,
+    @Param('id') id: string,
+  ) {
+    return this.catalog.getProduct(req.user.id, slug, id);
+  }
+
+  @Patch('products/:id')
+  updateProduct(
+    @Req() req: { user: { id: number } },
+    @Param('slug') slug: string,
+    @Param('id') id: string,
+    @Body() body: Record<string, unknown>,
+  ) {
+    return this.catalog.updateProduct(req.user.id, slug, id, body || {});
+  }
+
+  @Post('products/:id/image')
+  @UseInterceptors(FileInterceptor('file', uploadOptions))
+  uploadImage(
+    @Req() req: { user: { id: number } },
+    @Param('slug') slug: string,
+    @Param('id') id: string,
+    @UploadedFile() file: Express.Multer.File,
+    @Body() body: { dataUrl?: string; filename?: string },
+  ) {
+    return this.catalog.uploadImage(req.user.id, slug, id, {
+      file,
+      dataUrl: body?.dataUrl,
+      filename: body?.filename,
+    });
+  }
+
+  @Get('collections')
+  listCollections(
+    @Req() req: { user: { id: number } },
+    @Param('slug') slug: string,
+  ) {
+    return this.catalog.listCollections(req.user.id, slug);
+  }
+
+  @Post('collections')
+  createCollection(
+    @Req() req: { user: { id: number } },
+    @Param('slug') slug: string,
+    @Body() body: Record<string, unknown>,
+  ) {
+    return this.catalog.createCollection(req.user.id, slug, body || {});
+  }
+
+  @Get('collections/:id')
+  getCollection(
+    @Req() req: { user: { id: number } },
+    @Param('slug') slug: string,
+    @Param('id') id: string,
+  ) {
+    return this.catalog.getCollection(req.user.id, slug, id);
+  }
+
+  @Patch('collections/:id')
+  updateCollection(
+    @Req() req: { user: { id: number } },
+    @Param('slug') slug: string,
+    @Param('id') id: string,
+    @Body() body: Record<string, unknown>,
+  ) {
+    return this.catalog.updateCollection(req.user.id, slug, id, body || {});
+  }
+
+  @Delete('collections/:id')
+  deleteCollection(
+    @Req() req: { user: { id: number } },
+    @Param('slug') slug: string,
+    @Param('id') id: string,
+  ) {
+    return this.catalog.deleteCollection(req.user.id, slug, id);
+  }
+
+  @Post('collections/:id/image')
+  @UseInterceptors(FileInterceptor('file', uploadOptions))
+  uploadCollectionImage(
+    @Req() req: { user: { id: number } },
+    @Param('slug') slug: string,
+    @Param('id') id: string,
+    @UploadedFile() file: Express.Multer.File,
+    @Body() body: { dataUrl?: string; filename?: string },
+  ) {
+    return this.catalog.uploadTaxonomyImage(req.user.id, slug, 'collection', id, {
+      file,
+      dataUrl: body?.dataUrl,
+      filename: body?.filename,
+    });
+  }
+
+  @Get('categories')
+  listCategories(
+    @Req() req: { user: { id: number } },
+    @Param('slug') slug: string,
+  ) {
+    return this.catalog.listCategories(req.user.id, slug);
+  }
+
+  @Post('categories')
+  createCategory(
+    @Req() req: { user: { id: number } },
+    @Param('slug') slug: string,
+    @Body() body: Record<string, unknown>,
+  ) {
+    return this.catalog.createCategory(req.user.id, slug, body || {});
+  }
+
+  @Get('categories/:id')
+  getCategory(
+    @Req() req: { user: { id: number } },
+    @Param('slug') slug: string,
+    @Param('id') id: string,
+  ) {
+    return this.catalog.getCategory(req.user.id, slug, id);
+  }
+
+  @Patch('categories/:id')
+  updateCategory(
+    @Req() req: { user: { id: number } },
+    @Param('slug') slug: string,
+    @Param('id') id: string,
+    @Body() body: Record<string, unknown>,
+  ) {
+    return this.catalog.updateCategory(req.user.id, slug, id, body || {});
+  }
+
+  @Delete('categories/:id')
+  deleteCategory(
+    @Req() req: { user: { id: number } },
+    @Param('slug') slug: string,
+    @Param('id') id: string,
+  ) {
+    return this.catalog.deleteCategory(req.user.id, slug, id);
+  }
+
+  @Post('categories/:id/image')
+  @UseInterceptors(FileInterceptor('file', uploadOptions))
+  uploadCategoryImage(
+    @Req() req: { user: { id: number } },
+    @Param('slug') slug: string,
+    @Param('id') id: string,
+    @UploadedFile() file: Express.Multer.File,
+    @Body() body: { dataUrl?: string; filename?: string },
+  ) {
+    return this.catalog.uploadTaxonomyImage(req.user.id, slug, 'category', id, {
+      file,
+      dataUrl: body?.dataUrl,
+      filename: body?.filename,
+    });
+  }
+
+  @Get('manufacturers')
+  listManufacturers(
+    @Req() req: { user: { id: number } },
+    @Param('slug') slug: string,
+  ) {
+    return this.catalog.listManufacturers(req.user.id, slug);
+  }
+
+  @Post('manufacturers')
+  createManufacturer(
+    @Req() req: { user: { id: number } },
+    @Param('slug') slug: string,
+    @Body() body: Record<string, unknown>,
+  ) {
+    return this.catalog.createManufacturer(req.user.id, slug, body || {});
+  }
+
+  @Get('manufacturers/:id')
+  getManufacturer(
+    @Req() req: { user: { id: number } },
+    @Param('slug') slug: string,
+    @Param('id') id: string,
+  ) {
+    return this.catalog.getManufacturer(req.user.id, slug, id);
+  }
+
+  @Patch('manufacturers/:id')
+  updateManufacturer(
+    @Req() req: { user: { id: number } },
+    @Param('slug') slug: string,
+    @Param('id') id: string,
+    @Body() body: Record<string, unknown>,
+  ) {
+    return this.catalog.updateManufacturer(req.user.id, slug, id, body || {});
+  }
+
+  @Delete('manufacturers/:id')
+  deleteManufacturer(
+    @Req() req: { user: { id: number } },
+    @Param('slug') slug: string,
+    @Param('id') id: string,
+  ) {
+    return this.catalog.deleteManufacturer(req.user.id, slug, id);
+  }
+
+  @Post('manufacturers/:id/image')
+  @UseInterceptors(FileInterceptor('file', uploadOptions))
+  uploadManufacturerImage(
+    @Req() req: { user: { id: number } },
+    @Param('slug') slug: string,
+    @Param('id') id: string,
+    @UploadedFile() file: Express.Multer.File,
+    @Body() body: { dataUrl?: string; filename?: string },
+  ) {
+    return this.catalog.uploadTaxonomyImage(
+      req.user.id,
+      slug,
+      'manufacturer',
+      id,
+      {
+        file,
+        dataUrl: body?.dataUrl,
+        filename: body?.filename,
+      },
     );
   }
 }
