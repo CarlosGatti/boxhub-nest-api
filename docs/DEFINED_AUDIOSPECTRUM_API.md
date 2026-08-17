@@ -13,9 +13,13 @@ No proposals / marketing pipeline. Site products:
 
 ```bash
 npm run prisma:migrate
-npm run seed:defined-organizations   # AUDIOSPECTRUM_OWNER_EMAIL=...
-npm run seed:audiospectrum
+npm run seed:audiospectrum:setup
+# or separately:
+# AUDIOSPECTRUM_OWNER_EMAIL=eduardo.gf@hotmail.com npm run seed:defined-organizations
+# AUDIOSPECTRUM_ADMIN_PASSWORD='...' npm run seed:audiospectrum
 ```
+
+**Team (seed):** OWNER via `AUDIOSPECTRUM_OWNER_EMAIL` (default `eduardo.gf@hotmail.com`); ADMIN Maite via `seed:audiospectrum` (default `maitesvj1@gmail.com`). Set `AUDIOSPECTRUM_ADMIN_PASSWORD` to set her password on seed.
 
 ## Auth
 

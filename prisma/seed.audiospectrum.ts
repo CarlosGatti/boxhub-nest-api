@@ -1,4 +1,5 @@
-import { PrismaClient } from '@prisma/client';
+import { DefinedOrganizationRole, PrismaClient } from '@prisma/client';
+import { ensureDefinedOrgUser } from './lib/ensure-defined-org-user';
 
 const prisma = new PrismaClient();
 
@@ -102,6 +103,37 @@ const GALLERY_TAG_SEEDS = [
   { slug: 'warehouse', label: 'Warehouse' },
 ];
 
+/** Audio Spectrum admin team — created/updated on every seed:audiospectrum run */
+const AUDIOSPECTRUM_TEAM = [
+  {
+    email:
+      process.env.AUDIOSPECTRUM_ADMIN_EMAIL?.trim() ||
+      'maitesvj1@gmail.com',
+    firstName: process.env.AUDIOSPECTRUM_ADMIN_FIRST_NAME?.trim() || 'Maite',
+    lastName: process.env.AUDIOSPECTRUM_ADMIN_LAST_NAME?.trim() || 'Villegas',
+    role: DefinedOrganizationRole.ADMIN,
+    passwordEnv: 'AUDIOSPECTRUM_ADMIN_PASSWORD',
+  },
+];
+
+async function seedTeam(orgId: number) {
+  console.log('\n→ audiospectrum team');
+  const seedPassword = process.env.AUDIOSPECTRUM_SEED_PASSWORD?.trim();
+
+  for (const member of AUDIOSPECTRUM_TEAM) {
+    const password = process.env[member.passwordEnv]?.trim() || seedPassword;
+    await ensureDefinedOrgUser(prisma, {
+      organizationId: orgId,
+      email: member.email,
+      firstName: member.firstName,
+      lastName: member.lastName,
+      role: member.role,
+      password,
+      forcePassword: Boolean(process.env[member.passwordEnv]?.trim()),
+    });
+  }
+}
+
 async function main() {
   console.log('🌱 Seeding Audio Spectrum org site data...');
 
@@ -179,6 +211,8 @@ async function main() {
     });
   }
   console.log(`   🏷️  Gallery tags (${GALLERY_TAG_SEEDS.length})`);
+
+  await seedTeam(org.id);
 
   console.log('\n✅ Audio Spectrum org site seed completed');
 }

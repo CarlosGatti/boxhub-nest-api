@@ -36,7 +36,7 @@ const ORGANIZATIONS: OrgSeed[] = [
     website: 'https://audiospectrum.com',
     timezone: 'America/New_York',
     ownerEmailEnv: 'AUDIOSPECTRUM_OWNER_EMAIL',
-    fallbackOwnerEmail: 'info@audiospectrum.com',
+    fallbackOwnerEmail: 'eduardo.gf@hotmail.com',
   },
 ];
 
@@ -124,7 +124,8 @@ async function seedOrganization(config: OrgSeed) {
  * Env:
  *   DEV_SEED_EMAIL          — OWNER of Defined Lab (default: eduardo.gf@hotmail.com)
  *   JUCAMPOS_OWNER_EMAIL    — OWNER of Juliana Campos org (default: hello@jucampos.com)
- *   AUDIOSPECTRUM_OWNER_EMAIL — OWNER of Audio Spectrum org (default: info@audiospectrum.com)
+ *   AUDIOSPECTRUM_OWNER_EMAIL — OWNER of Audio Spectrum (default: eduardo.gf@hotmail.com)
+ *   See seed:audiospectrum for ADMIN team (Maite, etc.)
  */
 async function main() {
   console.log('🌱 Seeding Defined organizations...');

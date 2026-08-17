@@ -14,13 +14,14 @@ This is a monorepo-safe brief: additive changes only, no global redesign.
 4. **`docs/defined-backoffice-frontend-cursor-agent-multi-tenant.md`** — Phase 3: workspace switcher + org header (required for all CRM/proposals/invoices/branding calls)
 5. **`docs/defined-backoffice-frontend-cursor-agent-branding-portfolio.md`** — Branding portfolio editor (sections + assets + upload) + public case ordering
 6. **`docs/defined-backoffice-frontend-cursor-agent-fix-org-context.md`** — Fix wrong `NEXT_PUBLIC_DEFINED_ORGANIZATION_ID`; correct runtime org discovery for Defined Lab
-7. **`docs/defined-jucampos-frontend-cursor-agent-tenant.md`** — Juliana Campos white-label: lock to `jucampos` org (if building `jucampos.vercel.app`)
-8. **`docs/defined-jucampos-intake-frontend-cursor-agent.md`** — Intake Identidade Visual (`JUCAMPOS_BRANDING_INTAKE`)
-9. **`docs/defined-jucampos-blog-frontend-cursor-agent.md`** — Org marketing blog (public + backoffice CMS)
-10. **`docs/DEFINED_ORG_BLOG.md`** — Backend blog API reference
-11. **`docs/defined-backoffice-frontend-cursor-agent-instagram-integration.md`** — Instagram homepage manual feed
-12. `docs/DEFINED_MULTI_TENANT.md` — backend tenant API reference
-13. `docs/DEFINED_INSTAGRAM_INTEGRATION.md` — backend Instagram REST API
+7. **`docs/defined-backoffice-frontend-cursor-agent-restore-org-context.md`** — **Full restore script** for Defined Lab (mirror jucampos provider/header; prefer slug `defined-lab`)
+8. **`docs/defined-jucampos-frontend-cursor-agent-tenant.md`** — Juliana Campos white-label: lock to `jucampos` org (if building `jucampos.vercel.app`)
+9. **`docs/defined-jucampos-intake-frontend-cursor-agent.md`** — Intake Identidade Visual (`JUCAMPOS_BRANDING_INTAKE`)
+10. **`docs/defined-jucampos-blog-frontend-cursor-agent.md`** — Org marketing blog (public + backoffice CMS)
+11. **`docs/DEFINED_ORG_BLOG.md`** — Backend blog API reference
+12. **`docs/defined-backoffice-frontend-cursor-agent-instagram-integration.md`** — Instagram homepage manual feed
+13. `docs/DEFINED_MULTI_TENANT.md` — backend tenant API reference
+14. `docs/DEFINED_INSTAGRAM_INTEGRATION.md` — backend Instagram REST API
 
 Do not invent a new auth/API pattern if frontend already has one.
 
