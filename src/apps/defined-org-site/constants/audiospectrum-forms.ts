@@ -43,14 +43,7 @@ export const PRODUCTION_EVENT_FORM_SCHEMA = {
       name: 'attendance',
       type: 'string',
       required: false,
-      label: 'Attendance',
-      options: [
-        'Under 150',
-        '150 – 500',
-        '500 – 1,500',
-        '1,500 – 5,000',
-        '5,000+',
-      ],
+      label: 'Estimated attendance',
     },
     {
       name: 'setting',
