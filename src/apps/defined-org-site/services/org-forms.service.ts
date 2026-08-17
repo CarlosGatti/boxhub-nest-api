@@ -155,6 +155,7 @@ export class OrgFormsService {
       attendance: this.trimOpt(body.attendance as string),
       setting: this.trimOpt(body.setting as string),
       services,
+      services_other: this.trimOpt(body.services_other as string),
       budget: this.trimOpt(body.budget as string),
       comments,
     };

@@ -62,7 +62,22 @@ const PRODUCTION_EVENT_FORM_SCHEMA = {
       type: 'string[]',
       required: false,
       label: 'Services',
-      options: ['Audio', 'Lighting', 'Video', 'Staging', 'Rigging', 'SFX'],
+      options: [
+        'Audio',
+        'Lighting',
+        'Video',
+        'Staging',
+        'Rigging',
+        'SFX',
+        'Backline',
+        'Other',
+      ],
+    },
+    {
+      name: 'services_other',
+      type: 'string',
+      required: false,
+      label: 'Other services',
     },
     {
       name: 'budget',
