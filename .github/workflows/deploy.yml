@@ -47,11 +47,10 @@ jobs:
           command_timeout: 30m
           script_stop: true
           script: |
-            set -euxo pipefail
+            set -eo pipefail
             export NVM_DIR="$HOME/.nvm"
-            [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh" || true
-            [ -s "$HOME/.bashrc" ] && source "$HOME/.bashrc" || true
-            [ -s "$HOME/.profile" ] && source "$HOME/.profile" || true
+            [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+            # Non-interactive SSH: do not `source .bashrc` with `set -u` (PS1 unbound).
             export PATH="$PATH:/usr/bin:/usr/local/bin:$HOME/.local/bin"
             command -v nvm >/dev/null 2>&1 && nvm use 22 || true
             cd /home/boxhub/boxhub-api
