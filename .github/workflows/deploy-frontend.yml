@@ -19,7 +19,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: "18"
+          node-version: "22"
 
       - name: Install Yarn
         run: npm install -g yarn
@@ -55,7 +55,7 @@ jobs:
             [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh" || true
             [ -s "$HOME/.bashrc" ] && source "$HOME/.bashrc" || true
             export PATH="$PATH:/usr/bin:/usr/local/bin:$HOME/.local/bin"
-            command -v nvm >/dev/null 2>&1 && nvm use 18 || true
+            command -v nvm >/dev/null 2>&1 && nvm use 22 || true
             
             cd /home/boxhub/boxhub-frontend  # Ajuste o caminho do frontend na VPS
             
