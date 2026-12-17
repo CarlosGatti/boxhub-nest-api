@@ -1,3 +1,6 @@
+# Yarn-only repo (do not commit npm lockfile)
+package-lock.json
+
 # CSP reference workbooks (local only; may contain operational data)
 reference/schedule.xlsx
 references/*.xlsx
