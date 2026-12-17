@@ -1,0 +1,27 @@
+# AGENTS.md — boxhub-nest-api
+
+## Stack
+
+- **NestJS 9** — HTTP + GraphQL (`/graphql`, `autoSchemaFile`)
+- **Prisma 5** + **PostgreSQL**
+- **Auth** — JWT (`JwtAuthGuard`), multi-app via `UserAppAccess` + `@RequireApp('APP_CODE')`
+
+## Where to look
+
+| Area | Path |
+|------|------|
+| App bootstrap | `src/main.ts`, `src/app/app.module.ts` |
+| Auth / apps | `src/core/auth/`, `prisma/seed.apps.ts` |
+| Unit-scoped product example | `src/apps/homeops/` |
+| Org-scoped REST example | `src/apps/defined-org-site/` |
+| **CSP Schedule (new)** | `src/apps/csp-schedule/`, `docs/scheduling.md` |
+
+## Conventions
+
+- GraphQL mutations/queries guarded with `JwtAuthGuard` + `AppPermissionGuard`.
+- New apps: add to `prisma/seed.apps.ts` (or dedicated seed), grant `UserAppAccess`.
+- Migrations: `prisma/migrations/`, run `npm run prisma:migrate` locally only.
+
+## CSP Schedule
+
+See **`docs/scheduling.md`** for reconnaissance map, GraphQL operations, seeds, tests, and deployment notes (PT).

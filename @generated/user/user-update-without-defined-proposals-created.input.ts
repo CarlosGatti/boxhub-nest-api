@@ -50,6 +50,9 @@ import { DefinedAcademyLessonProgressUpdateManyWithoutUserNestedInput } from '..
 import { DefinedAcademyReferralUpdateManyWithoutReferrerUserNestedInput } from '../defined-academy-referral/defined-academy-referral-update-many-without-referrer-user-nested.input';
 import { DefinedAcademyReferralUpdateManyWithoutReferredUserNestedInput } from '../defined-academy-referral/defined-academy-referral-update-many-without-referred-user-nested.input';
 import { DefinedAcademyUserCareerProfileUpdateManyWithoutUserNestedInput } from '../defined-academy-user-career-profile/defined-academy-user-career-profile-update-many-without-user-nested.input';
+import { CspScheduleUnitMemberUpdateManyWithoutUserNestedInput } from '../csp-schedule-unit-member/csp-schedule-unit-member-update-many-without-user-nested.input';
+import { CspScheduleRevisionUpdateManyWithoutCreatedByNestedInput } from '../csp-schedule-revision/csp-schedule-revision-update-many-without-created-by-nested.input';
+import { CspScheduleAuditEventUpdateManyWithoutActorNestedInput } from '../csp-schedule-audit-event/csp-schedule-audit-event-update-many-without-actor-nested.input';
 import { BillingCustomerUpdateOneWithoutUserNestedInput } from '../billing-customer/billing-customer-update-one-without-user-nested.input';
 import { BillingSubscriptionUpdateManyWithoutUserNestedInput } from '../billing-subscription/billing-subscription-update-many-without-user-nested.input';
 import { PomodoroTaskUpdateManyWithoutUserNestedInput } from '../pomodoro-task/pomodoro-task-update-many-without-user-nested.input';
@@ -258,6 +261,15 @@ export class UserUpdateWithoutDefinedProposalsCreatedInput {
 
     @Field(() => DefinedAcademyUserCareerProfileUpdateManyWithoutUserNestedInput, {nullable:true})
     definedAcademyCareerProfiles?: DefinedAcademyUserCareerProfileUpdateManyWithoutUserNestedInput;
+
+    @Field(() => CspScheduleUnitMemberUpdateManyWithoutUserNestedInput, {nullable:true})
+    cspScheduleUnitMemberships?: CspScheduleUnitMemberUpdateManyWithoutUserNestedInput;
+
+    @Field(() => CspScheduleRevisionUpdateManyWithoutCreatedByNestedInput, {nullable:true})
+    cspScheduleRevisionsAuthored?: CspScheduleRevisionUpdateManyWithoutCreatedByNestedInput;
+
+    @Field(() => CspScheduleAuditEventUpdateManyWithoutActorNestedInput, {nullable:true})
+    cspScheduleAuditEvents?: CspScheduleAuditEventUpdateManyWithoutActorNestedInput;
 
     @Field(() => BillingCustomerUpdateOneWithoutUserNestedInput, {nullable:true})
     billingCustomer?: BillingCustomerUpdateOneWithoutUserNestedInput;

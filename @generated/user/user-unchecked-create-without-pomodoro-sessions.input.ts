@@ -47,6 +47,9 @@ import { DefinedAcademyLessonProgressUncheckedCreateNestedManyWithoutUserInput }
 import { DefinedAcademyReferralUncheckedCreateNestedManyWithoutReferrerUserInput } from '../defined-academy-referral/defined-academy-referral-unchecked-create-nested-many-without-referrer-user.input';
 import { DefinedAcademyReferralUncheckedCreateNestedManyWithoutReferredUserInput } from '../defined-academy-referral/defined-academy-referral-unchecked-create-nested-many-without-referred-user.input';
 import { DefinedAcademyUserCareerProfileUncheckedCreateNestedManyWithoutUserInput } from '../defined-academy-user-career-profile/defined-academy-user-career-profile-unchecked-create-nested-many-without-user.input';
+import { CspScheduleUnitMemberUncheckedCreateNestedManyWithoutUserInput } from '../csp-schedule-unit-member/csp-schedule-unit-member-unchecked-create-nested-many-without-user.input';
+import { CspScheduleRevisionUncheckedCreateNestedManyWithoutCreatedByInput } from '../csp-schedule-revision/csp-schedule-revision-unchecked-create-nested-many-without-created-by.input';
+import { CspScheduleAuditEventUncheckedCreateNestedManyWithoutActorInput } from '../csp-schedule-audit-event/csp-schedule-audit-event-unchecked-create-nested-many-without-actor.input';
 import { BillingCustomerUncheckedCreateNestedOneWithoutUserInput } from '../billing-customer/billing-customer-unchecked-create-nested-one-without-user.input';
 import { BillingSubscriptionUncheckedCreateNestedManyWithoutUserInput } from '../billing-subscription/billing-subscription-unchecked-create-nested-many-without-user.input';
 import { PomodoroTaskUncheckedCreateNestedManyWithoutUserInput } from '../pomodoro-task/pomodoro-task-unchecked-create-nested-many-without-user.input';
@@ -261,6 +264,15 @@ export class UserUncheckedCreateWithoutPomodoroSessionsInput {
 
     @Field(() => DefinedAcademyUserCareerProfileUncheckedCreateNestedManyWithoutUserInput, {nullable:true})
     definedAcademyCareerProfiles?: DefinedAcademyUserCareerProfileUncheckedCreateNestedManyWithoutUserInput;
+
+    @Field(() => CspScheduleUnitMemberUncheckedCreateNestedManyWithoutUserInput, {nullable:true})
+    cspScheduleUnitMemberships?: CspScheduleUnitMemberUncheckedCreateNestedManyWithoutUserInput;
+
+    @Field(() => CspScheduleRevisionUncheckedCreateNestedManyWithoutCreatedByInput, {nullable:true})
+    cspScheduleRevisionsAuthored?: CspScheduleRevisionUncheckedCreateNestedManyWithoutCreatedByInput;
+
+    @Field(() => CspScheduleAuditEventUncheckedCreateNestedManyWithoutActorInput, {nullable:true})
+    cspScheduleAuditEvents?: CspScheduleAuditEventUncheckedCreateNestedManyWithoutActorInput;
 
     @Field(() => BillingCustomerUncheckedCreateNestedOneWithoutUserInput, {nullable:true})
     billingCustomer?: BillingCustomerUncheckedCreateNestedOneWithoutUserInput;

@@ -52,4 +52,9 @@ describe('resolve-frontend-url.util', () => {
   it('resolves academy brand name', () => {
     expect(resolveAppBrandName('ACADEMY')).toBe('RE-Quest Academy');
   });
+
+  it('uses CSP_SCHEDULE_FRONTEND_URL for CSP_SCHEDULE app code', () => {
+    process.env.CSP_SCHEDULE_FRONTEND_URL = 'http://localhost:3002';
+    expect(resolveFrontendUrl('CSP_SCHEDULE')).toBe('http://localhost:3002');
+  });
 });

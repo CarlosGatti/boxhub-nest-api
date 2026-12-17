@@ -43,6 +43,9 @@ import { DefinedAcademyEnrollmentOrderByRelationAggregateInput } from '../define
 import { DefinedAcademyLessonProgressOrderByRelationAggregateInput } from '../defined-academy-lesson-progress/defined-academy-lesson-progress-order-by-relation-aggregate.input';
 import { DefinedAcademyReferralOrderByRelationAggregateInput } from '../defined-academy-referral/defined-academy-referral-order-by-relation-aggregate.input';
 import { DefinedAcademyUserCareerProfileOrderByRelationAggregateInput } from '../defined-academy-user-career-profile/defined-academy-user-career-profile-order-by-relation-aggregate.input';
+import { CspScheduleUnitMemberOrderByRelationAggregateInput } from '../csp-schedule-unit-member/csp-schedule-unit-member-order-by-relation-aggregate.input';
+import { CspScheduleRevisionOrderByRelationAggregateInput } from '../csp-schedule-revision/csp-schedule-revision-order-by-relation-aggregate.input';
+import { CspScheduleAuditEventOrderByRelationAggregateInput } from '../csp-schedule-audit-event/csp-schedule-audit-event-order-by-relation-aggregate.input';
 import { BillingCustomerOrderByWithRelationInput } from '../billing-customer/billing-customer-order-by-with-relation.input';
 import { BillingSubscriptionOrderByRelationAggregateInput } from '../billing-subscription/billing-subscription-order-by-relation-aggregate.input';
 import { PomodoroTaskOrderByRelationAggregateInput } from '../pomodoro-task/pomodoro-task-order-by-relation-aggregate.input';
@@ -258,6 +261,15 @@ export class UserOrderByWithRelationInput {
 
     @Field(() => DefinedAcademyUserCareerProfileOrderByRelationAggregateInput, {nullable:true})
     definedAcademyCareerProfiles?: DefinedAcademyUserCareerProfileOrderByRelationAggregateInput;
+
+    @Field(() => CspScheduleUnitMemberOrderByRelationAggregateInput, {nullable:true})
+    cspScheduleUnitMemberships?: CspScheduleUnitMemberOrderByRelationAggregateInput;
+
+    @Field(() => CspScheduleRevisionOrderByRelationAggregateInput, {nullable:true})
+    cspScheduleRevisionsAuthored?: CspScheduleRevisionOrderByRelationAggregateInput;
+
+    @Field(() => CspScheduleAuditEventOrderByRelationAggregateInput, {nullable:true})
+    cspScheduleAuditEvents?: CspScheduleAuditEventOrderByRelationAggregateInput;
 
     @Field(() => BillingCustomerOrderByWithRelationInput, {nullable:true})
     billingCustomer?: BillingCustomerOrderByWithRelationInput;

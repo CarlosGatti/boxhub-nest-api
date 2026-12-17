@@ -198,6 +198,11 @@ model User {
   definedAcademyReferralsAsReferred DefinedAcademyReferral[] @relation("DefinedAcademyReferred")
   definedAcademyCareerProfiles      DefinedAcademyUserCareerProfile[]
 
+  // CSP Schedule (unit-scoped; not a commercial tenant)
+  cspScheduleUnitMemberships CspScheduleUnitMember[]
+  cspScheduleRevisionsAuthored CspScheduleRevision[] @relation("CspRevisionAuthor")
+  cspScheduleAuditEvents       CspScheduleAuditEvent[]
+
   billingCustomer      BillingCustomer?
   billingSubscriptions BillingSubscription[]
 
@@ -3141,4 +3146,333 @@ model DefinedOrganizationInstagramItem {
   feed DefinedOrganizationInstagramFeed @relation(fields: [feedId], references: [id], onDelete: Cascade)
 
   @@index([feedId, sortOrder])
+}
+
+// ============================================
+// CSP Schedule — unit-scoped workforce scheduling (isolated demo unit)
+// ============================================
+
+enum CspScheduleUnitRole {
+  UNIT_ADMIN
+  SCHEDULER
+  VIEWER
+  EMPLOYEE
+}
+
+enum CspScheduleRevisionStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum CspAssignmentType {
+  REGULAR
+  OVERTIME_PLANNED
+  OVERTIME_ACTUAL
+  TRAINING
+  OTHER
+}
+
+enum CspAbsenceType {
+  CALL_OFF
+  LEAVE
+  OTHER
+}
+
+model CspScheduleUnit {
+  id                  String   @id @default(uuid())
+  code                String   @unique
+  name                String
+  timezone            String   @default("America/Denver")
+  allowAdjacentShifts Boolean  @default(true)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  members        CspScheduleUnitMember[]
+  employees      CspScheduleEmployee[]
+  teams          CspScheduleTeam[]
+  posts          CspSchedulePost[]
+  shiftTemplates CspScheduleShiftTemplate[]
+  scheduleCodes  CspScheduleCode[]
+  rotations      CspScheduleRotation[]
+  coverageRules  CspCoverageRule[]
+  months         CspScheduleMonth[]
+  importBatches  CspScheduleImportBatch[]
+}
+
+model CspScheduleUnitMember {
+  id         String              @id @default(uuid())
+  unitId     String
+  userId     Int
+  role       CspScheduleUnitRole
+  employeeId String?             @unique
+  createdAt  DateTime            @default(now())
+  updatedAt  DateTime            @updatedAt
+
+  unit     CspScheduleUnit      @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  user     User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  employee CspScheduleEmployee?   @relation(fields: [employeeId], references: [id], onDelete: SetNull)
+
+  @@unique([unitId, userId])
+  @@index([unitId])
+  @@index([userId])
+}
+
+model CspScheduleTeam {
+  id        String @id @default(uuid())
+  unitId    String
+  code      String
+  label     String
+  sortOrder Int    @default(0)
+
+  unit      CspScheduleUnit       @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  employees CspScheduleEmployee[]
+
+  @@unique([unitId, code])
+  @@index([unitId])
+}
+
+model CspSchedulePost {
+  id     String @id @default(uuid())
+  unitId String
+  code   String
+  label  String
+
+  unit          CspScheduleUnit       @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  coverageRules CspCoverageRule[]
+  assignments   CspScheduleAssignment[]
+
+  @@unique([unitId, code])
+  @@index([unitId])
+}
+
+model CspScheduleShiftTemplate {
+  id              String  @id @default(uuid())
+  unitId          String
+  code            String
+  label           String
+  startTimeLocal  String
+  endTimeLocal    String
+  crossesMidnight Boolean @default(false)
+  sortOrder       Int     @default(0)
+
+  unit          CspScheduleUnit         @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  coverageRules CspCoverageRule[]
+  assignments   CspScheduleAssignment[]
+
+  @@unique([unitId, code])
+  @@index([unitId])
+}
+
+model CspScheduleCode {
+  id            String  @id @default(uuid())
+  unitId        String
+  code          String
+  label         String
+  countsAsWork  Boolean @default(true)
+  needsReview   Boolean @default(false)
+
+  unit CspScheduleUnit @relation(fields: [unitId], references: [id], onDelete: Cascade)
+
+  @@unique([unitId, code])
+  @@index([unitId])
+}
+
+model CspScheduleRotation {
+  id            String    @id @default(uuid())
+  unitId        String
+  teamId        String?
+  label         String
+  anchorDate    DateTime  @db.Date
+  pattern       Json
+  effectiveFrom DateTime  @db.Date
+  effectiveTo   DateTime? @db.Date
+  version       Int       @default(1)
+
+  unit CspScheduleUnit @relation(fields: [unitId], references: [id], onDelete: Cascade)
+
+  @@index([unitId, effectiveFrom])
+}
+
+model CspCoverageRule {
+  id              String    @id @default(uuid())
+  unitId          String
+  postId          String
+  shiftTemplateId String
+  weekday         Int?
+  requiredCount   Int
+  effectiveFrom   DateTime  @db.Date
+  effectiveTo     DateTime? @db.Date
+  needsReview     Boolean   @default(false)
+  version         Int       @default(1)
+
+  unit          CspScheduleUnit          @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  post          CspSchedulePost          @relation(fields: [postId], references: [id], onDelete: Cascade)
+  shiftTemplate CspScheduleShiftTemplate @relation(fields: [shiftTemplateId], references: [id], onDelete: Cascade)
+
+  @@index([unitId, postId, shiftTemplateId])
+}
+
+model CspScheduleMonth {
+  id                  String  @id @default(uuid())
+  unitId              String
+  year                Int
+  month               Int
+  publishedRevisionId String? @unique
+
+  unit              CspScheduleUnit       @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  revisions         CspScheduleRevision[] @relation("MonthRevisions")
+  publishedRevision CspScheduleRevision?  @relation("PublishedMonthRevision", fields: [publishedRevisionId], references: [id], onDelete: SetNull)
+
+  @@unique([unitId, year, month])
+  @@index([unitId])
+}
+
+model CspScheduleRevision {
+  id               String                    @id @default(uuid())
+  scheduleMonthId  String
+  version          Int
+  status           CspScheduleRevisionStatus
+  lockVersion      Int                       @default(0)
+  createdByUserId  Int
+  publishedAt      DateTime?
+  publishReason    String?
+  parentRevisionId String?
+  correctionNote   String?
+  createdAt        DateTime                  @default(now())
+  updatedAt        DateTime                  @updatedAt
+
+  scheduleMonth     CspScheduleMonth          @relation("MonthRevisions", fields: [scheduleMonthId], references: [id], onDelete: Cascade)
+  createdBy         User                      @relation("CspRevisionAuthor", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  parentRevision    CspScheduleRevision?      @relation("RevisionLineage", fields: [parentRevisionId], references: [id], onDelete: SetNull)
+  childRevisions    CspScheduleRevision[]     @relation("RevisionLineage")
+  assignments       CspScheduleAssignment[]
+  absences          CspScheduleAbsence[]
+  replacements      CspScheduleReplacement[]
+  auditEvents       CspScheduleAuditEvent[]
+  publishedForMonth CspScheduleMonth?         @relation("PublishedMonthRevision")
+  idempotencyKeys   CspScheduleIdempotency[]
+
+  @@unique([scheduleMonthId, version])
+  @@index([scheduleMonthId, status])
+}
+
+model CspScheduleAssignment {
+  id              String            @id @default(uuid())
+  revisionId      String
+  employeeId      String
+  operationalDate DateTime          @db.Date
+  startsAt        DateTime
+  endsAt          DateTime
+  postId          String?
+  shiftTemplateId String
+  assignmentType  CspAssignmentType @default(REGULAR)
+  scheduleCode    String?
+
+  revision               CspScheduleRevision      @relation(fields: [revisionId], references: [id], onDelete: Cascade)
+  employee               CspScheduleEmployee      @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  post                   CspSchedulePost?         @relation(fields: [postId], references: [id], onDelete: SetNull)
+  shiftTemplate          CspScheduleShiftTemplate @relation(fields: [shiftTemplateId], references: [id], onDelete: Restrict)
+  absences               CspScheduleAbsence[]
+  replacementsAsOriginal CspScheduleReplacement[] @relation("OriginalAssignment")
+
+  @@index([revisionId, operationalDate])
+  @@index([revisionId, employeeId, operationalDate])
+  @@index([employeeId, startsAt, endsAt])
+}
+
+model CspScheduleEmployee {
+  id             String  @id @default(uuid())
+  unitId         String
+  employeeNumber String
+  badgeId        String?
+  positionCode   String?
+  displayName    String
+  teamId         String?
+  active         Boolean @default(true)
+
+  unit        CspScheduleUnit        @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  team        CspScheduleTeam?       @relation(fields: [teamId], references: [id], onDelete: SetNull)
+  member      CspScheduleUnitMember?
+  assignments CspScheduleAssignment[]
+  replacementsAsCover CspScheduleReplacement[] @relation("CoverEmployee")
+
+  @@unique([unitId, employeeNumber])
+  @@index([unitId, teamId])
+}
+
+model CspScheduleAbsence {
+  id           String         @id @default(uuid())
+  revisionId   String
+  assignmentId String
+  absenceType  CspAbsenceType @default(CALL_OFF)
+  note         String?
+
+  revision   CspScheduleRevision   @relation(fields: [revisionId], references: [id], onDelete: Cascade)
+  assignment CspScheduleAssignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  replacements CspScheduleReplacement[]
+
+  @@index([revisionId])
+  @@index([assignmentId])
+}
+
+model CspScheduleReplacement {
+  id                 String  @id @default(uuid())
+  revisionId         String
+  absenceId          String
+  originalAssignmentId String
+  coverEmployeeId    String
+  coverAssignmentId  String?
+  note               String?
+
+  revision           CspScheduleRevision   @relation(fields: [revisionId], references: [id], onDelete: Cascade)
+  absence            CspScheduleAbsence    @relation(fields: [absenceId], references: [id], onDelete: Cascade)
+  originalAssignment CspScheduleAssignment @relation("OriginalAssignment", fields: [originalAssignmentId], references: [id], onDelete: Cascade)
+  coverEmployee      CspScheduleEmployee   @relation("CoverEmployee", fields: [coverEmployeeId], references: [id], onDelete: Restrict)
+
+  @@index([revisionId])
+}
+
+model CspScheduleAuditEvent {
+  id          String   @id @default(uuid())
+  unitId      String
+  revisionId  String?
+  actorUserId Int
+  action      String
+  payload     Json?
+  createdAt   DateTime @default(now())
+
+  revision CspScheduleRevision? @relation(fields: [revisionId], references: [id], onDelete: SetNull)
+  actor    User                 @relation(fields: [actorUserId], references: [id], onDelete: Restrict)
+
+  @@index([unitId, createdAt])
+  @@index([revisionId])
+}
+
+model CspScheduleIdempotency {
+  id         String   @id @default(uuid())
+  unitId     String
+  key        String
+  revisionId String?
+  operation  String
+  result     Json?
+  createdAt  DateTime @default(now())
+
+  revision CspScheduleRevision? @relation(fields: [revisionId], references: [id], onDelete: SetNull)
+
+  @@unique([unitId, key])
+}
+
+model CspScheduleImportBatch {
+  id           String   @id @default(uuid())
+  unitId       String
+  fileSha256   String
+  status       String
+  report       Json?
+  createdAt    DateTime @default(now())
+  appliedAt    DateTime?
+
+  unit CspScheduleUnit @relation(fields: [unitId], references: [id], onDelete: Cascade)
+
+  @@index([unitId, fileSha256])
 }

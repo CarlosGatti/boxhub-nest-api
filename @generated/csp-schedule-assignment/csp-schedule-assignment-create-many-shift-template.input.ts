@@ -1,0 +1,34 @@
+import { Field } from '@nestjs/graphql';
+import { InputType } from '@nestjs/graphql';
+import { CspAssignmentType } from '../prisma/csp-assignment-type.enum';
+
+@InputType()
+export class CspScheduleAssignmentCreateManyShiftTemplateInput {
+
+    @Field(() => String, {nullable:true})
+    id?: string;
+
+    @Field(() => String, {nullable:false})
+    revisionId!: string;
+
+    @Field(() => String, {nullable:false})
+    employeeId!: string;
+
+    @Field(() => Date, {nullable:false})
+    operationalDate!: Date | string;
+
+    @Field(() => Date, {nullable:false})
+    startsAt!: Date | string;
+
+    @Field(() => Date, {nullable:false})
+    endsAt!: Date | string;
+
+    @Field(() => String, {nullable:true})
+    postId?: string;
+
+    @Field(() => CspAssignmentType, {nullable:true})
+    assignmentType?: keyof typeof CspAssignmentType;
+
+    @Field(() => String, {nullable:true})
+    scheduleCode?: string;
+}

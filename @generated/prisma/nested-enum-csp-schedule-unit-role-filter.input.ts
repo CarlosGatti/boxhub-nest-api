@@ -1,0 +1,19 @@
+import { Field } from '@nestjs/graphql';
+import { InputType } from '@nestjs/graphql';
+import { CspScheduleUnitRole } from './csp-schedule-unit-role.enum';
+
+@InputType()
+export class NestedEnumCspScheduleUnitRoleFilter {
+
+    @Field(() => CspScheduleUnitRole, {nullable:true})
+    equals?: keyof typeof CspScheduleUnitRole;
+
+    @Field(() => [CspScheduleUnitRole], {nullable:true})
+    in?: Array<keyof typeof CspScheduleUnitRole>;
+
+    @Field(() => [CspScheduleUnitRole], {nullable:true})
+    notIn?: Array<keyof typeof CspScheduleUnitRole>;
+
+    @Field(() => NestedEnumCspScheduleUnitRoleFilter, {nullable:true})
+    not?: NestedEnumCspScheduleUnitRoleFilter;
+}

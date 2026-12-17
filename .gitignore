@@ -1,3 +1,10 @@
+# CSP reference workbooks (local only; may contain operational data)
+reference/schedule.xlsx
+references/*.xlsx
+.venv-xlsx/
+# Exported roster snapshot (real names from workbook; regenerate with npm run seed:csp-schedule:export)
+prisma/fixtures/csp-december-2026-excel-snapshot.json
+
 # Logs
 logs
 *.log

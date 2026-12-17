@@ -38,6 +38,7 @@ import { DefinedProposalsModule } from '../apps/defined-proposals/defined-propos
 import { DefinedAcademyModule } from '../apps/defined-academy/defined-academy.module';
 import { PomodoroModule } from '../domains/pomodoro/pomodoro.module';
 import { BillingModule } from '../core/billing/billing.module';
+import { CspScheduleModule } from '../apps/csp-schedule/csp-schedule.module';
 
 @Module({
   imports: [
@@ -132,6 +133,7 @@ import { BillingModule } from '../core/billing/billing.module';
     // Pomodoro focus/tasks sessions
     PomodoroModule,
     BillingModule,
+    CspScheduleModule,
   ],
   controllers: [
     AppController,

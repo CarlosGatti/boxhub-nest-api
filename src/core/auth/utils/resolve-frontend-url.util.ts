@@ -6,6 +6,7 @@ const APP_FRONTEND_ENV_KEYS: Record<string, string> = {
   QRACK: 'QRACK_FRONTEND_URL',
   BUCKET: 'BUCKET_FRONTEND_URL',
   RH: 'RH_FRONTEND_URL',
+  CSP_SCHEDULE: 'CSP_SCHEDULE_FRONTEND_URL',
 };
 
 const APP_BRAND_NAMES: Record<string, string> = {
@@ -14,6 +15,7 @@ const APP_BRAND_NAMES: Record<string, string> = {
   QRACK: 'QRACK',
   BUCKET: 'Bucket List',
   RH: 'RH Solution Center',
+  CSP_SCHEDULE: 'CSP Schedule',
 };
 
 function stripTrailingSlash(url: string): string {

@@ -109,6 +109,9 @@ async function bootstrap() {
         'X-App-Code',
         'X-App-Name',
         'X-Defined-Organization-Id',
+        'x-app-code',
+        'x-app',
+        'x-app-name',
       ],
     });
     
@@ -117,7 +120,7 @@ async function bootstrap() {
       if (req.method === 'OPTIONS') {
         res.header('Access-Control-Allow-Origin', req.headers.origin || '*');
         res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS, PATCH');
-        res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With, X-App, X-App-Code, X-App-Name, X-Defined-Organization-Id');
+        res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With, X-App, X-App-Code, X-App-Name, x-app-code, x-app, x-app-name, X-Defined-Organization-Id');
         res.header('Access-Control-Allow-Credentials', 'true');
         res.header('Access-Control-Max-Age', '86400');
         return res.sendStatus(200);

@@ -1,0 +1,40 @@
+import { Field } from '@nestjs/graphql';
+import { InputType } from '@nestjs/graphql';
+import { StringFilter } from '../prisma/string-filter.input';
+import { StringNullableFilter } from '../prisma/string-nullable-filter.input';
+import { JsonNullableFilter } from '../prisma/json-nullable-filter.input';
+import { DateTimeFilter } from '../prisma/date-time-filter.input';
+
+@InputType()
+export class CspScheduleIdempotencyScalarWhereInput {
+
+    @Field(() => [CspScheduleIdempotencyScalarWhereInput], {nullable:true})
+    AND?: Array<CspScheduleIdempotencyScalarWhereInput>;
+
+    @Field(() => [CspScheduleIdempotencyScalarWhereInput], {nullable:true})
+    OR?: Array<CspScheduleIdempotencyScalarWhereInput>;
+
+    @Field(() => [CspScheduleIdempotencyScalarWhereInput], {nullable:true})
+    NOT?: Array<CspScheduleIdempotencyScalarWhereInput>;
+
+    @Field(() => StringFilter, {nullable:true})
+    id?: StringFilter;
+
+    @Field(() => StringFilter, {nullable:true})
+    unitId?: StringFilter;
+
+    @Field(() => StringFilter, {nullable:true})
+    key?: StringFilter;
+
+    @Field(() => StringNullableFilter, {nullable:true})
+    revisionId?: StringNullableFilter;
+
+    @Field(() => StringFilter, {nullable:true})
+    operation?: StringFilter;
+
+    @Field(() => JsonNullableFilter, {nullable:true})
+    result?: JsonNullableFilter;
+
+    @Field(() => DateTimeFilter, {nullable:true})
+    createdAt?: DateTimeFilter;
+}

@@ -48,6 +48,9 @@ import { DefinedAcademyEnrollmentListRelationFilter } from '../defined-academy-e
 import { DefinedAcademyLessonProgressListRelationFilter } from '../defined-academy-lesson-progress/defined-academy-lesson-progress-list-relation-filter.input';
 import { DefinedAcademyReferralListRelationFilter } from '../defined-academy-referral/defined-academy-referral-list-relation-filter.input';
 import { DefinedAcademyUserCareerProfileListRelationFilter } from '../defined-academy-user-career-profile/defined-academy-user-career-profile-list-relation-filter.input';
+import { CspScheduleUnitMemberListRelationFilter } from '../csp-schedule-unit-member/csp-schedule-unit-member-list-relation-filter.input';
+import { CspScheduleRevisionListRelationFilter } from '../csp-schedule-revision/csp-schedule-revision-list-relation-filter.input';
+import { CspScheduleAuditEventListRelationFilter } from '../csp-schedule-audit-event/csp-schedule-audit-event-list-relation-filter.input';
 import { BillingCustomerNullableRelationFilter } from '../billing-customer/billing-customer-nullable-relation-filter.input';
 import { BillingSubscriptionListRelationFilter } from '../billing-subscription/billing-subscription-list-relation-filter.input';
 import { PomodoroTaskListRelationFilter } from '../pomodoro-task/pomodoro-task-list-relation-filter.input';
@@ -272,6 +275,15 @@ export class UserWhereInput {
 
     @Field(() => DefinedAcademyUserCareerProfileListRelationFilter, {nullable:true})
     definedAcademyCareerProfiles?: DefinedAcademyUserCareerProfileListRelationFilter;
+
+    @Field(() => CspScheduleUnitMemberListRelationFilter, {nullable:true})
+    cspScheduleUnitMemberships?: CspScheduleUnitMemberListRelationFilter;
+
+    @Field(() => CspScheduleRevisionListRelationFilter, {nullable:true})
+    cspScheduleRevisionsAuthored?: CspScheduleRevisionListRelationFilter;
+
+    @Field(() => CspScheduleAuditEventListRelationFilter, {nullable:true})
+    cspScheduleAuditEvents?: CspScheduleAuditEventListRelationFilter;
 
     @Field(() => BillingCustomerNullableRelationFilter, {nullable:true})
     billingCustomer?: BillingCustomerNullableRelationFilter;

@@ -42,6 +42,9 @@ import { DefinedAcademyEnrollment } from '../defined-academy-enrollment/defined-
 import { DefinedAcademyLessonProgress } from '../defined-academy-lesson-progress/defined-academy-lesson-progress.model';
 import { DefinedAcademyReferral } from '../defined-academy-referral/defined-academy-referral.model';
 import { DefinedAcademyUserCareerProfile } from '../defined-academy-user-career-profile/defined-academy-user-career-profile.model';
+import { CspScheduleUnitMember } from '../csp-schedule-unit-member/csp-schedule-unit-member.model';
+import { CspScheduleRevision } from '../csp-schedule-revision/csp-schedule-revision.model';
+import { CspScheduleAuditEvent } from '../csp-schedule-audit-event/csp-schedule-audit-event.model';
 import { BillingCustomer } from '../billing-customer/billing-customer.model';
 import { BillingSubscription } from '../billing-subscription/billing-subscription.model';
 import { PomodoroTask } from '../pomodoro-task/pomodoro-task.model';
@@ -252,6 +255,15 @@ export class User {
 
     @Field(() => [DefinedAcademyUserCareerProfile], {nullable:true})
     definedAcademyCareerProfiles?: Array<DefinedAcademyUserCareerProfile>;
+
+    @Field(() => [CspScheduleUnitMember], {nullable:true})
+    cspScheduleUnitMemberships?: Array<CspScheduleUnitMember>;
+
+    @Field(() => [CspScheduleRevision], {nullable:true})
+    cspScheduleRevisionsAuthored?: Array<CspScheduleRevision>;
+
+    @Field(() => [CspScheduleAuditEvent], {nullable:true})
+    cspScheduleAuditEvents?: Array<CspScheduleAuditEvent>;
 
     @Field(() => BillingCustomer, {nullable:true})
     billingCustomer?: BillingCustomer | null;

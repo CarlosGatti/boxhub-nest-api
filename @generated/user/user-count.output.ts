@@ -135,6 +135,15 @@ export class UserCount {
     definedAcademyCareerProfiles?: number;
 
     @Field(() => Int, {nullable:false})
+    cspScheduleUnitMemberships?: number;
+
+    @Field(() => Int, {nullable:false})
+    cspScheduleRevisionsAuthored?: number;
+
+    @Field(() => Int, {nullable:false})
+    cspScheduleAuditEvents?: number;
+
+    @Field(() => Int, {nullable:false})
     billingSubscriptions?: number;
 
     @Field(() => Int, {nullable:false})
