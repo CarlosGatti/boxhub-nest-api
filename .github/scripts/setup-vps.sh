@@ -82,7 +82,7 @@ if [ -d "/home/boxhub/.nvm" ]; then
   echo -e "${YELLOW}Node.js já instalado via nvm${NC}"
 else
   run_cmd "runuser -l boxhub -c 'curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.0/install.sh | bash'"
-  run_cmd "runuser -l boxhub -c 'source ~/.nvm/nvm.sh && nvm install 18 && nvm use 18 && nvm alias default 18'"
+  run_cmd "runuser -l boxhub -c 'source ~/.nvm/nvm.sh && nvm install 22 && nvm use 22 && nvm alias default 22'"
   run_cmd "runuser -l boxhub -c 'source ~/.nvm/nvm.sh && npm install -g yarn pm2'"
 fi
 

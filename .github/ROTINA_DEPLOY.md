@@ -36,7 +36,7 @@ bash setup-vps.sh
 **O script irá instalar:**
 - PostgreSQL 15
 - Redis
-- Node.js 18 via nvm
+- Node.js 22 via nvm (ver `.nvmrc`)
 - Yarn e PM2
 - Nginx
 - Certbot
@@ -364,6 +364,22 @@ pm2 logs boxhub-api --lines 50
 # Testar endpoint
 curl http://localhost:3000
 ```
+
+---
+
+## 7.5 – Validar build local (antes do push)
+
+Mesma base do job **Build project** no GitHub Actions:
+
+```bash
+nvm use    # lê .nvmrc → 22
+yarn install
+yarn ci      # test + build
+```
+
+Na VPS, após `nvm use 22`, o fluxo manual equivale ao passo **Deploy via SSH** do workflow (`yarn install --frozen-lockfile`, `prisma migrate deploy`, `seed.apps`, `yarn build`, `pm2 restart khub`).
+
+Atalho SSH no Mac: `examples/ssh-config.example` → `~/.ssh/config`, depois `ssh gatti`.
 
 ---
 

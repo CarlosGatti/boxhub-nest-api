@@ -16,6 +16,9 @@
 | Org-scoped REST example | `src/apps/defined-org-site/` |
 | **CSP Schedule (new)** | `src/apps/csp-schedule/`, `docs/scheduling.md` |
 
+- **Node:** `.nvmrc` = 22; antes do push: `yarn ci` (espelha test + build do Actions).
+- **Deploy VPS:** `.github/ROTINA_DEPLOY.md`; SSH exemplo `examples/ssh-config.example`.
+
 ## Conventions
 
 - GraphQL mutations/queries guarded with `JwtAuthGuard` + `AppPermissionGuard`.

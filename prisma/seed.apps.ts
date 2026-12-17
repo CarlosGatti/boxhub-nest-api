@@ -71,6 +71,11 @@ async function main() {
       name: 'Defined Academy',
       description: 'Educational resources and learning programs',
     },
+    {
+      code: 'CSP_SCHEDULE',
+      name: 'CSP Schedule',
+      description: 'Unit-scoped workforce scheduling',
+    },
   ];
 
   for (const app of apps) {

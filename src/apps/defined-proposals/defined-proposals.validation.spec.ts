@@ -5,7 +5,7 @@ describe('DefinedProposalsService validation', () => {
   const makeService = (proposal: any) => {
     const prisma = {
       definedProposal: {
-        findUnique: jest.fn().mockResolvedValue(proposal),
+        findFirst: jest.fn().mockResolvedValue(proposal),
       },
     };
     const service = new DefinedProposalsService(prisma as any);
@@ -23,7 +23,7 @@ describe('DefinedProposalsService validation', () => {
       pricingOptions: [],
     });
 
-    const result = await service.validateProposal(10);
+    const result = await service.validateProposal(1, 10);
 
     expect(result.isValid).toBe(false);
     expect(result.errors.map((error) => error.code)).toEqual(
@@ -49,7 +49,7 @@ describe('DefinedProposalsService validation', () => {
       ],
     });
 
-    const result = await service.validateProposal(11);
+    const result = await service.validateProposal(1, 11);
 
     expect(result.isValid).toBe(true);
     expect(result.errors).toHaveLength(0);

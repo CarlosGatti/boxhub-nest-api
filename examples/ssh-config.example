@@ -1,0 +1,10 @@
+# Copie o bloco abaixo para ~/.ssh/config (Mac/Linux).
+# Ajuste User se sua VPS usar outro login além de boxhub.
+#
+# Uso: ssh gatti
+
+Host gatti
+  HostName 104.237.3.199
+  User boxhub
+  IdentityFile ~/.ssh/id_ed25519
+  IdentitiesOnly yes
