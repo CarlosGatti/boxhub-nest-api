@@ -53,7 +53,10 @@ jobs:
             # Non-interactive SSH: do not `source .bashrc` with `set -u` (PS1 unbound).
             export PATH="$PATH:/usr/bin:/usr/local/bin:$HOME/.local/bin"
             command -v nvm >/dev/null 2>&1 && nvm use 22 || true
+            export PATH="$NVM_DIR/versions/node/$(nvm version 2>/dev/null)/bin:$PATH"
+            hash -r
             command -v yarn >/dev/null 2>&1 || npm install -g yarn
+            command -v pm2 >/dev/null 2>&1 || npm install -g pm2
             echo "🧪 Deploy smoke marker: 2026-12-17 ci-autodeploy-test"
             cd /home/boxhub/boxhub-api
             git stash || true
