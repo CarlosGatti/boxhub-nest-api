@@ -179,10 +179,12 @@ src/
 ```
 
 ## Deployment
+<!-- deploy-smoke: 2026-12-17 — intentional marker to verify GitHub Actions → VPS -->
 This repo includes a production deployment flow via **GitHub Actions + VPS + PM2**:
 - Workflow: `.github/workflows/deploy.yml`
 - Process manager: `ecosystem.config.js`
 - Deployment docs: `.github/CI_CD_SETUP.md`, `.github/ROTINA_DEPLOY.md`
+- **VPS note:** if only `root` exists (no `boxhub` Unix user), set GitHub secret `VPS_USER` to `root`; PM2 runs under `/root/.pm2`.
 
 Production checklist:
 - [ ] Configure `.env` on server with DB/Redis/JWT settings

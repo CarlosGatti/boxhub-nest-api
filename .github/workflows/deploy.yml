@@ -53,6 +53,8 @@ jobs:
             # Non-interactive SSH: do not `source .bashrc` with `set -u` (PS1 unbound).
             export PATH="$PATH:/usr/bin:/usr/local/bin:$HOME/.local/bin"
             command -v nvm >/dev/null 2>&1 && nvm use 22 || true
+            command -v yarn >/dev/null 2>&1 || npm install -g yarn
+            echo "🧪 Deploy smoke marker: 2026-12-17 ci-autodeploy-test"
             cd /home/boxhub/boxhub-api
             git stash || true
             rm -f package-lock.json || true
@@ -67,17 +69,17 @@ jobs:
             echo "🔧 Rebuilding native modules (bcrypt, etc)..."
             npm rebuild || yarn rebuild || true
             echo "🗄️  Aplicando migrations do Prisma..."
-            npx prisma generate
-            npx prisma migrate deploy || {
+            yarn prisma generate
+            yarn prisma migrate deploy || {
               echo "⚠️  Aviso: Migration pode ter falhado ou já estar aplicada"
-              npx prisma migrate status || true
+              yarn prisma migrate status || true
             }
             echo "🌱 Rodando seed dos apps..."
-            npx ts-node prisma/seed.apps.ts || {
+            yarn ts-node prisma/seed.apps.ts || {
               echo "⚠️  Aviso: Seed dos apps pode ter falhado ou já estar aplicado"
             }
             echo "🔙 Rodando backfill de acesso para usuários existentes..."
-            npx ts-node scripts/backfill-user-app-access.ts || {
+            yarn ts-node scripts/backfill-user-app-access.ts || {
               echo "⚠️  Aviso: Backfill de usuários pode ter falhado ou já estar aplicado"
             }
             echo "🔨 Fazendo build do projeto..."
