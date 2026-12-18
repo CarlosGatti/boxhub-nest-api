@@ -54,6 +54,36 @@ Grupos de abas mapeados no JSON: OT Sched, visões de equipe, Combined / Totals,
   2. `npm run seed:csp-call-offs:export` → `prisma/fixtures/csp-call-offs-december-2026-excel-snapshot.json`
   3. `npm run seed:csp-call-offs:apply` → cria `CspScheduleAbsence` na revisão **publicada** (emp pelo EMP#/badge; exige alocação no dia)
   4. Conferir: query GraphQL `cspCallOffsTracker`
+
+### Produção (VPS)
+
+O deploy automático **não** roda seeds CSP. Fixtures com nomes reais ficam só na máquina local (`gitignore`); copie via `scp` para `prisma/fixtures/`.
+
+**Carga inicial (grade dez/2026 + call-offs):**
+
+```bash
+# Laptop
+npm run seed:csp-schedule:export && npm run seed:csp-call-offs:export
+scp prisma/fixtures/csp-december-2026-excel-snapshot.json \
+    prisma/fixtures/csp-call-offs-december-2026-excel-snapshot.json \
+    root@VPS:/home/boxhub/boxhub-api/prisma/fixtures/
+
+# VPS (backup antes)
+cd /home/boxhub/boxhub-api && source ~/.nvm/nvm.sh && nvm use 22
+export CSP_SCHEDULER_EMAIL=... CSP_SEED_PASSWORD=... CSP_LINK_EMPLOYEE_NUMBER=24024
+CSP_SEED_ALLOW_DESTRUCTIVE=1 npm run seed:csp-prod:schedule
+npm run seed:csp-prod:call-offs
+```
+
+**Só call-offs** (grade já publicada): export + `scp` do JSON de call-offs → `npm run seed:csp-prod:call-offs` (idempotente).
+
+| Variável | Uso |
+|----------|-----|
+| `CSP_UNIT_CODE` | Unidade (default `csp-demo`) |
+| `CSP_SCHEDULE_SNAPSHOT` | Caminho do JSON da grade |
+| `CSP_CALL_OFFS_FIXTURE` | Caminho do JSON de call-offs |
+| `CSP_SEED_ALLOW_DESTRUCTIVE=1` | Obrigatório para `seed:csp-prod:schedule` com `NODE_ENV=production` |
+| `CSP_SCHEDULER_EMAIL` / `CSP_SEED_PASSWORD` | Usuários demo CSP no seed da grade |
 - Cobertura: regras `CspCoverageRule`; cálculo em `computeCoverageCells` (pendência = max(0, exigido − coberto)).
 
 ## GraphQL (inglês)
@@ -140,7 +170,7 @@ Integração E2E GraphQL: não adicionada (infra `test/jest-e2e.json` ausente); 
 - **Sem equivalência** ao Excel até import autorizado e mapeamento aprovado.
 - Import XLSX: apenas **pré-validação** (`csp:prevalidate-xlsx`); `--apply` recusado.
 - UI mensal/diária/coverage: **API pronta**; frontend Next.js fora deste PR.
-- Seed usa **dados fictícios**, não o workbook real (evita PII no Git).
+- Workbook real só em fixture local/gitignored; repositório público não contém PII.
 
 ## Arquivos principais
 

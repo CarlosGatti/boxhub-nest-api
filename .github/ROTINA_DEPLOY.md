@@ -381,6 +381,18 @@ Na VPS, após `nvm use 22`, o fluxo manual equivale ao passo **Deploy via SSH** 
 
 Atalho SSH no Mac: `examples/ssh-config.example` → `~/.ssh/config`, depois `ssh gatti`.
 
+### 7.6 – CSP Schedule (dados dez/2026 + Call-Offs)
+
+Não faz parte do workflow de deploy. Ver **`docs/scheduling.md`** (secção Produção).
+
+Resumo na VPS (`/home/boxhub/boxhub-api`, Node 22):
+
+```bash
+# Depois de scp dos JSON em prisma/fixtures/ (exportados no laptop)
+CSP_SEED_ALLOW_DESTRUCTIVE=1 npm run seed:csp-prod:schedule   # uma vez; apaga o mês da unidade
+npm run seed:csp-prod:call-offs                               # repetível; importa ausências
+```
+
 ---
 
 ## 8️⃣ Rotina de Deploy Diária

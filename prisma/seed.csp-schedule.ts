@@ -4,10 +4,13 @@ import {
   Prisma,
   PrismaClient,
 } from '@prisma/client';
+import { config as loadEnv } from 'dotenv';
+
+loadEnv();
 import { hashSync } from 'bcryptjs';
 import { execSync } from 'child_process';
 import { existsSync, readFileSync } from 'fs';
-import { join } from 'path';
+import { join, resolve } from 'path';
 import {
   operationalDateFromParts,
   shiftBoundsUtc,
@@ -15,15 +18,25 @@ import {
 
 const prisma = new PrismaClient();
 const TZ = 'America/Denver';
-const UNIT_CODE = 'csp-demo';
+const UNIT_CODE = process.env.CSP_UNIT_CODE?.trim() || 'csp-demo';
 const YEAR = 2026;
 const MONTH = 12;
 
-const SNAPSHOT_PATH = join(
-  __dirname,
-  'fixtures',
-  'csp-december-2026-excel-snapshot.json',
-);
+const SNAPSHOT_PATH = process.env.CSP_SCHEDULE_SNAPSHOT?.trim()
+  ? resolve(process.env.CSP_SCHEDULE_SNAPSHOT)
+  : join(__dirname, 'fixtures', 'csp-december-2026-excel-snapshot.json');
+
+function assertDestructiveMonthResetAllowed(): void {
+  if (process.env.CSP_SEED_ALLOW_DESTRUCTIVE === '1') {
+    return;
+  }
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error(
+      'Refusing to wipe December schedule in NODE_ENV=production. ' +
+        'Backup the DB, then run with CSP_SEED_ALLOW_DESTRUCTIVE=1 (see npm run seed:csp-prod:schedule).',
+    );
+  }
+}
 
 type Snapshot = {
   year: number;
@@ -342,6 +355,8 @@ async function main() {
     update: {},
     create: { unitId: unit.id, year: YEAR, month: MONTH },
   });
+
+  assertDestructiveMonthResetAllowed();
 
   await prisma.cspScheduleMonth.update({
     where: { id: scheduleMonth.id },

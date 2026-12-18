@@ -45,6 +45,8 @@
     "seed:csp-schedule:export": "bash scripts/export-csp-december-seed.sh",
     "seed:csp-call-offs:export": "bash scripts/export-csp-call-offs.sh",
     "seed:csp-call-offs:apply": "ts-node prisma/apply-csp-call-offs-import.ts",
+    "seed:csp-prod:schedule": "bash scripts/csp-prod-initial-schedule.sh",
+    "seed:csp-prod:call-offs": "bash scripts/csp-prod-apply-call-offs.sh",
     "ci": "yarn test --passWithNoTests && yarn build",
     "csp:analyze-xlsx": "python3 scripts/analyze_schedule_xlsx.py",
     "csp:prevalidate-xlsx": "ts-node scripts/csp-schedule-prevalidate-xlsx.ts",

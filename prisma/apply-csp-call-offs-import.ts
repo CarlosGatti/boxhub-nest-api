@@ -1,23 +1,24 @@
 /**
  * Apply Call-Offs workbook snapshot → CspScheduleAbsence on the published month revision.
- * Local dev only (fixture is gitignored). Run after seed:csp-schedule.
+ * Fixture is gitignored; generate locally, copy to VPS, run `npm run seed:csp-prod:call-offs`.
  */
 import {
   CspAbsenceType,
   CspScheduleRevisionStatus,
   PrismaClient,
 } from '@prisma/client';
+import { config as loadEnv } from 'dotenv';
+
+loadEnv();
 import { existsSync, readFileSync } from 'fs';
-import { join } from 'path';
+import { join, resolve } from 'path';
 import { operationalDateFromParts } from '../src/apps/csp-schedule/utils/csp-time.util';
 
 const prisma = new PrismaClient();
 const UNIT_CODE = process.env.CSP_UNIT_CODE?.trim() || 'csp-demo';
-const FIXTURE = join(
-  __dirname,
-  'fixtures',
-  'csp-call-offs-december-2026-excel-snapshot.json',
-);
+const FIXTURE = process.env.CSP_CALL_OFFS_FIXTURE?.trim()
+  ? resolve(process.env.CSP_CALL_OFFS_FIXTURE)
+  : join(__dirname, 'fixtures', 'csp-call-offs-december-2026-excel-snapshot.json');
 
 type CallOffEntry = {
   day: number;
