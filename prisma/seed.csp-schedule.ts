@@ -140,26 +140,34 @@ async function main() {
   const linkEmpNumber =
     process.env.CSP_LINK_EMPLOYEE_NUMBER?.trim() || '24024';
 
+  const passwordHash = hashSync(password, 10);
+
   const schedulerUser = await prisma.user.upsert({
     where: { email: schedulerEmail },
-    update: {},
+    update: {
+      password: passwordHash,
+      emailVerified: true,
+    },
     create: {
       email: schedulerEmail,
       firstName: 'Schedule',
       lastName: 'Admin',
-      password: hashSync(password, 10),
+      password: passwordHash,
       emailVerified: true,
     },
   });
 
   const employeeUser = await prisma.user.upsert({
     where: { email: employeeEmail },
-    update: {},
+    update: {
+      password: passwordHash,
+      emailVerified: true,
+    },
     create: {
       email: employeeEmail,
       firstName: 'Line',
       lastName: 'Employee',
-      password: hashSync(password, 10),
+      password: passwordHash,
       emailVerified: true,
     },
   });

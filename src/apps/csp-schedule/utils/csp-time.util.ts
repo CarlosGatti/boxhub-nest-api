@@ -15,9 +15,14 @@ export function pad(n: number): string {
   return n < 10 ? `0${n}` : `${n}`;
 }
 
-export function civilDaysBetween(from: Date, to: Date, tz: string): number {
-  const a = dayjs(from).tz(tz).startOf('day');
-  const b = dayjs(to).tz(tz).startOf('day');
+/** Prisma `@db.Date` values are UTC midnight civil dates — do not convert through the unit TZ. */
+export function civilDateKey(d: Date): string {
+  return dayjs.utc(d).format('YYYY-MM-DD');
+}
+
+export function civilDaysBetween(from: Date, to: Date, _tz: string): number {
+  const a = dayjs.utc(from).startOf('day');
+  const b = dayjs.utc(to).startOf('day');
   return b.diff(a, 'day');
 }
 
@@ -25,9 +30,9 @@ export function operationalDateFromParts(
   year: number,
   month: number,
   day: number,
-  tz: string,
+  _tz: string,
 ): Date {
-  return dayjs.tz(`${year}-${pad(month)}-${pad(day)}`, tz).startOf('day').toDate();
+  return dayjs.utc(`${year}-${pad(month)}-${pad(day)}`).startOf('day').toDate();
 }
 
 export function shiftBoundsUtc(
@@ -37,7 +42,7 @@ export function shiftBoundsUtc(
   crossesMidnight: boolean,
   tz: string,
 ): { startsAt: Date; endsAt: Date } {
-  const base = dayjs(operationalDate).tz(tz).format('YYYY-MM-DD');
+  const base = civilDateKey(operationalDate);
   const startsAt = dayjs.tz(`${base} ${startTimeLocal}`, tz);
   let endsAt = dayjs.tz(`${base} ${endTimeLocal}`, tz);
   if (crossesMidnight || !endsAt.isAfter(startsAt)) {

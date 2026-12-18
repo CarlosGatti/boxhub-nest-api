@@ -37,6 +37,7 @@ import {
   RotationPatternEntry,
 } from './utils/csp-rotation.util';
 import {
+  civilDateKey,
   daysInMonth,
   operationalDateFromParts,
   shiftBoundsUtc,
@@ -80,8 +81,8 @@ export class CspScheduleService {
     private readonly access: CspScheduleAccessService,
   ) {}
 
-  private dateKey(d: Date, tz: string): string {
-    return dayjs(d).tz(tz).format('YYYY-MM-DD');
+  private dateKey(d: Date, _tz: string): string {
+    return civilDateKey(d);
   }
 
   async cspUnitContext(

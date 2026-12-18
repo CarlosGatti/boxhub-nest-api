@@ -109,7 +109,7 @@ def main() -> None:
                 }
             elif post_label:
                 employees[key]["defaultPostLabel"] = post_label
-            for col_idx in range(5, 31):
+            for col_idx in range(5, 36):
                 day = col_idx - 4
                 if day < 1 or day > 31:
                     continue

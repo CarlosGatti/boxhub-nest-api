@@ -17,7 +17,7 @@ const ORGANIZATIONS: OrgSeed[] = [
     name: 'Defined Lab',
     slug: 'defined-lab',
     legalName: 'Defined Lab LLC',
-    website: 'https://defined.one',
+    website: 'https://defined-lab.com',
     ownerEmailEnv: 'DEV_SEED_EMAIL',
     fallbackOwnerEmail: 'eduardo.gf@hotmail.com',
   },
