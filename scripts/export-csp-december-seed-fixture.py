@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+from datetime import date, datetime
 from pathlib import Path
 
 import openpyxl
@@ -64,6 +65,30 @@ def is_work_code(code: str) -> bool:
             return False
     return True
 
+
+HEADER_DATE_FORMATS = {"d", "dd", "ddd", "yyyy-mm-dd", "mm-dd-yyyy", "yyyy/mm/dd"}
+ISO_DATE = re.compile(r"^(\d{4})-(\d{2})-(\d{2})(?:[ T]\d{2}:\d{2}:\d{2})?")
+
+
+def fmt_schedule_code(value, number_format: str | None = None) -> str | None:
+    """Excel often stores post codes like 8-4 as dates (number format m-d)."""
+    if value is None:
+        return None
+    fmt = (number_format or "").strip().lower()
+    if isinstance(value, datetime):
+        value = value.date()
+    if isinstance(value, date):
+        if fmt in HEADER_DATE_FORMATS:
+            return None
+        return f"{value.month}-{value.day}"
+    s = str(value).strip()
+    if not s:
+        return None
+    match = ISO_DATE.match(s)
+    if match:
+        return f"{int(match.group(2))}-{int(match.group(3))}"
+    return s
+
 def main() -> None:
     if not WORKBOOK.is_file():
         raise SystemExit(f"Workbook not found: {WORKBOOK}")
@@ -82,8 +107,11 @@ def main() -> None:
             header[3] and str(header[3]).strip().upper() == "POST"
         )
         banner = sheet_banner(ws)
-        for row in ws.iter_rows(min_row=4, max_row=120, min_col=1, max_col=36, values_only=True):
-            name, emp_raw, pos_raw, col4, _do = (row + (None,) * 5)[:5]
+        for row in ws.iter_rows(min_row=4, max_row=120, min_col=1, max_col=36):
+            name = row[0].value if row else None
+            emp_raw = row[1].value if len(row) > 1 else None
+            pos_raw = row[2].value if len(row) > 2 else None
+            col4 = row[3].value if len(row) > 3 else None
             if not name:
                 continue
             name_s = str(name).strip()
@@ -111,13 +139,11 @@ def main() -> None:
                 employees[key]["defaultPostLabel"] = post_label
             for col_idx in range(5, 36):
                 day = col_idx - 4
-                if day < 1 or day > 31:
+                if day < 1 or day > 31 or col_idx >= len(row):
                     continue
-                code_val = row[col_idx] if col_idx < len(row) else None
-                if code_val is None:
-                    continue
-                code = str(code_val).strip()
-                if not is_work_code(code):
+                cell = row[col_idx]
+                code = fmt_schedule_code(cell.value, cell.number_format)
+                if not code or not is_work_code(code):
                     continue
                 cells.append(
                     {

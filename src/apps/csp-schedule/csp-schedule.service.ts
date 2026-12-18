@@ -37,12 +37,17 @@ import {
   RotationPatternEntry,
 } from './utils/csp-rotation.util';
 import {
+  buildCallOffsTracker,
+  daysOffPatternFromNote,
+} from './utils/csp-call-offs.util';
+import {
   civilDateKey,
   daysInMonth,
   operationalDateFromParts,
   shiftBoundsUtc,
 } from './utils/csp-time.util';
 import {
+  CspAbsenceType as GqlCspAbsenceType,
   CspAssignmentType as GqlCspAssignmentType,
   CspScheduleRevisionStatus as GqlCspScheduleRevisionStatus,
   CspScheduleUnitRole as GqlCspScheduleUnitRole,
@@ -57,6 +62,7 @@ import {
   CspPreviewMonthResult,
   CspPublishResult,
   CspRevisionCompareView,
+  CspCallOffsTrackerView,
   CspScheduleMonthView,
   CspUnitContextView,
 } from './types/csp-schedule.types';
@@ -382,6 +388,135 @@ export class CspScheduleService {
       month: input.month,
       revision: this.revisionView(rev),
       rows,
+    };
+  }
+
+  async cspCallOffsTracker(
+    userId: number,
+    input: CspScheduleMonthQueryInput,
+  ): Promise<CspCallOffsTrackerView> {
+    const access = await this.access.resolveAccess(userId, input.unitCode);
+    const publishedOnly = access.role === 'EMPLOYEE';
+    const rev = await this.resolveRevision(
+      access,
+      input.year,
+      input.month,
+      input.revisionId,
+      publishedOnly,
+    );
+
+    let absences = await this.prisma.cspScheduleAbsence.findMany({
+      where: { revisionId: rev.id },
+      include: {
+        replacements: true,
+        assignment: {
+          include: {
+            employee: { include: { team: true } },
+            post: true,
+          },
+        },
+      },
+    });
+
+    if (input.teamId) {
+      absences = absences.filter(
+        (a) => a.assignment.employee.teamId === input.teamId,
+      );
+    }
+    if (input.shiftTemplateId) {
+      absences = absences.filter(
+        (a) => a.assignment.shiftTemplateId === input.shiftTemplateId,
+      );
+    }
+    if (input.search?.trim()) {
+      const q = input.search.trim().toLowerCase();
+      absences = absences.filter((a) => {
+        const e = a.assignment.employee;
+        return (
+          e.displayName.toLowerCase().includes(q) ||
+          e.employeeNumber.toLowerCase().includes(q)
+        );
+      });
+    }
+
+    absences.sort(
+      (a, b) =>
+        a.assignment.operationalDate.getTime() -
+        b.assignment.operationalDate.getTime(),
+    );
+
+    return this.buildCallOffsView(
+      input.year,
+      input.month,
+      access.timezone,
+      rev,
+      absences,
+    );
+  }
+
+  private buildCallOffsView(
+    year: number,
+    month: number,
+    tz: string,
+    rev: LoadedRevision,
+    absences: Array<{
+      id: string;
+      absenceType: string;
+      note: string | null;
+      replacements: Array<{ coverEmployeeId: string }>;
+      assignment: {
+        id: string;
+        scheduleCode: string | null;
+        operationalDate: Date;
+        employee: {
+          id: string;
+          employeeNumber: string;
+          displayName: string;
+          badgeId: string | null;
+          team: { label: string } | null;
+        };
+        post: { label: string } | null;
+      };
+    }>,
+  ): CspCallOffsTrackerView {
+    const rows = absences.map((a) => {
+      const emp = a.assignment.employee;
+      const area =
+        a.assignment.post?.label?.replace(/\s+/g, ' ').trim() ??
+        emp.team?.label?.replace(/\s+/g, ' ').trim() ??
+        null;
+      const covered = a.replacements.length > 0;
+      return {
+        absenceId: a.id,
+        assignmentId: a.assignment.id,
+        employeeId: emp.id,
+        employeeNumber: emp.employeeNumber,
+        displayName: emp.displayName,
+        badgeId: emp.badgeId,
+        areaLabel: area,
+        scheduleCode: a.assignment.scheduleCode,
+        daysOffPattern: daysOffPatternFromNote(a.note),
+        absenceType: a.absenceType,
+        note: a.note,
+        operationalDate: a.assignment.operationalDate,
+        covered,
+        coverEmployeeId: covered ? a.replacements[0].coverEmployeeId : null,
+      };
+    });
+
+    const days = buildCallOffsTracker(year, month, tz, rows).map((d) => ({
+      day: d.day,
+      entries: d.entries.map((e) => ({
+        ...e,
+        absenceType: e.absenceType as GqlCspAbsenceType,
+      })),
+    }));
+
+    return {
+      year,
+      month,
+      revision: this.revisionView(rev),
+      days,
     };
   }
 

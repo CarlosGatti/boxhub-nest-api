@@ -53,7 +53,7 @@ The December 2026 workbook has **51 sheets**. The UI must mirror **functions**, 
 | Team tabs (Sups, 1st Sec, …, Pods) | **Team filter** on monthly + daily views | `teamId` on `cspScheduleMonth` / `cspDailyRoster` |
 | Cols F–AJ ≈ days 1–31 | **Monthly grid** (people × days) | `cspScheduleMonth` |
 | Daily sheets `1.` … `31.` | **Daily roster** (3 shifts) | `cspDailyRoster` |
-| Call-Offs (autofill) | Mark **absence** + optional **replacement** | `cspRecordAbsence`, `cspAssignReplacement` |
+| Call-Offs (autofill) | **Call-offs** tab (days 1–31 lists) + mark absence on draft | `cspCallOffsTracker`, `cspRecordAbsence`, `cspAssignReplacement` |
 | Shortages_Admin / Staff Shortages | **Coverage** (required / filled / pending) | `cspCoverage` |
 | Combined / Combined Totals | **Validation** (POC: coverage + compare revisions) | `cspCoverage`, `cspCompareRevisions` |
 | Next month generation | **Preview** before create (no auto-publish) | `cspPreviewNextMonth`, `cspCreateDraft` |
@@ -252,6 +252,42 @@ query ScheduleMonth($input: CspScheduleMonthQueryInput!) {
 ```
 
 Input: `{ unitCode, year, month, teamId?, shiftTemplateId?, search? }`.
+
+### Admin — Call-offs tracker (Excel **Call-Offs (autofill)**)
+
+Same input shape as monthly grid (`CspScheduleMonthQueryInput`). Data comes from **`CspScheduleAbsence`** on the active revision (published, or draft if scheduler).
+
+```graphql
+query CallOffsTracker($input: CspScheduleMonthQueryInput!) {
+  cspCallOffsTracker(input: $input) {
+    year
+    month
+    revision { id version status lockVersion }
+    days {
+      day
+      entries {
+        absenceId
+        assignmentId
+        employeeNumber
+        displayName
+        badgeId
+        areaLabel
+        scheduleCode
+        daysOffPattern
+        monthlyTotal
+        absenceType
+        covered
+        coverEmployeeId
+      }
+    }
+  }
+}
+```
+
+- Horizontal scroll **day columns**; each cell = list of entries (name, badge, area, type, D/O, monthly total).
+- **Empty day** = `entries: []` (not Excel autofill).
+- **Add call-off:** `cspCreateDraft` → pick assignment on that day → `cspRecordAbsence` (optional `note: "d/o:SM"`) → refresh tracker → `cspAssignReplacement` if covered.
+- Do **not** reimplement Excel `SUMPRODUCT` / autofill in the browser.
 
 - **Sticky** first column (name + employee number) and header row (days).
 - Highlight **today** and weekends.
@@ -459,7 +495,7 @@ Stack: Next.js App Router, TypeScript, Tailwind. GraphQL to NEXT_PUBLIC_GRAPHQL_
 Deliver:
 1. Login + cspUnitContext role routing (employee vs scheduler).
 2. Employee: My Schedule (cspMySchedule).
-3. Admin: Monthly grid (cspScheduleMonth), Daily roster (cspDailyRoster), Coverage (cspCoverage).
+3. Admin: Monthly grid (`cspScheduleMonth`), Call-offs tab (`cspCallOffsTracker`), Daily roster (`cspDailyRoster`), Coverage (`cspCoverage`).
 4. Admin: create draft, batch edit with lockVersion, publish; absence + replacement flows.
 5. .env.example, README: API `:3000`, frontend `:3002`, login `/login`.
 6. English UI strings; preserve employeeNumber leading zeros.

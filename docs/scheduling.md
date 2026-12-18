@@ -48,7 +48,12 @@ Grupos de abas mapeados no JSON: OT Sched, visões de equipe, Combined / Totals,
 - `CspScheduleRevision` — versão, `DRAFT` | `PUBLISHED` | `ARCHIVED`, `lockVersion` para concorrência.
 - Funcionários: `employeeNumber` (string, zeros à esquerda), `badgeId`, `displayName` (sintético na seed).
 - `CspScheduleAssignment` — data operacional + `startsAt`/`endsAt` UTC.
-- Ausência / substituição: `CspScheduleAbsence`, `CspScheduleReplacement` (preserva vínculo com alocação original).
+- Ausência / substituição: `CspScheduleAbsence`, `CspScheduleReplacement` (preserva vínculo com alocação original). **Call-off tracker:** `cspCallOffsTracker` — não recalcula fórmulas do Excel; `monthlyTotal` = contagem na revisão. Nota opcional `d/o:SM` no campo `note` da ausência → coluna “Days Off”.
+- **Migrar Call-Offs do Excel (local):**
+  1. `npm run seed:csp-schedule:export` + `npm run seed:csp-schedule` (grade publicada)
+  2. `npm run seed:csp-call-offs:export` → `prisma/fixtures/csp-call-offs-december-2026-excel-snapshot.json`
+  3. `npm run seed:csp-call-offs:apply` → cria `CspScheduleAbsence` na revisão **publicada** (emp pelo EMP#/badge; exige alocação no dia)
+  4. Conferir: query GraphQL `cspCallOffsTracker`
 - Cobertura: regras `CspCoverageRule`; cálculo em `computeCoverageCells` (pendência = max(0, exigido − coberto)).
 
 ## GraphQL (inglês)
@@ -59,6 +64,7 @@ App header: usuário com acesso `CSP_SCHEDULE` (login GraphQL existente).
 |----------|-----------|
 | `cspMySchedule` | Próximos turnos publicados (funcionário) |
 | `cspScheduleMonth` | Grade mensal (não-EMPLOYEE) |
+| `cspCallOffsTracker` | Call-offs por dia (espelha aba **Call-Offs**; lê `CspScheduleAbsence` na revisão) |
 | `cspDailyRoster` | Três turnos no dia |
 | `cspCoverage` | Previsto / preenchido / pendente |
 | `cspPreviewNextMonth` | Prévia por rotação |

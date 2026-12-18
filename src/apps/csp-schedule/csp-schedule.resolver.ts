@@ -28,6 +28,7 @@ import {
   CspPreviewMonthResult,
   CspPublishResult,
   CspRevisionCompareView,
+  CspCallOffsTrackerView,
   CspScheduleMonthView,
   CspUnitContextView,
 } from './types/csp-schedule.types';
@@ -66,6 +67,15 @@ export class CspScheduleResolver {
     @Args('input') input: CspScheduleMonthQueryInput,
   ) {
     return this.schedule.cspScheduleMonth(user.id, input);
+  }
+
+  @RequireApp('CSP_SCHEDULE')
+  @Query(() => CspCallOffsTrackerView, { name: 'cspCallOffsTracker' })
+  cspCallOffsTracker(
+    @CurrentUser() user: User,
+    @Args('input') input: CspScheduleMonthQueryInput,
+  ) {
+    return this.schedule.cspCallOffsTracker(user.id, input);
   }
 
   @RequireApp('CSP_SCHEDULE')

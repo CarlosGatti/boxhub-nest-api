@@ -1,6 +1,7 @@
 import { Field, ID, Int, ObjectType } from '@nestjs/graphql';
 import GraphQLJSON from 'graphql-type-json';
 import {
+  CspAbsenceType,
   CspAssignmentType,
   CspScheduleRevisionStatus,
   CspScheduleUnitRole,
@@ -148,6 +149,75 @@ export class CspScheduleMonthRow {
 
   @Field(() => [CspScheduleMonthCell])
   days!: CspScheduleMonthCell[];
+}
+
+@ObjectType()
+export class CspCallOffTrackerEntry {
+  @Field(() => ID)
+  absenceId!: string;
+
+  @Field(() => ID)
+  assignmentId!: string;
+
+  @Field(() => ID)
+  employeeId!: string;
+
+  @Field(() => String)
+  employeeNumber!: string;
+
+  @Field(() => String)
+  displayName!: string;
+
+  @Field(() => String, { nullable: true })
+  badgeId?: string | null;
+
+  @Field(() => String, { nullable: true })
+  areaLabel?: string | null;
+
+  @Field(() => String, { nullable: true })
+  scheduleCode?: string | null;
+
+  @Field(() => String, { nullable: true })
+  daysOffPattern?: string | null;
+
+  @Field(() => Int)
+  monthlyTotal!: number;
+
+  @Field(() => CspAbsenceType)
+  absenceType!: CspAbsenceType;
+
+  @Field(() => String, { nullable: true })
+  note?: string | null;
+
+  @Field(() => Boolean)
+  covered!: boolean;
+
+  @Field(() => ID, { nullable: true })
+  coverEmployeeId?: string | null;
+}
+
+@ObjectType()
+export class CspCallOffTrackerDay {
+  @Field(() => Int)
+  day!: number;
+
+  @Field(() => [CspCallOffTrackerEntry])
+  entries!: CspCallOffTrackerEntry[];
+}
+
+@ObjectType()
+export class CspCallOffsTrackerView {
+  @Field(() => Int)
+  year!: number;
+
+  @Field(() => Int)
+  month!: number;
+
+  @Field(() => CspScheduleRevisionView)
+  revision!: CspScheduleRevisionView;
+
+  @Field(() => [CspCallOffTrackerDay])
+  days!: CspCallOffTrackerDay[];
 }
 
 @ObjectType()
