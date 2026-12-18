@@ -218,7 +218,7 @@ export class CspScheduleService {
       where,
       include: {
         absences: true,
-        replacementsAsOriginal: true,
+        replacementsAsOriginal: { include: { coverEmployee: true } },
         shiftTemplate: true,
         post: true,
         employee: true,
@@ -227,33 +227,47 @@ export class CspScheduleService {
     });
 
     const absentIds = new Set<string>();
+    const coverAssignmentIds = new Set<string>();
     for (const a of rows) {
       if (a.absences.length > 0) {
         absentIds.add(a.id);
       }
+      for (const replacement of a.replacementsAsOriginal) {
+        if (replacement.coverAssignmentId) {
+          coverAssignmentIds.add(replacement.coverAssignmentId);
+        }
+      }
     }
 
-    return rows.map((a) => ({
-      id: a.id,
-      employeeId: a.employeeId,
-      operationalDate: a.operationalDate,
-      startsAt: a.startsAt,
-      endsAt: a.endsAt,
-      postId: a.postId,
-      shiftTemplateId: a.shiftTemplateId,
-      shiftCode: a.shiftTemplate.code,
-      shiftLabel: a.shiftTemplate.label,
-      postCode: a.post?.code ?? null,
-      postLabel: a.post?.label ?? null,
-      employeeNumber: a.employee.employeeNumber,
-      employeeDisplayName: a.employee.displayName,
-      assignmentType: a.assignmentType as GqlCspAssignmentType,
-      scheduleCode: a.scheduleCode,
-      absent: absentIds.has(a.id),
-      absenceId: a.absences[0]?.id ?? null,
-      replacementCoverEmployeeId:
-        a.replacementsAsOriginal[0]?.coverEmployeeId ?? null,
-    }));
+    return rows.map((a) => {
+      const replacement = a.replacementsAsOriginal[0];
+      const absence = a.absences[0];
+      return {
+        id: a.id,
+        employeeId: a.employeeId,
+        operationalDate: a.operationalDate,
+        startsAt: a.startsAt,
+        endsAt: a.endsAt,
+        postId: a.postId,
+        shiftTemplateId: a.shiftTemplateId,
+        shiftCode: a.shiftTemplate.code,
+        shiftLabel: a.shiftTemplate.label,
+        postCode: a.post?.code ?? null,
+        postLabel: a.post?.label ?? null,
+        employeeNumber: a.employee.employeeNumber,
+        employeeDisplayName: a.employee.displayName,
+        assignmentType: a.assignmentType as GqlCspAssignmentType,
+        scheduleCode: a.scheduleCode,
+        absent: absentIds.has(a.id),
+        absenceId: absence?.id ?? null,
+        absenceType: (absence?.absenceType as GqlCspAbsenceType) ?? null,
+        isReplacementCover: coverAssignmentIds.has(a.id),
+        replacementCoverEmployeeId: replacement?.coverEmployeeId ?? null,
+        replacementCoverDisplayName: replacement?.coverEmployee.displayName ?? null,
+        replacementCoverEmployeeNumber: replacement?.coverEmployee.employeeNumber ?? null,
+        replacementNote: replacement?.note ?? null,
+      };
+    });
   }
 
   private revisionView(rev: LoadedRevision) {
@@ -411,7 +425,7 @@ export class CspScheduleService {
     let absences = await this.prisma.cspScheduleAbsence.findMany({
       where: { revisionId: rev.id },
       include: {
-        replacements: true,
+        replacements: { include: { coverEmployee: true } },
         assignment: {
           include: {
             employee: { include: { team: true } },
@@ -466,7 +480,11 @@ export class CspScheduleService {
       id: string;
       absenceType: string;
       note: string | null;
-      replacements: Array<{ coverEmployeeId: string }>;
+      replacements: Array<{
+        coverEmployeeId: string;
+        note: string | null;
+        coverEmployee: { displayName: string; employeeNumber: string };
+      }>;
       assignment: {
         id: string;
         scheduleCode: string | null;
@@ -504,6 +522,11 @@ export class CspScheduleService {
         operationalDate: a.assignment.operationalDate,
         covered,
         coverEmployeeId: covered ? a.replacements[0].coverEmployeeId : null,
+        coverDisplayName: covered ? a.replacements[0].coverEmployee.displayName : null,
+        coverEmployeeNumber: covered
+          ? a.replacements[0].coverEmployee.employeeNumber
+          : null,
+        coverNote: covered ? a.replacements[0].note : null,
       };
     });
 

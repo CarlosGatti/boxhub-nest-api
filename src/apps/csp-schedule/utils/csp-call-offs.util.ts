@@ -15,6 +15,9 @@ export type CallOffSourceRow = {
   operationalDate: Date;
   covered: boolean;
   coverEmployeeId: string | null;
+  coverDisplayName?: string | null;
+  coverEmployeeNumber?: string | null;
+  coverNote?: string | null;
 };
 
 export type CallOffDayBucket = {
@@ -37,6 +40,9 @@ export type CallOffTrackerEntry = {
   note: string | null;
   covered: boolean;
   coverEmployeeId: string | null;
+  coverDisplayName?: string | null;
+  coverEmployeeNumber?: string | null;
+  coverNote?: string | null;
 };
 
 /** Day-of-month for Prisma `@db.Date` (UTC civil date, same as schedule month grid). */
@@ -78,6 +84,9 @@ export function buildCallOffsTracker(
       note: r.note,
       covered: r.covered,
       coverEmployeeId: r.coverEmployeeId,
+      coverDisplayName: r.coverDisplayName ?? null,
+      coverEmployeeNumber: r.coverEmployeeNumber ?? null,
+      coverNote: r.coverNote ?? null,
     };
     const list = buckets.get(day) ?? [];
     list.push(entry);

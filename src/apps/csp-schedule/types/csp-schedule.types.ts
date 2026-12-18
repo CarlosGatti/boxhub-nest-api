@@ -102,8 +102,23 @@ export class CspAssignmentView {
   @Field(() => ID, { nullable: true })
   absenceId?: string | null;
 
+  @Field(() => CspAbsenceType, { nullable: true })
+  absenceType?: CspAbsenceType | null;
+
+  @Field(() => Boolean)
+  isReplacementCover!: boolean;
+
   @Field(() => ID, { nullable: true })
   replacementCoverEmployeeId?: string | null;
+
+  @Field(() => String, { nullable: true })
+  replacementCoverDisplayName?: string | null;
+
+  @Field(() => String, { nullable: true })
+  replacementCoverEmployeeNumber?: string | null;
+
+  @Field(() => String, { nullable: true })
+  replacementNote?: string | null;
 }
 
 @ObjectType()
@@ -197,6 +212,15 @@ export class CspCallOffTrackerEntry {
 
   @Field(() => ID, { nullable: true })
   coverEmployeeId?: string | null;
+
+  @Field(() => String, { nullable: true })
+  coverDisplayName?: string | null;
+
+  @Field(() => String, { nullable: true })
+  coverEmployeeNumber?: string | null;
+
+  @Field(() => String, { nullable: true })
+  coverNote?: string | null;
 }
 
 @ObjectType()
