@@ -21,6 +21,7 @@ import {
   CspPreviewNextMonthInput,
   CspPublishInput,
   CspRecordAbsenceInput,
+  CspRemoveAbsenceInput,
   CspScheduleMonthQueryInput,
 } from './dto/csp-schedule.inputs';
 import {
@@ -40,6 +41,7 @@ import {
   buildCallOffsTracker,
   daysOffPatternFromNote,
 } from './utils/csp-call-offs.util';
+import { cloneRevisionScheduleContent } from './utils/csp-revision-clone.util';
 import {
   civilDateKey,
   daysInMonth,
@@ -248,6 +250,7 @@ export class CspScheduleService {
       assignmentType: a.assignmentType as GqlCspAssignmentType,
       scheduleCode: a.scheduleCode,
       absent: absentIds.has(a.id),
+      absenceId: a.absences[0]?.id ?? null,
       replacementCoverEmployeeId:
         a.replacementsAsOriginal[0]?.coverEmployeeId ?? null,
     }));
@@ -674,25 +677,63 @@ export class CspScheduleService {
       throw new ConflictException('Draft already exists for this month');
     }
 
+    const sourceRevisionId =
+      input.parentRevisionId ?? month.publishedRevisionId ?? null;
+    if (input.parentRevisionId) {
+      const parent = await this.prisma.cspScheduleRevision.findFirst({
+        where: {
+          id: input.parentRevisionId,
+          scheduleMonthId: month.id,
+        },
+      });
+      if (!parent) {
+        throw new BadRequestException(
+          'parentRevisionId not found for this schedule month',
+        );
+      }
+    }
+
     const last = await this.prisma.cspScheduleRevision.findFirst({
       where: { scheduleMonthId: month.id },
       orderBy: { version: 'desc' },
     });
     const version = (last?.version ?? 0) + 1;
 
-    const rev = await this.prisma.cspScheduleRevision.create({
-      data: {
-        scheduleMonthId: month.id,
-        version,
-        status: CspScheduleRevisionStatus.DRAFT,
-        createdByUserId: userId,
-        parentRevisionId: input.parentRevisionId,
-        correctionNote: input.correctionNote,
-      },
-    });
+    const { rev, cloneStats } = await this.prisma.$transaction(async (tx) => {
+      const draft = await tx.cspScheduleRevision.create({
+        data: {
+          scheduleMonthId: month.id,
+          version,
+          status: CspScheduleRevisionStatus.DRAFT,
+          createdByUserId: userId,
+          parentRevisionId: sourceRevisionId,
+          correctionNote: input.correctionNote,
+        },
+      });
 
-    await this.audit(access.unitId, userId, rev.id, 'CREATE_DRAFT', {
-      version,
+      let cloneStats = { assignments: 0, absences: 0, replacements: 0 };
+      if (sourceRevisionId) {
+        cloneStats = await cloneRevisionScheduleContent(
+          tx,
+          sourceRevisionId,
+          draft.id,
+        );
+      }
+
+      await this.audit(
+        access.unitId,
+        userId,
+        draft.id,
+        'CREATE_DRAFT',
+        {
+          version,
+          parentRevisionId: sourceRevisionId,
+          ...cloneStats,
+        },
+        tx,
+      );
+
+      return { rev: draft, cloneStats };
     });
 
     const result = {
@@ -925,6 +966,65 @@ export class CspScheduleService {
         data: { lockVersion: { increment: 1 } },
       });
       return absence;
+    });
+  }
+
+  async cspRemoveAbsence(userId: number, input: CspRemoveAbsenceInput) {
+    const access = await this.access.resolveAccess(userId, input.unitCode);
+    this.access.assertCanEdit(access);
+    if (!input.absenceId && !input.assignmentId) {
+      throw new BadRequestException('absenceId or assignmentId is required');
+    }
+    return this.prisma.$transaction(async (tx) => {
+      const rev = await this.assertDraftLock(
+        tx,
+        input.revisionId,
+        access,
+        input.expectedLockVersion,
+      );
+      const absence = input.absenceId
+        ? await tx.cspScheduleAbsence.findFirst({
+            where: { id: input.absenceId, revisionId: rev.id },
+            include: { replacements: true },
+          })
+        : await tx.cspScheduleAbsence.findFirst({
+            where: { assignmentId: input.assignmentId, revisionId: rev.id },
+            include: { replacements: true },
+          });
+      if (!absence) {
+        throw new NotFoundException('Absence not found');
+      }
+      const coverAssignmentIds = absence.replacements
+        .map((r) => r.coverAssignmentId)
+        .filter((id): id is string => Boolean(id));
+      await tx.cspScheduleAbsence.delete({ where: { id: absence.id } });
+      if (coverAssignmentIds.length > 0) {
+        await tx.cspScheduleAssignment.deleteMany({
+          where: { id: { in: coverAssignmentIds }, revisionId: rev.id },
+        });
+      }
+      const updated = await tx.cspScheduleRevision.update({
+        where: { id: rev.id },
+        data: { lockVersion: { increment: 1 } },
+      });
+      await this.audit(
+        access.unitId,
+        userId,
+        rev.id,
+        'REMOVE_ABSENCE',
+        {
+          absenceId: absence.id,
+          assignmentId: absence.assignmentId,
+          removedCoverCount: coverAssignmentIds.length,
+        },
+        tx,
+      );
+      return {
+        absenceId: absence.id,
+        assignmentId: absence.assignmentId,
+        lockVersion: updated.lockVersion,
+        removedCoverCount: coverAssignmentIds.length,
+      };
     });
   }
 

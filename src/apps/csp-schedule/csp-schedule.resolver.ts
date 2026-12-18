@@ -16,6 +16,7 @@ import {
   CspPreviewNextMonthInput,
   CspPublishInput,
   CspRecordAbsenceInput,
+  CspRemoveAbsenceInput,
   CspScheduleMonthQueryInput,
   CspUnitScopeInput,
 } from './dto/csp-schedule.inputs';
@@ -27,6 +28,7 @@ import {
   CspMyScheduleResult,
   CspPreviewMonthResult,
   CspPublishResult,
+  CspRemoveAbsenceResult,
   CspRevisionCompareView,
   CspCallOffsTrackerView,
   CspScheduleMonthView,
@@ -155,6 +157,15 @@ export class CspScheduleResolver {
     @Args('input') input: CspRecordAbsenceInput,
   ) {
     return this.schedule.cspRecordAbsence(user.id, input);
+  }
+
+  @RequireApp('CSP_SCHEDULE')
+  @Mutation(() => CspRemoveAbsenceResult, { name: 'cspRemoveAbsence' })
+  cspRemoveAbsence(
+    @CurrentUser() user: User,
+    @Args('input') input: CspRemoveAbsenceInput,
+  ) {
+    return this.schedule.cspRemoveAbsence(user.id, input);
   }
 
   @RequireApp('CSP_SCHEDULE')

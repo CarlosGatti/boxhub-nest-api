@@ -253,9 +253,29 @@ query ScheduleMonth($input: CspScheduleMonthQueryInput!) {
 
 Input: `{ unitCode, year, month, teamId?, shiftTemplateId?, search? }`.
 
-### Admin — Call-offs tracker (Excel **Call-Offs (autofill)**)
+### Admin — Call-offs (Excel **Call-Offs (autofill)**) — **sim, gerenciável pela API**
 
-Same input shape as monthly grid (`CspScheduleMonthQueryInput`). Data comes from **`CspScheduleAbsence`** on the active revision (published, or draft if scheduler).
+Call-offs são **`CspScheduleAbsence`** ligados a um **`assignment`** (turno na revisão). O backend expõe leitura + criação em **rascunho**; não há mutation de editar/remover ausência ainda.
+
+| Ação | Operação GraphQL | Quem |
+|------|------------------|------|
+| Listar mês (aba Call-Offs) | `cspCallOffsTracker` | Scheduler+ (draft); Employee só **publicado** |
+| Marcar call-off / leave | `cspRecordAbsence` | `UNIT_ADMIN` / `SCHEDULER`, **só revisão DRAFT** |
+| Desfazer call-off | `cspRemoveAbsence` | Idem (também remove cover assignment, se houver) |
+| Cobrir turno | `cspAssignReplacement` | Idem (cria assignment do cover + `CspScheduleReplacement`) |
+| Tornar visível ao employee | `cspPublishSchedule` | Publica o draft (arquiva revisão publicada anterior) |
+
+**Import Excel (ops):** script `seed:csp-call-offs:apply` grava ausências na revisão **publicada** — fora do GraphQL. O frontend **lê** esses dados via `cspCallOffsTracker` sem draft aberto.
+
+#### Qual revisão usar?
+
+`resolveRevision` (mesma regra para grade e tracker):
+
+1. Se `input.revisionId` vier na query → usa essa revisão.
+2. Senão, se existir **DRAFT** → scheduler vê o draft (employee não).
+3. Senão → **published**.
+
+Guarde sempre `revision.id` + `revision.lockVersion` retornados pelo tracker ou `cspScheduleMonth` antes de mutações.
 
 ```graphql
 query CallOffsTracker($input: CspScheduleMonthQueryInput!) {
@@ -268,6 +288,7 @@ query CallOffsTracker($input: CspScheduleMonthQueryInput!) {
       entries {
         absenceId
         assignmentId
+        employeeId
         employeeNumber
         displayName
         badgeId
@@ -276,6 +297,7 @@ query CallOffsTracker($input: CspScheduleMonthQueryInput!) {
         daysOffPattern
         monthlyTotal
         absenceType
+        note
         covered
         coverEmployeeId
       }
@@ -284,14 +306,104 @@ query CallOffsTracker($input: CspScheduleMonthQueryInput!) {
 }
 ```
 
-- Horizontal scroll **day columns**; each cell = list of entries (name, badge, area, type, D/O, monthly total).
-- **Empty day** = `entries: []` (not Excel autofill).
-- **Add call-off:** `cspCreateDraft` → pick assignment on that day → `cspRecordAbsence` (optional `note: "d/o:SM"`) → refresh tracker → `cspAssignReplacement` if covered.
-- Do **not** reimplement Excel `SUMPRODUCT` / autofill in the browser.
+Input: `{ unitCode, year, month, revisionId?, teamId?, shiftTemplateId?, search? }`.
 
-- **Sticky** first column (name + employee number) and header row (days).
-- Highlight **today** and weekends.
-- **Mobile:** list by day (`cspDailyRoster` or filter month client-side).
+**Colunas vs Excel**
+
+| Excel | API |
+|-------|-----|
+| Name / Badge | `displayName`, `badgeId`, `employeeNumber` |
+| Area | `areaLabel` (post do assignment ou `team.label`) |
+| Type | `scheduleCode` do assignment + `absenceType` (`CALL_OFF`, `LEAVE`, `OTHER`) |
+| Days Off | `daysOffPattern` parseado de `note` (`d/o:SM`) |
+| Monthly Total | `monthlyTotal` = contagem na **mesma revisão** (não é fórmula Excel) |
+
+**Convenção de `note` ao criar** (espelha import):
+
+```text
+d/o:SM area:1st SEC
+```
+
+Só `d/o:…` é obrigatório para a coluna D/O; `area:…` é opcional (area na UI costuma vir do post/time).
+
+#### Fluxo UI — adicionar call-off (scheduler)
+
+1. **Carregar contexto:** `cspUnitContext` → `canEditSchedule`.
+2. **Revisão editável:** se `revision.status === PUBLISHED` e `canEditSchedule`, CTA **“Edit schedule (draft)”** → `cspCreateDraft` (opcional `parentRevisionId`; default = **copia a revisão publicada** — assignments, call-offs importados e coberturas).
+3. **Achar `assignmentId`:** na célula do dia em `cspScheduleMonth` (mesmo `revisionId` do draft) ou `cspDailyRoster` (`absent: false`); exige turno naquele dia.
+4. **Registrar ausência:**
+
+```graphql
+mutation RecordAbsence($input: CspRecordAbsenceInput!) {
+  cspRecordAbsence(input: $input) {
+    id
+    absenceType
+    note
+  }
+}
+```
+
+Exemplo de variáveis:
+
+```json
+{
+  "input": {
+    "unitCode": "csp-demo",
+    "revisionId": "<draft-revision-id>",
+    "assignmentId": "<assignment-uuid>",
+    "absenceType": "CALL_OFF",
+    "note": "d/o:SM",
+    "expectedLockVersion": 3
+  }
+}
+```
+
+`absenceType: LEAVE` para FML / licença. Após sucesso, **incrementar** `lockVersion` local (+1 retornado na prática via nova leitura).
+
+5. **Opcional — cobertura:**
+
+```graphql
+mutation AssignReplacement($input: CspAssignReplacementInput!) {
+  cspAssignReplacement(input: $input) { id coverEmployeeId coverAssignmentId }
+}
+```
+
+`coverEmployeeId` = `CspScheduleEmployee.id` (não EMP#). API valida overlap no cover. `covered: true` no tracker quando existe replacement.
+
+6. **Atualizar UI:** `refetch` `cspCallOffsTracker`, `cspCoverage`, `cspDailyRoster`.
+7. **Publicar:** `cspPublishSchedule` quando cobertura ok (`UNRESOLVED_COVERAGE` bloqueia).
+
+#### Fluxo UI — só visualizar (produção com import)
+
+- Sem draft: query tracker **sem** `revisionId` → dados importados na publicada.
+- **Desabilitar** “Add call-off” se `revision.status !== DRAFT` ou `!canEditSchedule`.
+- Employee: mesma query com papel `EMPLOYEE` → sempre publicada; lista **sem** dados de draft.
+
+#### Erros que o frontend deve tratar
+
+| Resposta | UX |
+|----------|-----|
+| `LOCK_VERSION_MISMATCH` | Toast + recarregar mês/tracker |
+| `Only draft revisions can be edited` | Pedir criar/abrir draft |
+| `Cover employee has overlapping shift` | Escolher outro cover |
+| `UNRESOLVED_COVERAGE` no publish | Abrir painel Coverage |
+
+#### Limitações atuais do backend (não inventar no UI)
+
+- **Sem** `cspUpdateAbsence` (para corrigir tipo/nota: remove e grava de novo no draft).
+- `cspRemoveAbsence` desfaz call-off **só em DRAFT** (também remove cover assignment, se houver).
+- Uma ausência por assignment é a regra de negócio esperada; a API não tem `@@unique` — evite duplo submit.
+- Não recalcular autofill Excel (`SUMPRODUCT`, etc.) no browser.
+
+**Telefonema “não venho hoje” (scheduler):** `cspCreateDraft` → tracker/roster no **draft** (cópia da publicada) → `cspRecordAbsence` no `assignmentId` do dia → opcional `cspAssignReplacement` → `cspPublishSchedule`.
+
+#### Layout sugerido (Call-offs tab)
+
+- Scroll horizontal **31 colunas** (dias); cada célula = lista de `entries`.
+- **Sticky** header (dias) + legenda de `absenceType`.
+- Destaque **hoje** / fim de semana.
+- **Mobile:** lista agrupada por dia (`days[].entries`).
+- Rota: `(admin)/call-offs/page.tsx` ou aba ao lado de Monthly Schedule.
 
 ### Admin — Daily roster
 
@@ -371,12 +483,7 @@ mutation Publish($input: CspPublishInput!) {
 
 ### Absence + replacement
 
-```graphql
-mutation RecordAbsence($input: CspRecordAbsenceInput!) { cspRecordAbsence(input: $input) { id } }
-mutation AssignReplacement($input: CspAssignReplacementInput!) { cspAssignReplacement(input: $input) { id } }
-```
-
-Flow: select assignment → Call-off → optional pick cover employee → closes coverage gap in POC demo.
+Ver secção **Admin — Call-offs** acima (mutations completas, `expectedLockVersion`, tipos `CspAbsenceType`).
 
 ### Next month preview
 
@@ -419,7 +526,7 @@ No monthly grid, no export all, no coverage admin.
 
 | Area | Features |
 |------|----------|
-| **Nav** | Monthly Schedule · Daily Roster · Coverage · (Settings later) |
+| **Nav** | Monthly Schedule · **Call-offs** · Daily Roster · Coverage · (Settings later) |
 | **Toolbar** | Month prev/next, **Today**, team filter, shift filter, search by name/number |
 | **Monthly** | Grid edit: keyboard cell entry, range select preview, save batch |
 | **Daily** | Three columns (1st / 2nd / 3rd); shortages badge; print stylesheet `@media print` |
@@ -438,6 +545,7 @@ app/
   (auth)/login/page.tsx
   (employee)/my-schedule/page.tsx
   (admin)/schedule/page.tsx          # monthly
+  (admin)/call-offs/page.tsx         # cspCallOffsTracker
   (admin)/schedule/day/[date]/page.tsx
   (admin)/coverage/page.tsx
 lib/
@@ -451,6 +559,7 @@ components/
     MonthGrid.tsx
     DayRoster.tsx
     CoverageTable.tsx
+    CallOffsMonthBoard.tsx
     EmployeeShiftList.tsx
 ```
 

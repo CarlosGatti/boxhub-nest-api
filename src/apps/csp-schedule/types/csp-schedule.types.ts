@@ -100,6 +100,9 @@ export class CspAssignmentView {
   absent!: boolean;
 
   @Field(() => ID, { nullable: true })
+  absenceId?: string | null;
+
+  @Field(() => ID, { nullable: true })
   replacementCoverEmployeeId?: string | null;
 }
 
@@ -362,4 +365,19 @@ export class CspCreateDraftResult {
 
   @Field(() => Int)
   lockVersion!: number;
+}
+
+@ObjectType()
+export class CspRemoveAbsenceResult {
+  @Field(() => ID)
+  absenceId!: string;
+
+  @Field(() => ID)
+  assignmentId!: string;
+
+  @Field(() => Int)
+  lockVersion!: number;
+
+  @Field(() => Int)
+  removedCoverCount!: number;
 }

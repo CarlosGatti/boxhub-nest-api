@@ -49,6 +49,7 @@ Grupos de abas mapeados no JSON: OT Sched, visões de equipe, Combined / Totals,
 - Funcionários: `employeeNumber` (string, zeros à esquerda), `badgeId`, `displayName` (sintético na seed).
 - `CspScheduleAssignment` — data operacional + `startsAt`/`endsAt` UTC.
 - Ausência / substituição: `CspScheduleAbsence`, `CspScheduleReplacement` (preserva vínculo com alocação original). **Call-off tracker:** `cspCallOffsTracker` — não recalcula fórmulas do Excel; `monthlyTotal` = contagem na revisão. Nota opcional `d/o:SM` no campo `note` da ausência → coluna “Days Off”.
+- **`cspCreateDraft`** clona assignments + absences + replacements da revisão publicada (ou `parentRevisionId`) para permitir `cspRecordAbsence` sobre o mês importado antes de publicar.
 - **Migrar Call-Offs do Excel (local):**
   1. `npm run seed:csp-schedule:export` + `npm run seed:csp-schedule` (grade publicada)
   2. `npm run seed:csp-call-offs:export` → `prisma/fixtures/csp-call-offs-december-2026-excel-snapshot.json`
@@ -70,7 +71,7 @@ scp prisma/fixtures/csp-december-2026-excel-snapshot.json \
 
 # VPS (backup antes)
 cd /home/boxhub/boxhub-api && source ~/.nvm/nvm.sh && nvm use 22
-export CSP_SCHEDULER_EMAIL=... CSP_SEED_PASSWORD=... CSP_LINK_EMPLOYEE_NUMBER=24024
+export CSP_SCHEDULER_EMAIL="seu@email.com" CSP_SEED_PASSWORD="senha-forte" CSP_LINK_EMPLOYEE_NUMBER=24024
 CSP_SEED_ALLOW_DESTRUCTIVE=1 npm run seed:csp-prod:schedule
 npm run seed:csp-prod:call-offs
 ```
@@ -105,7 +106,7 @@ App header: usuário com acesso `CSP_SCHEDULE` (login GraphQL existente).
 | `cspCompareRevisions` | Diff resumido entre revisões |
 | `cspUnitContext` | Papel na unidade + flags de UI (roteamento employee vs admin) |
 
-**Frontend (UX):** ver [`csp-schedule-frontend-cursor-agent.md`](./csp-schedule-frontend-cursor-agent.md).
+**Frontend (UX + Call-offs):** ver [`csp-schedule-frontend-cursor-agent.md`](./csp-schedule-frontend-cursor-agent.md) — leitura `cspCallOffsTracker`; escrita `cspRecordAbsence` / `cspAssignReplacement` em **draft** apenas.
 
 ## Implantação local
 

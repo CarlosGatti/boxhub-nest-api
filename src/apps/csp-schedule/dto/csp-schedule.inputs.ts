@@ -185,6 +185,31 @@ export class CspRecordAbsenceInput {
 }
 
 @InputType()
+export class CspRemoveAbsenceInput {
+  @Field(() => String)
+  @IsString()
+  unitCode!: string;
+
+  @Field(() => ID)
+  @IsString()
+  revisionId!: string;
+
+  @Field(() => ID, { nullable: true })
+  @IsOptional()
+  @IsString()
+  absenceId?: string;
+
+  @Field(() => ID, { nullable: true })
+  @IsOptional()
+  @IsString()
+  assignmentId?: string;
+
+  @Field(() => Int)
+  @IsInt()
+  expectedLockVersion!: number;
+}
+
+@InputType()
 export class CspAssignReplacementInput {
   @Field(() => String)
   @IsString()
