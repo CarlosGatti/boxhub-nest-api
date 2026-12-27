@@ -45,6 +45,12 @@ import { DefinedAcademyUserCareerProfile } from '../defined-academy-user-career-
 import { CspScheduleUnitMember } from '../csp-schedule-unit-member/csp-schedule-unit-member.model';
 import { CspScheduleRevision } from '../csp-schedule-revision/csp-schedule-revision.model';
 import { CspScheduleAuditEvent } from '../csp-schedule-audit-event/csp-schedule-audit-event.model';
+import { CspFacilityMember } from '../csp-facility-member/csp-facility-member.model';
+import { CspHousingAssignment } from '../csp-housing-assignment/csp-housing-assignment.model';
+import { CspDeescalationRequest } from '../csp-deescalation-request/csp-deescalation-request.model';
+import { CspDeescalationRequestEvent } from '../csp-deescalation-request-event/csp-deescalation-request-event.model';
+import { CspShiftHandoff } from '../csp-shift-handoff/csp-shift-handoff.model';
+import { CspOperationsAuditEvent } from '../csp-operations-audit-event/csp-operations-audit-event.model';
 import { BillingCustomer } from '../billing-customer/billing-customer.model';
 import { BillingSubscription } from '../billing-subscription/billing-subscription.model';
 import { PomodoroTask } from '../pomodoro-task/pomodoro-task.model';
@@ -264,6 +270,24 @@ export class User {
 
     @Field(() => [CspScheduleAuditEvent], {nullable:true})
     cspScheduleAuditEvents?: Array<CspScheduleAuditEvent>;
+
+    @Field(() => [CspFacilityMember], {nullable:true})
+    cspFacilityMemberships?: Array<CspFacilityMember>;
+
+    @Field(() => [CspHousingAssignment], {nullable:true})
+    cspHousingAssignmentsVerified?: Array<CspHousingAssignment>;
+
+    @Field(() => [CspDeescalationRequest], {nullable:true})
+    cspDeescalationRequestsCreated?: Array<CspDeescalationRequest>;
+
+    @Field(() => [CspDeescalationRequestEvent], {nullable:true})
+    cspDeescalationEvents?: Array<CspDeescalationRequestEvent>;
+
+    @Field(() => [CspShiftHandoff], {nullable:true})
+    cspShiftHandoffsAcknowledged?: Array<CspShiftHandoff>;
+
+    @Field(() => [CspOperationsAuditEvent], {nullable:true})
+    cspOperationsAuditEvents?: Array<CspOperationsAuditEvent>;
 
     @Field(() => BillingCustomer, {nullable:true})
     billingCustomer?: BillingCustomer | null;

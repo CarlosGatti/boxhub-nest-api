@@ -46,6 +46,12 @@ import { DefinedAcademyUserCareerProfileOrderByRelationAggregateInput } from '..
 import { CspScheduleUnitMemberOrderByRelationAggregateInput } from '../csp-schedule-unit-member/csp-schedule-unit-member-order-by-relation-aggregate.input';
 import { CspScheduleRevisionOrderByRelationAggregateInput } from '../csp-schedule-revision/csp-schedule-revision-order-by-relation-aggregate.input';
 import { CspScheduleAuditEventOrderByRelationAggregateInput } from '../csp-schedule-audit-event/csp-schedule-audit-event-order-by-relation-aggregate.input';
+import { CspFacilityMemberOrderByRelationAggregateInput } from '../csp-facility-member/csp-facility-member-order-by-relation-aggregate.input';
+import { CspHousingAssignmentOrderByRelationAggregateInput } from '../csp-housing-assignment/csp-housing-assignment-order-by-relation-aggregate.input';
+import { CspDeescalationRequestOrderByRelationAggregateInput } from '../csp-deescalation-request/csp-deescalation-request-order-by-relation-aggregate.input';
+import { CspDeescalationRequestEventOrderByRelationAggregateInput } from '../csp-deescalation-request-event/csp-deescalation-request-event-order-by-relation-aggregate.input';
+import { CspShiftHandoffOrderByRelationAggregateInput } from '../csp-shift-handoff/csp-shift-handoff-order-by-relation-aggregate.input';
+import { CspOperationsAuditEventOrderByRelationAggregateInput } from '../csp-operations-audit-event/csp-operations-audit-event-order-by-relation-aggregate.input';
 import { BillingCustomerOrderByWithRelationInput } from '../billing-customer/billing-customer-order-by-with-relation.input';
 import { BillingSubscriptionOrderByRelationAggregateInput } from '../billing-subscription/billing-subscription-order-by-relation-aggregate.input';
 import { PomodoroTaskOrderByRelationAggregateInput } from '../pomodoro-task/pomodoro-task-order-by-relation-aggregate.input';
@@ -270,6 +276,24 @@ export class UserOrderByWithRelationInput {
 
     @Field(() => CspScheduleAuditEventOrderByRelationAggregateInput, {nullable:true})
     cspScheduleAuditEvents?: CspScheduleAuditEventOrderByRelationAggregateInput;
+
+    @Field(() => CspFacilityMemberOrderByRelationAggregateInput, {nullable:true})
+    cspFacilityMemberships?: CspFacilityMemberOrderByRelationAggregateInput;
+
+    @Field(() => CspHousingAssignmentOrderByRelationAggregateInput, {nullable:true})
+    cspHousingAssignmentsVerified?: CspHousingAssignmentOrderByRelationAggregateInput;
+
+    @Field(() => CspDeescalationRequestOrderByRelationAggregateInput, {nullable:true})
+    cspDeescalationRequestsCreated?: CspDeescalationRequestOrderByRelationAggregateInput;
+
+    @Field(() => CspDeescalationRequestEventOrderByRelationAggregateInput, {nullable:true})
+    cspDeescalationEvents?: CspDeescalationRequestEventOrderByRelationAggregateInput;
+
+    @Field(() => CspShiftHandoffOrderByRelationAggregateInput, {nullable:true})
+    cspShiftHandoffsAcknowledged?: CspShiftHandoffOrderByRelationAggregateInput;
+
+    @Field(() => CspOperationsAuditEventOrderByRelationAggregateInput, {nullable:true})
+    cspOperationsAuditEvents?: CspOperationsAuditEventOrderByRelationAggregateInput;
 
     @Field(() => BillingCustomerOrderByWithRelationInput, {nullable:true})
     billingCustomer?: BillingCustomerOrderByWithRelationInput;

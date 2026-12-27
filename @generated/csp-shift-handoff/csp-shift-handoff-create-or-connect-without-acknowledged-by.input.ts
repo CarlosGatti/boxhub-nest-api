@@ -1,0 +1,18 @@
+import { Field } from '@nestjs/graphql';
+import { InputType } from '@nestjs/graphql';
+import { Prisma } from '@prisma/client';
+import { CspShiftHandoffWhereUniqueInput } from './csp-shift-handoff-where-unique.input';
+import { Type } from 'class-transformer';
+import { CspShiftHandoffCreateWithoutAcknowledgedByInput } from './csp-shift-handoff-create-without-acknowledged-by.input';
+
+@InputType()
+export class CspShiftHandoffCreateOrConnectWithoutAcknowledgedByInput {
+
+    @Field(() => CspShiftHandoffWhereUniqueInput, {nullable:false})
+    @Type(() => CspShiftHandoffWhereUniqueInput)
+    where!: Prisma.AtLeast<CspShiftHandoffWhereUniqueInput, 'id'>;
+
+    @Field(() => CspShiftHandoffCreateWithoutAcknowledgedByInput, {nullable:false})
+    @Type(() => CspShiftHandoffCreateWithoutAcknowledgedByInput)
+    create!: CspShiftHandoffCreateWithoutAcknowledgedByInput;
+}

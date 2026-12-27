@@ -37,6 +37,8 @@ CSP_SCHEDULE_FRONTEND_URL=http://localhost:3002
 | File | Purpose |
 |------|---------|
 | **This file** | UX, env, GraphQL, roles, Excel mapping, local run |
+| [`csp-operations-frontend-cursor-agent.md`](./csp-operations-frontend-cursor-agent.md) | Housing, de-escalation, TV display UX |
+| [`csp-operations-frontend-integration.md`](./csp-operations-frontend-integration.md) | Operations GraphQL contract |
 | [`scheduling.md`](./scheduling.md) | API deploy, domain, seeds, limitations |
 | [`defined-auth-contract-for-frontend.md`](./defined-auth-contract-for-frontend.md) | Login / JWT contract |
 | [`reference/schedule-structure-report.md`](../reference/schedule-structure-report.md) | Excel tabs (sanitized, no PII) |

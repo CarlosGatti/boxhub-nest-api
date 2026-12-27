@@ -14,6 +14,7 @@ import { CspScheduleRotationListRelationFilter } from '../csp-schedule-rotation/
 import { CspCoverageRuleListRelationFilter } from '../csp-coverage-rule/csp-coverage-rule-list-relation-filter.input';
 import { CspScheduleMonthListRelationFilter } from '../csp-schedule-month/csp-schedule-month-list-relation-filter.input';
 import { CspScheduleImportBatchListRelationFilter } from '../csp-schedule-import-batch/csp-schedule-import-batch-list-relation-filter.input';
+import { CspOperationsFacilityNullableRelationFilter } from '../csp-operations-facility/csp-operations-facility-nullable-relation-filter.input';
 
 @InputType()
 export class CspScheduleUnitWhereUniqueInput {
@@ -77,4 +78,7 @@ export class CspScheduleUnitWhereUniqueInput {
 
     @Field(() => CspScheduleImportBatchListRelationFilter, {nullable:true})
     importBatches?: CspScheduleImportBatchListRelationFilter;
+
+    @Field(() => CspOperationsFacilityNullableRelationFilter, {nullable:true})
+    operationsFacility?: CspOperationsFacilityNullableRelationFilter;
 }

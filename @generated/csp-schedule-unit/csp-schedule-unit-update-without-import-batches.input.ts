@@ -12,6 +12,7 @@ import { CspScheduleCodeUpdateManyWithoutUnitNestedInput } from '../csp-schedule
 import { CspScheduleRotationUpdateManyWithoutUnitNestedInput } from '../csp-schedule-rotation/csp-schedule-rotation-update-many-without-unit-nested.input';
 import { CspCoverageRuleUpdateManyWithoutUnitNestedInput } from '../csp-coverage-rule/csp-coverage-rule-update-many-without-unit-nested.input';
 import { CspScheduleMonthUpdateManyWithoutUnitNestedInput } from '../csp-schedule-month/csp-schedule-month-update-many-without-unit-nested.input';
+import { CspOperationsFacilityUpdateOneWithoutScheduleUnitNestedInput } from '../csp-operations-facility/csp-operations-facility-update-one-without-schedule-unit-nested.input';
 
 @InputType()
 export class CspScheduleUnitUpdateWithoutImportBatchesInput {
@@ -63,4 +64,7 @@ export class CspScheduleUnitUpdateWithoutImportBatchesInput {
 
     @Field(() => CspScheduleMonthUpdateManyWithoutUnitNestedInput, {nullable:true})
     months?: CspScheduleMonthUpdateManyWithoutUnitNestedInput;
+
+    @Field(() => CspOperationsFacilityUpdateOneWithoutScheduleUnitNestedInput, {nullable:true})
+    operationsFacility?: CspOperationsFacilityUpdateOneWithoutScheduleUnitNestedInput;
 }

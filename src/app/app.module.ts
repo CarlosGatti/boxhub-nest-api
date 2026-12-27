@@ -39,6 +39,7 @@ import { DefinedAcademyModule } from '../apps/defined-academy/defined-academy.mo
 import { PomodoroModule } from '../domains/pomodoro/pomodoro.module';
 import { BillingModule } from '../core/billing/billing.module';
 import { CspScheduleModule } from '../apps/csp-schedule/csp-schedule.module';
+import { CspOperationsModule } from '../apps/csp-operations/csp-operations.module';
 
 @Module({
   imports: [
@@ -134,6 +135,7 @@ import { CspScheduleModule } from '../apps/csp-schedule/csp-schedule.module';
     PomodoroModule,
     BillingModule,
     CspScheduleModule,
+    CspOperationsModule,
   ],
   controllers: [
     AppController,

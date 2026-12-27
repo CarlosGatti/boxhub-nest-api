@@ -9,6 +9,7 @@ import { CspScheduleCodeCreateNestedManyWithoutUnitInput } from '../csp-schedule
 import { CspScheduleRotationCreateNestedManyWithoutUnitInput } from '../csp-schedule-rotation/csp-schedule-rotation-create-nested-many-without-unit.input';
 import { CspCoverageRuleCreateNestedManyWithoutUnitInput } from '../csp-coverage-rule/csp-coverage-rule-create-nested-many-without-unit.input';
 import { CspScheduleMonthCreateNestedManyWithoutUnitInput } from '../csp-schedule-month/csp-schedule-month-create-nested-many-without-unit.input';
+import { CspOperationsFacilityCreateNestedOneWithoutScheduleUnitInput } from '../csp-operations-facility/csp-operations-facility-create-nested-one-without-schedule-unit.input';
 
 @InputType()
 export class CspScheduleUnitCreateWithoutImportBatchesInput {
@@ -60,4 +61,7 @@ export class CspScheduleUnitCreateWithoutImportBatchesInput {
 
     @Field(() => CspScheduleMonthCreateNestedManyWithoutUnitInput, {nullable:true})
     months?: CspScheduleMonthCreateNestedManyWithoutUnitInput;
+
+    @Field(() => CspOperationsFacilityCreateNestedOneWithoutScheduleUnitInput, {nullable:true})
+    operationsFacility?: CspOperationsFacilityCreateNestedOneWithoutScheduleUnitInput;
 }

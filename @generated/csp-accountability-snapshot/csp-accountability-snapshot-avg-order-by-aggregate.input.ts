@@ -1,0 +1,22 @@
+import { Field } from '@nestjs/graphql';
+import { InputType } from '@nestjs/graphql';
+import { SortOrder } from '../prisma/sort-order.enum';
+
+@InputType()
+export class CspAccountabilitySnapshotAvgOrderByAggregateInput {
+
+    @Field(() => SortOrder, {nullable:true})
+    onGround?: keyof typeof SortOrder;
+
+    @Field(() => SortOrder, {nullable:true})
+    offGround?: keyof typeof SortOrder;
+
+    @Field(() => SortOrder, {nullable:true})
+    headcount?: keyof typeof SortOrder;
+
+    @Field(() => SortOrder, {nullable:true})
+    unverifiedCount?: keyof typeof SortOrder;
+
+    @Field(() => SortOrder, {nullable:true})
+    reconciliationRequired?: keyof typeof SortOrder;
+}

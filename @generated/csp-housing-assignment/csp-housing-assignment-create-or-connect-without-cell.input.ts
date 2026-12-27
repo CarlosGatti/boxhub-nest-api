@@ -1,0 +1,18 @@
+import { Field } from '@nestjs/graphql';
+import { InputType } from '@nestjs/graphql';
+import { Prisma } from '@prisma/client';
+import { CspHousingAssignmentWhereUniqueInput } from './csp-housing-assignment-where-unique.input';
+import { Type } from 'class-transformer';
+import { CspHousingAssignmentCreateWithoutCellInput } from './csp-housing-assignment-create-without-cell.input';
+
+@InputType()
+export class CspHousingAssignmentCreateOrConnectWithoutCellInput {
+
+    @Field(() => CspHousingAssignmentWhereUniqueInput, {nullable:false})
+    @Type(() => CspHousingAssignmentWhereUniqueInput)
+    where!: Prisma.AtLeast<CspHousingAssignmentWhereUniqueInput, 'id'>;
+
+    @Field(() => CspHousingAssignmentCreateWithoutCellInput, {nullable:false})
+    @Type(() => CspHousingAssignmentCreateWithoutCellInput)
+    create!: CspHousingAssignmentCreateWithoutCellInput;
+}

@@ -52,6 +52,12 @@ import { DefinedAcademyUserCareerProfileListRelationFilter } from '../defined-ac
 import { CspScheduleUnitMemberListRelationFilter } from '../csp-schedule-unit-member/csp-schedule-unit-member-list-relation-filter.input';
 import { CspScheduleRevisionListRelationFilter } from '../csp-schedule-revision/csp-schedule-revision-list-relation-filter.input';
 import { CspScheduleAuditEventListRelationFilter } from '../csp-schedule-audit-event/csp-schedule-audit-event-list-relation-filter.input';
+import { CspFacilityMemberListRelationFilter } from '../csp-facility-member/csp-facility-member-list-relation-filter.input';
+import { CspHousingAssignmentListRelationFilter } from '../csp-housing-assignment/csp-housing-assignment-list-relation-filter.input';
+import { CspDeescalationRequestListRelationFilter } from '../csp-deescalation-request/csp-deescalation-request-list-relation-filter.input';
+import { CspDeescalationRequestEventListRelationFilter } from '../csp-deescalation-request-event/csp-deescalation-request-event-list-relation-filter.input';
+import { CspShiftHandoffListRelationFilter } from '../csp-shift-handoff/csp-shift-handoff-list-relation-filter.input';
+import { CspOperationsAuditEventListRelationFilter } from '../csp-operations-audit-event/csp-operations-audit-event-list-relation-filter.input';
 import { BillingCustomerNullableRelationFilter } from '../billing-customer/billing-customer-nullable-relation-filter.input';
 import { BillingSubscriptionListRelationFilter } from '../billing-subscription/billing-subscription-list-relation-filter.input';
 import { PomodoroTaskListRelationFilter } from '../pomodoro-task/pomodoro-task-list-relation-filter.input';
@@ -285,6 +291,24 @@ export class UserWhereUniqueInput {
 
     @Field(() => CspScheduleAuditEventListRelationFilter, {nullable:true})
     cspScheduleAuditEvents?: CspScheduleAuditEventListRelationFilter;
+
+    @Field(() => CspFacilityMemberListRelationFilter, {nullable:true})
+    cspFacilityMemberships?: CspFacilityMemberListRelationFilter;
+
+    @Field(() => CspHousingAssignmentListRelationFilter, {nullable:true})
+    cspHousingAssignmentsVerified?: CspHousingAssignmentListRelationFilter;
+
+    @Field(() => CspDeescalationRequestListRelationFilter, {nullable:true})
+    cspDeescalationRequestsCreated?: CspDeescalationRequestListRelationFilter;
+
+    @Field(() => CspDeescalationRequestEventListRelationFilter, {nullable:true})
+    cspDeescalationEvents?: CspDeescalationRequestEventListRelationFilter;
+
+    @Field(() => CspShiftHandoffListRelationFilter, {nullable:true})
+    cspShiftHandoffsAcknowledged?: CspShiftHandoffListRelationFilter;
+
+    @Field(() => CspOperationsAuditEventListRelationFilter, {nullable:true})
+    cspOperationsAuditEvents?: CspOperationsAuditEventListRelationFilter;
 
     @Field(() => BillingCustomerNullableRelationFilter, {nullable:true})
     billingCustomer?: BillingCustomerNullableRelationFilter;

@@ -76,6 +76,11 @@ async function main() {
       name: 'CSP Schedule',
       description: 'Unit-scoped workforce scheduling',
     },
+    {
+      code: 'CSP_OPERATIONS',
+      name: 'CSP Operations',
+      description: 'Housing dashboard, accountability, and de-escalation (POC)',
+    },
   ];
 
   for (const app of apps) {

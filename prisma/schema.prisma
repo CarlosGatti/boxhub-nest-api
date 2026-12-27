@@ -202,6 +202,12 @@ model User {
   cspScheduleUnitMemberships CspScheduleUnitMember[]
   cspScheduleRevisionsAuthored CspScheduleRevision[] @relation("CspRevisionAuthor")
   cspScheduleAuditEvents       CspScheduleAuditEvent[]
+  cspFacilityMemberships       CspFacilityMember[]
+  cspHousingAssignmentsVerified CspHousingAssignment[] @relation("HousingVerifiedBy")
+  cspDeescalationRequestsCreated CspDeescalationRequest[] @relation("DeescalationRequestedBy")
+  cspDeescalationEvents          CspDeescalationRequestEvent[]
+  cspShiftHandoffsAcknowledged   CspShiftHandoff[]
+  cspOperationsAuditEvents       CspOperationsAuditEvent[]
 
   billingCustomer      BillingCustomer?
   billingSubscriptions BillingSubscription[]
@@ -3198,6 +3204,7 @@ model CspScheduleUnit {
   coverageRules  CspCoverageRule[]
   months         CspScheduleMonth[]
   importBatches  CspScheduleImportBatch[]
+  operationsFacility CspOperationsFacility?
 }
 
 model CspScheduleUnitMember {
@@ -3475,4 +3482,368 @@ model CspScheduleImportBatch {
   unit CspScheduleUnit @relation(fields: [unitId], references: [id], onDelete: Cascade)
 
   @@index([unitId, fileSha256])
+}
+
+// ——— CSP Operations (housing, accountability, de-escalation, display) ———
+
+enum CspFacilityRole {
+  FACILITY_ADMIN
+  HOUSING_ADMIN
+  HOUSING_VIEWER
+  DEESCALATION_COORDINATOR
+  DEESCALATION_VIEWER
+  DISPLAY_OPERATOR
+}
+
+enum CspAdministrativeAreaType {
+  INTAKE
+  MEDICAL_HOLD
+  OTHER
+}
+
+enum CspHousingTierKind {
+  LOWER
+  UPPER
+  OTHER
+}
+
+enum CspInmateRecordStatus {
+  ACTIVE
+  INACTIVE
+  ARCHIVED
+}
+
+enum CspInmateTemporaryStatusKind {
+  ON_GROUND
+  OFF_GROUND
+  OTHER
+}
+
+enum CspAccountabilitySnapshotSource {
+  MANUAL
+  CALCULATED
+  IMPORT
+}
+
+enum CspDeescalationStatus {
+  REQUESTED
+  PENDING_REVIEW
+  WAITING
+  APPROVED
+  IN_PROGRESS
+  PENDING_HANDOFF
+  COMPLETED
+  CANCELLED
+  REFERRED
+}
+
+enum CspDisplayPrivacyMode {
+  AGGREGATE_ONLY
+  DE_IDENTIFIED_DEMO
+}
+
+enum CspDisplayTheme {
+  DARK
+}
+
+model CspOperationsFacility {
+  id             String   @id @default(uuid())
+  code           String   @unique
+  name           String
+  timezone       String   @default("America/Denver")
+  scheduleUnitId String?  @unique
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  scheduleUnit CspScheduleUnit? @relation(fields: [scheduleUnitId], references: [id], onDelete: SetNull)
+  members      CspFacilityMember[]
+  areas        CspAdministrativeArea[]
+  pods         CspHousingPod[]
+  inmates      CspInmate[]
+  snapshots    CspAccountabilitySnapshot[]
+  requests     CspDeescalationRequest[]
+  handoffs     CspShiftHandoff[]
+  displayProfiles CspDisplayProfile[]
+  auditEvents  CspOperationsAuditEvent[]
+
+  @@index([scheduleUnitId])
+}
+
+model CspFacilityMember {
+  id         String          @id @default(uuid())
+  facilityId String
+  userId     Int
+  role       CspFacilityRole
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
+
+  facility CspOperationsFacility @relation(fields: [facilityId], references: [id], onDelete: Cascade)
+  user     User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([facilityId, userId])
+  @@index([facilityId])
+  @@index([userId])
+}
+
+model CspAdministrativeArea {
+  id         String                    @id @default(uuid())
+  facilityId String
+  code       String
+  label      String
+  areaType   CspAdministrativeAreaType @default(OTHER)
+  sortOrder  Int                       @default(0)
+  active     Boolean                   @default(true)
+
+  facility CspOperationsFacility @relation(fields: [facilityId], references: [id], onDelete: Cascade)
+
+  @@unique([facilityId, code])
+  @@index([facilityId])
+}
+
+model CspHousingPod {
+  id         String  @id @default(uuid())
+  facilityId String
+  code       String
+  label      String
+  sortOrder  Int     @default(0)
+  active     Boolean @default(true)
+
+  facility  CspOperationsFacility @relation(fields: [facilityId], references: [id], onDelete: Cascade)
+  dayrooms  CspHousingDayroom[]
+
+  @@unique([facilityId, code])
+  @@index([facilityId])
+}
+
+model CspHousingDayroom {
+  id        String  @id @default(uuid())
+  podId     String
+  code      String
+  label     String
+  sortOrder Int     @default(0)
+  active    Boolean @default(true)
+
+  pod   CspHousingPod   @relation(fields: [podId], references: [id], onDelete: Cascade)
+  tiers CspHousingTier[]
+
+  @@unique([podId, code])
+  @@index([podId])
+}
+
+model CspHousingTier {
+  id        String             @id @default(uuid())
+  dayroomId String
+  code      String
+  label     String
+  tierKind  CspHousingTierKind @default(OTHER)
+  sortOrder Int                @default(0)
+  active    Boolean            @default(true)
+
+  dayroom CspHousingDayroom @relation(fields: [dayroomId], references: [id], onDelete: Cascade)
+  cells   CspHousingCell[]
+
+  @@unique([dayroomId, code])
+  @@index([dayroomId])
+}
+
+model CspHousingCell {
+  id       String  @id @default(uuid())
+  tierId   String
+  code     String
+  label    String
+  capacity Int     @default(1)
+  active   Boolean @default(true)
+
+  tier        CspHousingTier          @relation(fields: [tierId], references: [id], onDelete: Cascade)
+  assignments CspHousingAssignment[]
+
+  @@unique([tierId, code])
+  @@index([tierId])
+}
+
+model CspInmate {
+  id              String                @id @default(uuid())
+  facilityId      String
+  institutionalId String
+  firstName       String
+  lastName        String
+  recordStatus    CspInmateRecordStatus @default(ACTIVE)
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
+  archivedAt      DateTime?
+
+  facility        CspOperationsFacility      @relation(fields: [facilityId], references: [id], onDelete: Cascade)
+  assignments     CspHousingAssignment[]
+  temporaryStatus CspInmateTemporaryStatus[]
+  requests        CspDeescalationRequest[]
+
+  @@unique([facilityId, institutionalId])
+  @@index([facilityId, recordStatus])
+}
+
+model CspHousingAssignment {
+  id               String    @id @default(uuid())
+  inmateId         String
+  cellId           String
+  startedAt        DateTime  @db.Date
+  endedAt          DateTime? @db.Date
+  verifiedAt       DateTime?
+  verifiedByUserId Int?
+  note             String?
+
+  inmate     CspInmate          @relation(fields: [inmateId], references: [id], onDelete: Cascade)
+  cell       CspHousingCell     @relation(fields: [cellId], references: [id], onDelete: Restrict)
+  verifiedBy User?              @relation("HousingVerifiedBy", fields: [verifiedByUserId], references: [id], onDelete: SetNull)
+
+  @@index([inmateId, startedAt])
+  @@index([cellId])
+}
+
+model CspInmateTemporaryStatus {
+  id          String                       @id @default(uuid())
+  inmateId    String
+  statusKind  CspInmateTemporaryStatusKind
+  effectiveAt DateTime                     @default(now())
+  endedAt     DateTime?
+  note        String?
+
+  inmate CspInmate @relation(fields: [inmateId], references: [id], onDelete: Cascade)
+
+  @@index([inmateId, effectiveAt])
+}
+
+model CspAccountabilitySnapshot {
+  id                     String                        @id @default(uuid())
+  facilityId             String
+  capturedAt             DateTime                      @default(now())
+  onGround               Int
+  offGround              Int
+  headcount              Int
+  unverifiedCount        Int                           @default(0)
+  reconciliationRequired Int                           @default(0)
+  source                 CspAccountabilitySnapshotSource @default(MANUAL)
+  metadata               Json?
+
+  facility CspOperationsFacility @relation(fields: [facilityId], references: [id], onDelete: Cascade)
+
+  @@index([facilityId, capturedAt])
+}
+
+model CspDeescalationRequest {
+  id                   String                @id @default(uuid())
+  facilityId           String
+  publicId             String
+  inmateId             String
+  status               CspDeescalationStatus @default(REQUESTED)
+  lockVersion          Int                   @default(0)
+  requestedAt          DateTime              @default(now())
+  requestedByUserId    Int
+  assignedTeamLabel    String?
+  reviewedAt           DateTime?
+  completedAt          DateTime?
+  administrativeNote   String?
+  createdShiftCode     String?
+  responsibleTeamLabel String?
+
+  facility      CspOperationsFacility           @relation(fields: [facilityId], references: [id], onDelete: Cascade)
+  inmate        CspInmate                       @relation(fields: [inmateId], references: [id], onDelete: Restrict)
+  requestedBy   User                            @relation("DeescalationRequestedBy", fields: [requestedByUserId], references: [id], onDelete: Restrict)
+  events        CspDeescalationRequestEvent[]
+  handoffLinks  CspShiftHandoffRequest[]
+
+  @@unique([facilityId, publicId])
+  @@index([facilityId, status])
+  @@index([facilityId, requestedAt])
+}
+
+model CspDeescalationRequestEvent {
+  id         String                 @id @default(uuid())
+  requestId  String
+  fromStatus CspDeescalationStatus?
+  toStatus   CspDeescalationStatus
+  actorUserId Int
+  occurredAt DateTime               @default(now())
+  note       String?
+
+  request CspDeescalationRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  actor   User                     @relation(fields: [actorUserId], references: [id], onDelete: Restrict)
+
+  @@index([requestId, occurredAt])
+}
+
+model CspShiftHandoff {
+  id                    String   @id @default(uuid())
+  facilityId            String
+  fromShiftCode         String
+  toShiftCode           String
+  handoffAt             DateTime @default(now())
+  acknowledgedByUserId  Int?
+  acknowledgedAt        DateTime?
+  note                  String?
+
+  facility     CspOperationsFacility    @relation(fields: [facilityId], references: [id], onDelete: Cascade)
+  acknowledgedBy User?                  @relation(fields: [acknowledgedByUserId], references: [id], onDelete: SetNull)
+  requestLinks CspShiftHandoffRequest[]
+
+  @@index([facilityId, handoffAt])
+}
+
+model CspShiftHandoffRequest {
+  id        String @id @default(uuid())
+  handoffId String
+  requestId String
+
+  handoff CspShiftHandoff        @relation(fields: [handoffId], references: [id], onDelete: Cascade)
+  request CspDeescalationRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  @@unique([handoffId, requestId])
+  @@index([requestId])
+}
+
+model CspDisplayProfile {
+  id             String                @id @default(uuid())
+  facilityId     String
+  code           String
+  name           String
+  theme          CspDisplayTheme       @default(DARK)
+  timezone       String
+  refreshSeconds Int                   @default(30)
+  privacyMode    CspDisplayPrivacyMode @default(AGGREGATE_ONLY)
+  active         Boolean               @default(true)
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+
+  facility CspOperationsFacility @relation(fields: [facilityId], references: [id], onDelete: Cascade)
+  sessions CspDisplaySession[]
+
+  @@unique([facilityId, code])
+  @@index([facilityId])
+}
+
+model CspDisplaySession {
+  id          String    @id @default(uuid())
+  profileId   String
+  tokenHash   String    @unique
+  expiresAt   DateTime
+  revokedAt   DateTime?
+  lastSyncAt  DateTime?
+  createdAt   DateTime  @default(now())
+
+  profile CspDisplayProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@index([profileId])
+}
+
+model CspOperationsAuditEvent {
+  id          String   @id @default(uuid())
+  facilityId  String
+  actorUserId Int
+  action      String
+  payload     Json?
+  createdAt   DateTime @default(now())
+
+  facility CspOperationsFacility @relation(fields: [facilityId], references: [id], onDelete: Cascade)
+  actor    User                  @relation(fields: [actorUserId], references: [id], onDelete: Restrict)
+
+  @@index([facilityId, createdAt])
 }

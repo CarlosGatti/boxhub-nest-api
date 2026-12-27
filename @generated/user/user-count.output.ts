@@ -144,6 +144,24 @@ export class UserCount {
     cspScheduleAuditEvents?: number;
 
     @Field(() => Int, {nullable:false})
+    cspFacilityMemberships?: number;
+
+    @Field(() => Int, {nullable:false})
+    cspHousingAssignmentsVerified?: number;
+
+    @Field(() => Int, {nullable:false})
+    cspDeescalationRequestsCreated?: number;
+
+    @Field(() => Int, {nullable:false})
+    cspDeescalationEvents?: number;
+
+    @Field(() => Int, {nullable:false})
+    cspShiftHandoffsAcknowledged?: number;
+
+    @Field(() => Int, {nullable:false})
+    cspOperationsAuditEvents?: number;
+
+    @Field(() => Int, {nullable:false})
     billingSubscriptions?: number;
 
     @Field(() => Int, {nullable:false})

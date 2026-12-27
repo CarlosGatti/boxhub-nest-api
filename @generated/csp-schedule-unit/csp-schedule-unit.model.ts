@@ -11,6 +11,7 @@ import { CspScheduleRotation } from '../csp-schedule-rotation/csp-schedule-rotat
 import { CspCoverageRule } from '../csp-coverage-rule/csp-coverage-rule.model';
 import { CspScheduleMonth } from '../csp-schedule-month/csp-schedule-month.model';
 import { CspScheduleImportBatch } from '../csp-schedule-import-batch/csp-schedule-import-batch.model';
+import { CspOperationsFacility } from '../csp-operations-facility/csp-operations-facility.model';
 import { CspScheduleUnitCount } from './csp-schedule-unit-count.output';
 
 @ObjectType()
@@ -66,6 +67,9 @@ export class CspScheduleUnit {
 
     @Field(() => [CspScheduleImportBatch], {nullable:true})
     importBatches?: Array<CspScheduleImportBatch>;
+
+    @Field(() => CspOperationsFacility, {nullable:true})
+    operationsFacility?: CspOperationsFacility | null;
 
     @Field(() => CspScheduleUnitCount, {nullable:false})
     _count?: CspScheduleUnitCount;

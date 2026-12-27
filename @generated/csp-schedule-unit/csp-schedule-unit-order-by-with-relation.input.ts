@@ -11,6 +11,7 @@ import { CspScheduleRotationOrderByRelationAggregateInput } from '../csp-schedul
 import { CspCoverageRuleOrderByRelationAggregateInput } from '../csp-coverage-rule/csp-coverage-rule-order-by-relation-aggregate.input';
 import { CspScheduleMonthOrderByRelationAggregateInput } from '../csp-schedule-month/csp-schedule-month-order-by-relation-aggregate.input';
 import { CspScheduleImportBatchOrderByRelationAggregateInput } from '../csp-schedule-import-batch/csp-schedule-import-batch-order-by-relation-aggregate.input';
+import { CspOperationsFacilityOrderByWithRelationInput } from '../csp-operations-facility/csp-operations-facility-order-by-with-relation.input';
 
 @InputType()
 export class CspScheduleUnitOrderByWithRelationInput {
@@ -65,4 +66,7 @@ export class CspScheduleUnitOrderByWithRelationInput {
 
     @Field(() => CspScheduleImportBatchOrderByRelationAggregateInput, {nullable:true})
     importBatches?: CspScheduleImportBatchOrderByRelationAggregateInput;
+
+    @Field(() => CspOperationsFacilityOrderByWithRelationInput, {nullable:true})
+    operationsFacility?: CspOperationsFacilityOrderByWithRelationInput;
 }

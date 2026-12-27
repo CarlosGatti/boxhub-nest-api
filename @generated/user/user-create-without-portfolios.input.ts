@@ -48,6 +48,12 @@ import { DefinedAcademyUserCareerProfileCreateNestedManyWithoutUserInput } from 
 import { CspScheduleUnitMemberCreateNestedManyWithoutUserInput } from '../csp-schedule-unit-member/csp-schedule-unit-member-create-nested-many-without-user.input';
 import { CspScheduleRevisionCreateNestedManyWithoutCreatedByInput } from '../csp-schedule-revision/csp-schedule-revision-create-nested-many-without-created-by.input';
 import { CspScheduleAuditEventCreateNestedManyWithoutActorInput } from '../csp-schedule-audit-event/csp-schedule-audit-event-create-nested-many-without-actor.input';
+import { CspFacilityMemberCreateNestedManyWithoutUserInput } from '../csp-facility-member/csp-facility-member-create-nested-many-without-user.input';
+import { CspHousingAssignmentCreateNestedManyWithoutVerifiedByInput } from '../csp-housing-assignment/csp-housing-assignment-create-nested-many-without-verified-by.input';
+import { CspDeescalationRequestCreateNestedManyWithoutRequestedByInput } from '../csp-deescalation-request/csp-deescalation-request-create-nested-many-without-requested-by.input';
+import { CspDeescalationRequestEventCreateNestedManyWithoutActorInput } from '../csp-deescalation-request-event/csp-deescalation-request-event-create-nested-many-without-actor.input';
+import { CspShiftHandoffCreateNestedManyWithoutAcknowledgedByInput } from '../csp-shift-handoff/csp-shift-handoff-create-nested-many-without-acknowledged-by.input';
+import { CspOperationsAuditEventCreateNestedManyWithoutActorInput } from '../csp-operations-audit-event/csp-operations-audit-event-create-nested-many-without-actor.input';
 import { BillingCustomerCreateNestedOneWithoutUserInput } from '../billing-customer/billing-customer-create-nested-one-without-user.input';
 import { BillingSubscriptionCreateNestedManyWithoutUserInput } from '../billing-subscription/billing-subscription-create-nested-many-without-user.input';
 import { PomodoroTaskCreateNestedManyWithoutUserInput } from '../pomodoro-task/pomodoro-task-create-nested-many-without-user.input';
@@ -265,6 +271,24 @@ export class UserCreateWithoutPortfoliosInput {
 
     @Field(() => CspScheduleAuditEventCreateNestedManyWithoutActorInput, {nullable:true})
     cspScheduleAuditEvents?: CspScheduleAuditEventCreateNestedManyWithoutActorInput;
+
+    @Field(() => CspFacilityMemberCreateNestedManyWithoutUserInput, {nullable:true})
+    cspFacilityMemberships?: CspFacilityMemberCreateNestedManyWithoutUserInput;
+
+    @Field(() => CspHousingAssignmentCreateNestedManyWithoutVerifiedByInput, {nullable:true})
+    cspHousingAssignmentsVerified?: CspHousingAssignmentCreateNestedManyWithoutVerifiedByInput;
+
+    @Field(() => CspDeescalationRequestCreateNestedManyWithoutRequestedByInput, {nullable:true})
+    cspDeescalationRequestsCreated?: CspDeescalationRequestCreateNestedManyWithoutRequestedByInput;
+
+    @Field(() => CspDeescalationRequestEventCreateNestedManyWithoutActorInput, {nullable:true})
+    cspDeescalationEvents?: CspDeescalationRequestEventCreateNestedManyWithoutActorInput;
+
+    @Field(() => CspShiftHandoffCreateNestedManyWithoutAcknowledgedByInput, {nullable:true})
+    cspShiftHandoffsAcknowledged?: CspShiftHandoffCreateNestedManyWithoutAcknowledgedByInput;
+
+    @Field(() => CspOperationsAuditEventCreateNestedManyWithoutActorInput, {nullable:true})
+    cspOperationsAuditEvents?: CspOperationsAuditEventCreateNestedManyWithoutActorInput;
 
     @Field(() => BillingCustomerCreateNestedOneWithoutUserInput, {nullable:true})
     billingCustomer?: BillingCustomerCreateNestedOneWithoutUserInput;
