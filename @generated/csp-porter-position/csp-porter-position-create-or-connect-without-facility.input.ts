@@ -1,0 +1,18 @@
+import { Field } from '@nestjs/graphql';
+import { InputType } from '@nestjs/graphql';
+import { Prisma } from '@prisma/client';
+import { CspPorterPositionWhereUniqueInput } from './csp-porter-position-where-unique.input';
+import { Type } from 'class-transformer';
+import { CspPorterPositionCreateWithoutFacilityInput } from './csp-porter-position-create-without-facility.input';
+
+@InputType()
+export class CspPorterPositionCreateOrConnectWithoutFacilityInput {
+
+    @Field(() => CspPorterPositionWhereUniqueInput, {nullable:false})
+    @Type(() => CspPorterPositionWhereUniqueInput)
+    where!: Prisma.AtLeast<CspPorterPositionWhereUniqueInput, 'id' | 'facilityId_code'>;
+
+    @Field(() => CspPorterPositionCreateWithoutFacilityInput, {nullable:false})
+    @Type(() => CspPorterPositionCreateWithoutFacilityInput)
+    create!: CspPorterPositionCreateWithoutFacilityInput;
+}

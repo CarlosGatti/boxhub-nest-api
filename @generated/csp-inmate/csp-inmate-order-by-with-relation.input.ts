@@ -6,6 +6,7 @@ import { CspOperationsFacilityOrderByWithRelationInput } from '../csp-operations
 import { CspHousingAssignmentOrderByRelationAggregateInput } from '../csp-housing-assignment/csp-housing-assignment-order-by-relation-aggregate.input';
 import { CspInmateTemporaryStatusOrderByRelationAggregateInput } from '../csp-inmate-temporary-status/csp-inmate-temporary-status-order-by-relation-aggregate.input';
 import { CspDeescalationRequestOrderByRelationAggregateInput } from '../csp-deescalation-request/csp-deescalation-request-order-by-relation-aggregate.input';
+import { CspPorterAssignmentOrderByRelationAggregateInput } from '../csp-porter-assignment/csp-porter-assignment-order-by-relation-aggregate.input';
 
 @InputType()
 export class CspInmateOrderByWithRelationInput {
@@ -48,4 +49,7 @@ export class CspInmateOrderByWithRelationInput {
 
     @Field(() => CspDeescalationRequestOrderByRelationAggregateInput, {nullable:true})
     requests?: CspDeescalationRequestOrderByRelationAggregateInput;
+
+    @Field(() => CspPorterAssignmentOrderByRelationAggregateInput, {nullable:true})
+    porterAssignments?: CspPorterAssignmentOrderByRelationAggregateInput;
 }

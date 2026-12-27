@@ -13,6 +13,9 @@ import { CspDeescalationRequestListRelationFilter } from '../csp-deescalation-re
 import { CspShiftHandoffListRelationFilter } from '../csp-shift-handoff/csp-shift-handoff-list-relation-filter.input';
 import { CspDisplayProfileListRelationFilter } from '../csp-display-profile/csp-display-profile-list-relation-filter.input';
 import { CspOperationsAuditEventListRelationFilter } from '../csp-operations-audit-event/csp-operations-audit-event-list-relation-filter.input';
+import { CspPorterPositionListRelationFilter } from '../csp-porter-position/csp-porter-position-list-relation-filter.input';
+import { CspPorterAssignmentListRelationFilter } from '../csp-porter-assignment/csp-porter-assignment-list-relation-filter.input';
+import { CspPorterWorkCalendarListRelationFilter } from '../csp-porter-work-calendar/csp-porter-work-calendar-list-relation-filter.input';
 
 @InputType()
 export class CspOperationsFacilityWhereUniqueInput {
@@ -76,4 +79,13 @@ export class CspOperationsFacilityWhereUniqueInput {
 
     @Field(() => CspOperationsAuditEventListRelationFilter, {nullable:true})
     auditEvents?: CspOperationsAuditEventListRelationFilter;
+
+    @Field(() => CspPorterPositionListRelationFilter, {nullable:true})
+    porterPositions?: CspPorterPositionListRelationFilter;
+
+    @Field(() => CspPorterAssignmentListRelationFilter, {nullable:true})
+    porterAssignments?: CspPorterAssignmentListRelationFilter;
+
+    @Field(() => CspPorterWorkCalendarListRelationFilter, {nullable:true})
+    porterWorkCalendars?: CspPorterWorkCalendarListRelationFilter;
 }

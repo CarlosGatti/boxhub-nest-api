@@ -7,6 +7,7 @@ import { EnumCspAdministrativeAreaTypeFilter } from '../prisma/enum-csp-administ
 import { IntFilter } from '../prisma/int-filter.input';
 import { BoolFilter } from '../prisma/bool-filter.input';
 import { CspOperationsFacilityRelationFilter } from '../csp-operations-facility/csp-operations-facility-relation-filter.input';
+import { CspPorterPositionListRelationFilter } from '../csp-porter-position/csp-porter-position-list-relation-filter.input';
 
 @InputType()
 export class CspAdministrativeAreaWhereUniqueInput {
@@ -46,4 +47,7 @@ export class CspAdministrativeAreaWhereUniqueInput {
 
     @Field(() => CspOperationsFacilityRelationFilter, {nullable:true})
     facility?: CspOperationsFacilityRelationFilter;
+
+    @Field(() => CspPorterPositionListRelationFilter, {nullable:true})
+    porterPositions?: CspPorterPositionListRelationFilter;
 }

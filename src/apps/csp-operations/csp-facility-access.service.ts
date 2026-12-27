@@ -84,6 +84,35 @@ export class CspFacilityAccessService {
     ]);
   }
 
+  assertPorterRead(access: FacilityAccessContext): void {
+    this.assertOneOf(access.role, [
+      CspFacilityRole.FACILITY_ADMIN,
+      CspFacilityRole.PORTER_COORDINATOR,
+      CspFacilityRole.PORTER_VIEWER,
+    ]);
+  }
+
+  assertPorterPositionsWrite(access: FacilityAccessContext): void {
+    this.assertOneOf(access.role, [
+      CspFacilityRole.FACILITY_ADMIN,
+      CspFacilityRole.PORTER_COORDINATOR,
+    ]);
+  }
+
+  assertPorterAssignmentWrite(access: FacilityAccessContext): void {
+    this.assertOneOf(access.role, [
+      CspFacilityRole.FACILITY_ADMIN,
+      CspFacilityRole.PORTER_COORDINATOR,
+    ]);
+  }
+
+  assertPorterCalendarWrite(access: FacilityAccessContext): void {
+    this.assertOneOf(access.role, [
+      CspFacilityRole.FACILITY_ADMIN,
+      CspFacilityRole.PORTER_COORDINATOR,
+    ]);
+  }
+
   private assertOneOf(role: CspFacilityRole, allowed: CspFacilityRole[]): void {
     if (!allowed.includes(role)) {
       throw new ForbiddenException('Insufficient facility permission');

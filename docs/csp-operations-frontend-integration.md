@@ -22,6 +22,10 @@ query OperationsContext($facilityCode: String!) {
     canViewHousing
     canManageDeescalation
     canManageDisplay
+    canViewPorters
+    canManagePorterPositions
+    canManagePorterAssignments
+    canManagePorterCalendar
     scheduleUnitCode
   }
 }

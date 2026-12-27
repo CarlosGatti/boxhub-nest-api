@@ -11,6 +11,9 @@ import { CspAccountabilitySnapshotUncheckedUpdateManyWithoutFacilityNestedInput 
 import { CspDeescalationRequestUncheckedUpdateManyWithoutFacilityNestedInput } from '../csp-deescalation-request/csp-deescalation-request-unchecked-update-many-without-facility-nested.input';
 import { CspShiftHandoffUncheckedUpdateManyWithoutFacilityNestedInput } from '../csp-shift-handoff/csp-shift-handoff-unchecked-update-many-without-facility-nested.input';
 import { CspOperationsAuditEventUncheckedUpdateManyWithoutFacilityNestedInput } from '../csp-operations-audit-event/csp-operations-audit-event-unchecked-update-many-without-facility-nested.input';
+import { CspPorterPositionUncheckedUpdateManyWithoutFacilityNestedInput } from '../csp-porter-position/csp-porter-position-unchecked-update-many-without-facility-nested.input';
+import { CspPorterAssignmentUncheckedUpdateManyWithoutFacilityNestedInput } from '../csp-porter-assignment/csp-porter-assignment-unchecked-update-many-without-facility-nested.input';
+import { CspPorterWorkCalendarUncheckedUpdateManyWithoutFacilityNestedInput } from '../csp-porter-work-calendar/csp-porter-work-calendar-unchecked-update-many-without-facility-nested.input';
 
 @InputType()
 export class CspOperationsFacilityUncheckedUpdateWithoutDisplayProfilesInput {
@@ -59,4 +62,13 @@ export class CspOperationsFacilityUncheckedUpdateWithoutDisplayProfilesInput {
 
     @Field(() => CspOperationsAuditEventUncheckedUpdateManyWithoutFacilityNestedInput, {nullable:true})
     auditEvents?: CspOperationsAuditEventUncheckedUpdateManyWithoutFacilityNestedInput;
+
+    @Field(() => CspPorterPositionUncheckedUpdateManyWithoutFacilityNestedInput, {nullable:true})
+    porterPositions?: CspPorterPositionUncheckedUpdateManyWithoutFacilityNestedInput;
+
+    @Field(() => CspPorterAssignmentUncheckedUpdateManyWithoutFacilityNestedInput, {nullable:true})
+    porterAssignments?: CspPorterAssignmentUncheckedUpdateManyWithoutFacilityNestedInput;
+
+    @Field(() => CspPorterWorkCalendarUncheckedUpdateManyWithoutFacilityNestedInput, {nullable:true})
+    porterWorkCalendars?: CspPorterWorkCalendarUncheckedUpdateManyWithoutFacilityNestedInput;
 }

@@ -8,6 +8,7 @@ import { CspOperationsFacilityRelationFilter } from '../csp-operations-facility/
 import { CspHousingAssignmentListRelationFilter } from '../csp-housing-assignment/csp-housing-assignment-list-relation-filter.input';
 import { CspInmateTemporaryStatusListRelationFilter } from '../csp-inmate-temporary-status/csp-inmate-temporary-status-list-relation-filter.input';
 import { CspDeescalationRequestListRelationFilter } from '../csp-deescalation-request/csp-deescalation-request-list-relation-filter.input';
+import { CspPorterAssignmentListRelationFilter } from '../csp-porter-assignment/csp-porter-assignment-list-relation-filter.input';
 
 @InputType()
 export class CspInmateWhereInput {
@@ -59,4 +60,7 @@ export class CspInmateWhereInput {
 
     @Field(() => CspDeescalationRequestListRelationFilter, {nullable:true})
     requests?: CspDeescalationRequestListRelationFilter;
+
+    @Field(() => CspPorterAssignmentListRelationFilter, {nullable:true})
+    porterAssignments?: CspPorterAssignmentListRelationFilter;
 }

@@ -31,4 +31,13 @@ export class CspOperationsFacilityCount {
 
     @Field(() => Int, {nullable:false})
     auditEvents?: number;
+
+    @Field(() => Int, {nullable:false})
+    porterPositions?: number;
+
+    @Field(() => Int, {nullable:false})
+    porterAssignments?: number;
+
+    @Field(() => Int, {nullable:false})
+    porterWorkCalendars?: number;
 }

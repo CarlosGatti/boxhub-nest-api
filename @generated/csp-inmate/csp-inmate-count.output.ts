@@ -13,4 +13,7 @@ export class CspInmateCount {
 
     @Field(() => Int, {nullable:false})
     requests?: number;
+
+    @Field(() => Int, {nullable:false})
+    porterAssignments?: number;
 }

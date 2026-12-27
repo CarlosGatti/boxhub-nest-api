@@ -15,6 +15,7 @@
 | Unit-scoped product example | `src/apps/homeops/` |
 | Org-scoped REST example | `src/apps/defined-org-site/` |
 | **CSP Schedule (new)** | `src/apps/csp-schedule/`, `docs/scheduling.md` |
+| **CSP Operations — Porters** | `src/apps/csp-operations/porters/`, `docs/csp-operations-porters-frontend-integration.md` |
 | **CSP Operations (housing / de-escalation)** | `src/apps/csp-operations/`, `docs/csp-operations-frontend-cursor-agent.md`, `docs/csp-operations-frontend-integration.md` |
 
 - **Node:** `.nvmrc` = 22; antes do push: `yarn ci` (espelha test + build do Actions).

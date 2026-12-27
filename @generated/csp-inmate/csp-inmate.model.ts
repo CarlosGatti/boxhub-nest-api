@@ -6,6 +6,7 @@ import { CspOperationsFacility } from '../csp-operations-facility/csp-operations
 import { CspHousingAssignment } from '../csp-housing-assignment/csp-housing-assignment.model';
 import { CspInmateTemporaryStatus } from '../csp-inmate-temporary-status/csp-inmate-temporary-status.model';
 import { CspDeescalationRequest } from '../csp-deescalation-request/csp-deescalation-request.model';
+import { CspPorterAssignment } from '../csp-porter-assignment/csp-porter-assignment.model';
 import { CspInmateCount } from './csp-inmate-count.output';
 
 @ObjectType()
@@ -49,6 +50,9 @@ export class CspInmate {
 
     @Field(() => [CspDeescalationRequest], {nullable:true})
     requests?: Array<CspDeescalationRequest>;
+
+    @Field(() => [CspPorterAssignment], {nullable:true})
+    porterAssignments?: Array<CspPorterAssignment>;
 
     @Field(() => CspInmateCount, {nullable:false})
     _count?: CspInmateCount;

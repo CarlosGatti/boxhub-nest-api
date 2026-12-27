@@ -78,6 +78,10 @@ export class CspOperationsService {
       canViewHousing: true,
       canManageDeescalation: this.canDeescalationWrite(ctx.role),
       canManageDisplay: this.canDisplayManage(ctx.role),
+      canViewPorters: this.canPorterRead(ctx.role),
+      canManagePorterPositions: this.canPorterPositionsWrite(ctx.role),
+      canManagePorterAssignments: this.canPorterAssignmentWrite(ctx.role),
+      canManagePorterCalendar: this.canPorterCalendarWrite(ctx.role),
       scheduleUnitCode: facility!.scheduleUnit?.code ?? null,
     };
   }
@@ -973,5 +977,28 @@ export class CspOperationsService {
       role === CspFacilityRole.FACILITY_ADMIN ||
       role === CspFacilityRole.DISPLAY_OPERATOR
     );
+  }
+
+  private canPorterRead(role: CspFacilityRole) {
+    return (
+      role === CspFacilityRole.FACILITY_ADMIN ||
+      role === CspFacilityRole.PORTER_COORDINATOR ||
+      role === CspFacilityRole.PORTER_VIEWER
+    );
+  }
+
+  private canPorterPositionsWrite(role: CspFacilityRole) {
+    return (
+      role === CspFacilityRole.FACILITY_ADMIN ||
+      role === CspFacilityRole.PORTER_COORDINATOR
+    );
+  }
+
+  private canPorterAssignmentWrite(role: CspFacilityRole) {
+    return this.canPorterPositionsWrite(role);
+  }
+
+  private canPorterCalendarWrite(role: CspFacilityRole) {
+    return this.canPorterPositionsWrite(role);
   }
 }

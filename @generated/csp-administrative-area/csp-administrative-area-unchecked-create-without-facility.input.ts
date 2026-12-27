@@ -2,6 +2,7 @@ import { Field } from '@nestjs/graphql';
 import { InputType } from '@nestjs/graphql';
 import { CspAdministrativeAreaType } from '../prisma/csp-administrative-area-type.enum';
 import { Int } from '@nestjs/graphql';
+import { CspPorterPositionUncheckedCreateNestedManyWithoutAdministrativeAreaInput } from '../csp-porter-position/csp-porter-position-unchecked-create-nested-many-without-administrative-area.input';
 
 @InputType()
 export class CspAdministrativeAreaUncheckedCreateWithoutFacilityInput {
@@ -23,4 +24,7 @@ export class CspAdministrativeAreaUncheckedCreateWithoutFacilityInput {
 
     @Field(() => Boolean, {nullable:true})
     active?: boolean;
+
+    @Field(() => CspPorterPositionUncheckedCreateNestedManyWithoutAdministrativeAreaInput, {nullable:true})
+    porterPositions?: CspPorterPositionUncheckedCreateNestedManyWithoutAdministrativeAreaInput;
 }

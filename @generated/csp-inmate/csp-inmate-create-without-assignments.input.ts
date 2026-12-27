@@ -4,6 +4,7 @@ import { CspInmateRecordStatus } from '../prisma/csp-inmate-record-status.enum';
 import { CspOperationsFacilityCreateNestedOneWithoutInmatesInput } from '../csp-operations-facility/csp-operations-facility-create-nested-one-without-inmates.input';
 import { CspInmateTemporaryStatusCreateNestedManyWithoutInmateInput } from '../csp-inmate-temporary-status/csp-inmate-temporary-status-create-nested-many-without-inmate.input';
 import { CspDeescalationRequestCreateNestedManyWithoutInmateInput } from '../csp-deescalation-request/csp-deescalation-request-create-nested-many-without-inmate.input';
+import { CspPorterAssignmentCreateNestedManyWithoutInmateInput } from '../csp-porter-assignment/csp-porter-assignment-create-nested-many-without-inmate.input';
 
 @InputType()
 export class CspInmateCreateWithoutAssignmentsInput {
@@ -40,4 +41,7 @@ export class CspInmateCreateWithoutAssignmentsInput {
 
     @Field(() => CspDeescalationRequestCreateNestedManyWithoutInmateInput, {nullable:true})
     requests?: CspDeescalationRequestCreateNestedManyWithoutInmateInput;
+
+    @Field(() => CspPorterAssignmentCreateNestedManyWithoutInmateInput, {nullable:true})
+    porterAssignments?: CspPorterAssignmentCreateNestedManyWithoutInmateInput;
 }

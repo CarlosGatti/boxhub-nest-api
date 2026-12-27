@@ -208,6 +208,10 @@ model User {
   cspDeescalationEvents          CspDeescalationRequestEvent[]
   cspShiftHandoffsAcknowledged   CspShiftHandoff[]
   cspOperationsAuditEvents       CspOperationsAuditEvent[]
+  cspPorterAssignmentsAssigned   CspPorterAssignment[] @relation("PorterAssignedBy")
+  cspPorterAssignmentsEnded      CspPorterAssignment[] @relation("PorterEndedBy")
+  cspPorterAssignmentEvents      CspPorterAssignmentEvent[]
+  cspPorterCalendarExceptions    CspPorterCalendarException[]
 
   billingCustomer      BillingCustomer?
   billingSubscriptions BillingSubscription[]
@@ -3493,6 +3497,8 @@ enum CspFacilityRole {
   DEESCALATION_COORDINATOR
   DEESCALATION_VIEWER
   DISPLAY_OPERATOR
+  PORTER_COORDINATOR
+  PORTER_VIEWER
 }
 
 enum CspAdministrativeAreaType {
@@ -3546,6 +3552,31 @@ enum CspDisplayTheme {
   DARK
 }
 
+enum CspPorterAssignmentStatus {
+  ACTIVE
+  WITHDRAWN
+  COMPLETED
+  DISQUALIFIED
+  CANCELLED
+}
+
+enum CspPorterAssignmentEventType {
+  ASSIGNED
+  VOLUNTARY_WITHDRAWAL
+  ADMINISTRATIVE_DISQUALIFICATION
+  ASSIGNMENT_COMPLETED
+  ASSIGNMENT_CANCELLED
+  REPLACEMENT_RECORDED
+  ADMINISTRATIVE_CORRECTION
+}
+
+enum CspPorterCalendarExceptionType {
+  HOLIDAY
+  NON_WORKDAY
+  EXTRA_WORKDAY
+  CANCELLED_WORKDAY
+}
+
 model CspOperationsFacility {
   id             String   @id @default(uuid())
   code           String   @unique
@@ -3565,6 +3596,9 @@ model CspOperationsFacility {
   handoffs     CspShiftHandoff[]
   displayProfiles CspDisplayProfile[]
   auditEvents  CspOperationsAuditEvent[]
+  porterPositions CspPorterPosition[]
+  porterAssignments CspPorterAssignment[]
+  porterWorkCalendars CspPorterWorkCalendar[]
 
   @@index([scheduleUnitId])
 }
@@ -3594,7 +3628,8 @@ model CspAdministrativeArea {
   sortOrder  Int                       @default(0)
   active     Boolean                   @default(true)
 
-  facility CspOperationsFacility @relation(fields: [facilityId], references: [id], onDelete: Cascade)
+  facility          CspOperationsFacility @relation(fields: [facilityId], references: [id], onDelete: Cascade)
+  porterPositions   CspPorterPosition[]
 
   @@unique([facilityId, code])
   @@index([facilityId])
@@ -3676,6 +3711,7 @@ model CspInmate {
   assignments     CspHousingAssignment[]
   temporaryStatus CspInmateTemporaryStatus[]
   requests        CspDeescalationRequest[]
+  porterAssignments CspPorterAssignment[]
 
   @@unique([facilityId, institutionalId])
   @@index([facilityId, recordStatus])
@@ -3846,4 +3882,107 @@ model CspOperationsAuditEvent {
   actor    User                  @relation(fields: [actorUserId], references: [id], onDelete: Restrict)
 
   @@index([facilityId, createdAt])
+}
+
+// ——— CSP Porter management (voluntary work assignments) ———
+
+model CspPorterPosition {
+  id                    String   @id @default(uuid())
+  facilityId            String
+  code                  String
+  label                 String
+  description           String?
+  administrativeAreaId  String?
+  maxActiveAssignments  Int      @default(1)
+  active                Boolean  @default(true)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  facility           CspOperationsFacility  @relation(fields: [facilityId], references: [id], onDelete: Cascade)
+  administrativeArea CspAdministrativeArea? @relation(fields: [administrativeAreaId], references: [id], onDelete: SetNull)
+  assignments        CspPorterAssignment[]
+
+  @@unique([facilityId, code])
+  @@index([facilityId])
+}
+
+model CspPorterAssignment {
+  id                              String                    @id @default(uuid())
+  facilityId                      String
+  positionId                      String
+  inmateId                        String
+  status                          CspPorterAssignmentStatus @default(ACTIVE)
+  lockVersion                     Int                       @default(0)
+  voluntaryParticipationConfirmedAt DateTime
+  assignedAt                      DateTime                  @default(now())
+  endedAt                         DateTime?
+  assignedByUserId                Int
+  endedByUserId                   Int?
+  endReason                       String?
+  administrativeNote              String?
+  replacesAssignmentId            String?
+  createdAt                       DateTime                  @default(now())
+  updatedAt                       DateTime                  @updatedAt
+
+  facility            CspOperationsFacility      @relation(fields: [facilityId], references: [id], onDelete: Cascade)
+  position            CspPorterPosition          @relation(fields: [positionId], references: [id], onDelete: Restrict)
+  inmate              CspInmate                  @relation(fields: [inmateId], references: [id], onDelete: Restrict)
+  assignedBy          User                       @relation("PorterAssignedBy", fields: [assignedByUserId], references: [id], onDelete: Restrict)
+  endedBy             User?                      @relation("PorterEndedBy", fields: [endedByUserId], references: [id], onDelete: SetNull)
+  replacesAssignment  CspPorterAssignment?       @relation("PorterReplacement", fields: [replacesAssignmentId], references: [id], onDelete: SetNull)
+  replacementFor      CspPorterAssignment[]      @relation("PorterReplacement")
+  events              CspPorterAssignmentEvent[]
+
+  @@index([facilityId, status])
+  @@index([positionId, status])
+  @@index([inmateId, assignedAt])
+}
+
+model CspPorterAssignmentEvent {
+  id               String                       @id @default(uuid())
+  assignmentId     String
+  eventType        CspPorterAssignmentEventType
+  previousStatus   CspPorterAssignmentStatus?
+  newStatus        CspPorterAssignmentStatus?
+  actorUserId      Int
+  occurredAt       DateTime                     @default(now())
+  reason           String?
+  administrativeNote String?
+
+  assignment CspPorterAssignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  actor      User                @relation(fields: [actorUserId], references: [id], onDelete: Restrict)
+
+  @@index([assignmentId, occurredAt])
+}
+
+model CspPorterWorkCalendar {
+  id                String   @id @default(uuid())
+  facilityId        String
+  label             String
+  timezone          String
+  configuredWorkdays Json
+  active            Boolean  @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  facility    CspOperationsFacility        @relation(fields: [facilityId], references: [id], onDelete: Cascade)
+  exceptions  CspPorterCalendarException[]
+
+  @@index([facilityId, active])
+}
+
+model CspPorterCalendarException {
+  id            String                       @id @default(uuid())
+  calendarId    String
+  date          DateTime                     @db.Date
+  exceptionType CspPorterCalendarExceptionType
+  reason        String?
+  createdByUserId Int
+  createdAt     DateTime                     @default(now())
+
+  calendar  CspPorterWorkCalendar @relation(fields: [calendarId], references: [id], onDelete: Cascade)
+  createdBy User                  @relation(fields: [createdByUserId], references: [id], onDelete: Restrict)
+
+  @@unique([calendarId, date])
+  @@index([calendarId])
 }

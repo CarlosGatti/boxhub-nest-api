@@ -369,6 +369,221 @@ async function main() {
     }
   }
 
+  if (adminUser) {
+    const porterPositions = [
+      {
+        code: 'SYN-DINING-01',
+        label: 'Dining Hall Porter (Synthetic)',
+        description: 'Fictional voluntary dining support assignment.',
+        maxActiveAssignments: 2,
+      },
+      {
+        code: 'SYN-LAUNDRY-01',
+        label: 'Laundry Porter (Synthetic)',
+        description: 'Fictional laundry area assignment.',
+        maxActiveAssignments: 1,
+      },
+      {
+        code: 'SYN-REC-01',
+        label: 'Recreation Porter (Synthetic)',
+        description: 'Vacant-slot demo position.',
+        maxActiveAssignments: 1,
+      },
+    ];
+    const positionIds: Record<string, string> = {};
+    for (const p of porterPositions) {
+      const row = await prisma.cspPorterPosition.upsert({
+        where: { facilityId_code: { facilityId: facility.id, code: p.code } },
+        update: {
+          label: p.label,
+          description: p.description,
+          maxActiveAssignments: p.maxActiveAssignments,
+          active: true,
+        },
+        create: {
+          facilityId: facility.id,
+          code: p.code,
+          label: p.label,
+          description: p.description,
+          maxActiveAssignments: p.maxActiveAssignments,
+        },
+      });
+      positionIds[p.code] = row.id;
+    }
+
+    const sampleInmates = await prisma.cspInmate.findMany({
+      where: { facilityId: facility.id },
+      orderBy: { institutionalId: 'asc' },
+      take: 6,
+    });
+
+    const cal = await prisma.cspPorterWorkCalendar.upsert({
+      where: { id: `${facility.id}-porter-cal` },
+      update: {
+        label: 'Standard Week (Synthetic)',
+        timezone: facility.timezone,
+        configuredWorkdays: [1, 2, 3, 4, 5],
+        active: true,
+      },
+      create: {
+        id: `${facility.id}-porter-cal`,
+        facilityId: facility.id,
+        label: 'Standard Week (Synthetic)',
+        timezone: facility.timezone,
+        configuredWorkdays: [1, 2, 3, 4, 5],
+      },
+    });
+
+    const holidayDate = new Date('2026-12-25T12:00:00.000Z');
+    await prisma.cspPorterCalendarException.upsert({
+      where: {
+        calendarId_date: { calendarId: cal.id, date: holidayDate },
+      },
+      update: {
+        exceptionType: 'HOLIDAY',
+        reason: 'Synthetic year-end holiday (informational only).',
+      },
+      create: {
+        calendarId: cal.id,
+        date: holidayDate,
+        exceptionType: 'HOLIDAY',
+        reason: 'Synthetic year-end holiday (informational only).',
+        createdByUserId: adminUser.id,
+      },
+    });
+
+    await prisma.cspPorterAssignmentEvent.deleteMany({
+      where: { assignment: { facilityId: facility.id } },
+    });
+    await prisma.cspPorterAssignment.deleteMany({
+      where: { facilityId: facility.id },
+    });
+
+    const confirmedAt = new Date('2026-11-01T15:00:00.000Z');
+    const [i1, i2, i3, i4, i5] = sampleInmates;
+    if (i1 && i2 && i3 && i4 && i5) {
+      const dining = positionIds['SYN-DINING-01'];
+      const laundry = positionIds['SYN-LAUNDRY-01'];
+
+      const activeDining = await prisma.cspPorterAssignment.create({
+        data: {
+          facilityId: facility.id,
+          positionId: dining,
+          inmateId: i1.id,
+          voluntaryParticipationConfirmedAt: confirmedAt,
+          administrativeNote: 'Synthetic active dining porter.',
+          assignedByUserId: adminUser.id,
+        },
+      });
+      await prisma.cspPorterAssignmentEvent.create({
+        data: {
+          assignmentId: activeDining.id,
+          eventType: 'ASSIGNED',
+          newStatus: 'ACTIVE',
+          actorUserId: adminUser.id,
+        },
+      });
+
+      await prisma.cspPorterAssignment.create({
+        data: {
+          facilityId: facility.id,
+          positionId: dining,
+          inmateId: i2.id,
+          voluntaryParticipationConfirmedAt: confirmedAt,
+          assignedByUserId: adminUser.id,
+        },
+      });
+
+      const withdrawn = await prisma.cspPorterAssignment.create({
+        data: {
+          facilityId: facility.id,
+          positionId: laundry,
+          inmateId: i3.id,
+          status: 'WITHDRAWN',
+          voluntaryParticipationConfirmedAt: confirmedAt,
+          assignedAt: new Date('2026-09-01T12:00:00.000Z'),
+          endedAt: new Date('2026-10-15T12:00:00.000Z'),
+          endReason: 'Voluntary withdrawal (synthetic).',
+          assignedByUserId: adminUser.id,
+          endedByUserId: adminUser.id,
+        },
+      });
+      await prisma.cspPorterAssignmentEvent.createMany({
+        data: [
+          {
+            assignmentId: withdrawn.id,
+            eventType: 'ASSIGNED',
+            newStatus: 'ACTIVE',
+            actorUserId: adminUser.id,
+            occurredAt: new Date('2026-09-01T12:00:00.000Z'),
+          },
+          {
+            assignmentId: withdrawn.id,
+            eventType: 'VOLUNTARY_WITHDRAWAL',
+            previousStatus: 'ACTIVE',
+            newStatus: 'WITHDRAWN',
+            actorUserId: adminUser.id,
+            reason: 'Voluntary withdrawal (synthetic).',
+            occurredAt: new Date('2026-10-15T12:00:00.000Z'),
+          },
+        ],
+      });
+
+      const completed = await prisma.cspPorterAssignment.create({
+        data: {
+          facilityId: facility.id,
+          positionId: laundry,
+          inmateId: i4.id,
+          status: 'COMPLETED',
+          voluntaryParticipationConfirmedAt: confirmedAt,
+          assignedAt: new Date('2026-08-01T12:00:00.000Z'),
+          endedAt: new Date('2026-10-20T12:00:00.000Z'),
+          endReason: 'Replacement recorded (synthetic).',
+          assignedByUserId: adminUser.id,
+          endedByUserId: adminUser.id,
+        },
+      });
+      const replacement = await prisma.cspPorterAssignment.create({
+        data: {
+          facilityId: facility.id,
+          positionId: laundry,
+          inmateId: i5.id,
+          voluntaryParticipationConfirmedAt: confirmedAt,
+          replacesAssignmentId: completed.id,
+          assignedByUserId: adminUser.id,
+        },
+      });
+      await prisma.cspPorterAssignmentEvent.createMany({
+        data: [
+          {
+            assignmentId: completed.id,
+            eventType: 'ASSIGNED',
+            newStatus: 'ACTIVE',
+            actorUserId: adminUser.id,
+            occurredAt: new Date('2026-08-01T12:00:00.000Z'),
+          },
+          {
+            assignmentId: completed.id,
+            eventType: 'REPLACEMENT_RECORDED',
+            previousStatus: 'ACTIVE',
+            newStatus: 'COMPLETED',
+            actorUserId: adminUser.id,
+            reason: 'Replacement recorded (synthetic).',
+            occurredAt: new Date('2026-10-20T12:00:00.000Z'),
+          },
+          {
+            assignmentId: replacement.id,
+            eventType: 'ASSIGNED',
+            newStatus: 'ACTIVE',
+            actorUserId: adminUser.id,
+          },
+        ],
+      });
+    }
+
+    console.log('   ✅ Porter positions, calendar, and synthetic assignments seeded');
+  }
+
   await prisma.cspDisplayProfile.upsert({
     where: { facilityId_code: { facilityId: facility.id, code: 'lobby-tv' } },
     update: {

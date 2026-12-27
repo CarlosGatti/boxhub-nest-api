@@ -60,6 +60,10 @@ import { CspHousingAssignmentUncheckedUpdateManyWithoutVerifiedByNestedInput } f
 import { CspDeescalationRequestUncheckedUpdateManyWithoutRequestedByNestedInput } from '../csp-deescalation-request/csp-deescalation-request-unchecked-update-many-without-requested-by-nested.input';
 import { CspShiftHandoffUncheckedUpdateManyWithoutAcknowledgedByNestedInput } from '../csp-shift-handoff/csp-shift-handoff-unchecked-update-many-without-acknowledged-by-nested.input';
 import { CspOperationsAuditEventUncheckedUpdateManyWithoutActorNestedInput } from '../csp-operations-audit-event/csp-operations-audit-event-unchecked-update-many-without-actor-nested.input';
+import { CspPorterAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput } from '../csp-porter-assignment/csp-porter-assignment-unchecked-update-many-without-assigned-by-nested.input';
+import { CspPorterAssignmentUncheckedUpdateManyWithoutEndedByNestedInput } from '../csp-porter-assignment/csp-porter-assignment-unchecked-update-many-without-ended-by-nested.input';
+import { CspPorterAssignmentEventUncheckedUpdateManyWithoutActorNestedInput } from '../csp-porter-assignment-event/csp-porter-assignment-event-unchecked-update-many-without-actor-nested.input';
+import { CspPorterCalendarExceptionUncheckedUpdateManyWithoutCreatedByNestedInput } from '../csp-porter-calendar-exception/csp-porter-calendar-exception-unchecked-update-many-without-created-by-nested.input';
 import { BillingCustomerUncheckedUpdateOneWithoutUserNestedInput } from '../billing-customer/billing-customer-unchecked-update-one-without-user-nested.input';
 import { BillingSubscriptionUncheckedUpdateManyWithoutUserNestedInput } from '../billing-subscription/billing-subscription-unchecked-update-many-without-user-nested.input';
 import { PomodoroTaskUncheckedUpdateManyWithoutUserNestedInput } from '../pomodoro-task/pomodoro-task-unchecked-update-many-without-user-nested.input';
@@ -299,6 +303,18 @@ export class UserUncheckedUpdateWithoutCspDeescalationEventsInput {
 
     @Field(() => CspOperationsAuditEventUncheckedUpdateManyWithoutActorNestedInput, {nullable:true})
     cspOperationsAuditEvents?: CspOperationsAuditEventUncheckedUpdateManyWithoutActorNestedInput;
+
+    @Field(() => CspPorterAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput, {nullable:true})
+    cspPorterAssignmentsAssigned?: CspPorterAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput;
+
+    @Field(() => CspPorterAssignmentUncheckedUpdateManyWithoutEndedByNestedInput, {nullable:true})
+    cspPorterAssignmentsEnded?: CspPorterAssignmentUncheckedUpdateManyWithoutEndedByNestedInput;
+
+    @Field(() => CspPorterAssignmentEventUncheckedUpdateManyWithoutActorNestedInput, {nullable:true})
+    cspPorterAssignmentEvents?: CspPorterAssignmentEventUncheckedUpdateManyWithoutActorNestedInput;
+
+    @Field(() => CspPorterCalendarExceptionUncheckedUpdateManyWithoutCreatedByNestedInput, {nullable:true})
+    cspPorterCalendarExceptions?: CspPorterCalendarExceptionUncheckedUpdateManyWithoutCreatedByNestedInput;
 
     @Field(() => BillingCustomerUncheckedUpdateOneWithoutUserNestedInput, {nullable:true})
     billingCustomer?: BillingCustomerUncheckedUpdateOneWithoutUserNestedInput;

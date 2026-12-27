@@ -54,6 +54,10 @@ import { CspDeescalationRequestCreateNestedManyWithoutRequestedByInput } from '.
 import { CspDeescalationRequestEventCreateNestedManyWithoutActorInput } from '../csp-deescalation-request-event/csp-deescalation-request-event-create-nested-many-without-actor.input';
 import { CspShiftHandoffCreateNestedManyWithoutAcknowledgedByInput } from '../csp-shift-handoff/csp-shift-handoff-create-nested-many-without-acknowledged-by.input';
 import { CspOperationsAuditEventCreateNestedManyWithoutActorInput } from '../csp-operations-audit-event/csp-operations-audit-event-create-nested-many-without-actor.input';
+import { CspPorterAssignmentCreateNestedManyWithoutAssignedByInput } from '../csp-porter-assignment/csp-porter-assignment-create-nested-many-without-assigned-by.input';
+import { CspPorterAssignmentCreateNestedManyWithoutEndedByInput } from '../csp-porter-assignment/csp-porter-assignment-create-nested-many-without-ended-by.input';
+import { CspPorterAssignmentEventCreateNestedManyWithoutActorInput } from '../csp-porter-assignment-event/csp-porter-assignment-event-create-nested-many-without-actor.input';
+import { CspPorterCalendarExceptionCreateNestedManyWithoutCreatedByInput } from '../csp-porter-calendar-exception/csp-porter-calendar-exception-create-nested-many-without-created-by.input';
 import { BillingCustomerCreateNestedOneWithoutUserInput } from '../billing-customer/billing-customer-create-nested-one-without-user.input';
 import { BillingSubscriptionCreateNestedManyWithoutUserInput } from '../billing-subscription/billing-subscription-create-nested-many-without-user.input';
 import { PomodoroTaskCreateNestedManyWithoutUserInput } from '../pomodoro-task/pomodoro-task-create-nested-many-without-user.input';
@@ -289,6 +293,18 @@ export class UserCreateWithoutPortfoliosInput {
 
     @Field(() => CspOperationsAuditEventCreateNestedManyWithoutActorInput, {nullable:true})
     cspOperationsAuditEvents?: CspOperationsAuditEventCreateNestedManyWithoutActorInput;
+
+    @Field(() => CspPorterAssignmentCreateNestedManyWithoutAssignedByInput, {nullable:true})
+    cspPorterAssignmentsAssigned?: CspPorterAssignmentCreateNestedManyWithoutAssignedByInput;
+
+    @Field(() => CspPorterAssignmentCreateNestedManyWithoutEndedByInput, {nullable:true})
+    cspPorterAssignmentsEnded?: CspPorterAssignmentCreateNestedManyWithoutEndedByInput;
+
+    @Field(() => CspPorterAssignmentEventCreateNestedManyWithoutActorInput, {nullable:true})
+    cspPorterAssignmentEvents?: CspPorterAssignmentEventCreateNestedManyWithoutActorInput;
+
+    @Field(() => CspPorterCalendarExceptionCreateNestedManyWithoutCreatedByInput, {nullable:true})
+    cspPorterCalendarExceptions?: CspPorterCalendarExceptionCreateNestedManyWithoutCreatedByInput;
 
     @Field(() => BillingCustomerCreateNestedOneWithoutUserInput, {nullable:true})
     billingCustomer?: BillingCustomerCreateNestedOneWithoutUserInput;

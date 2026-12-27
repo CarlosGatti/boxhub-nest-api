@@ -4,6 +4,7 @@ import { StringFieldUpdateOperationsInput } from '../prisma/string-field-update-
 import { EnumCspAdministrativeAreaTypeFieldUpdateOperationsInput } from '../prisma/enum-csp-administrative-area-type-field-update-operations.input';
 import { IntFieldUpdateOperationsInput } from '../prisma/int-field-update-operations.input';
 import { BoolFieldUpdateOperationsInput } from '../prisma/bool-field-update-operations.input';
+import { CspPorterPositionUncheckedUpdateManyWithoutAdministrativeAreaNestedInput } from '../csp-porter-position/csp-porter-position-unchecked-update-many-without-administrative-area-nested.input';
 
 @InputType()
 export class CspAdministrativeAreaUncheckedUpdateInput {
@@ -28,4 +29,7 @@ export class CspAdministrativeAreaUncheckedUpdateInput {
 
     @Field(() => BoolFieldUpdateOperationsInput, {nullable:true})
     active?: BoolFieldUpdateOperationsInput;
+
+    @Field(() => CspPorterPositionUncheckedUpdateManyWithoutAdministrativeAreaNestedInput, {nullable:true})
+    porterPositions?: CspPorterPositionUncheckedUpdateManyWithoutAdministrativeAreaNestedInput;
 }

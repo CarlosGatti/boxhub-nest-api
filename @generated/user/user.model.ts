@@ -51,6 +51,9 @@ import { CspDeescalationRequest } from '../csp-deescalation-request/csp-deescala
 import { CspDeescalationRequestEvent } from '../csp-deescalation-request-event/csp-deescalation-request-event.model';
 import { CspShiftHandoff } from '../csp-shift-handoff/csp-shift-handoff.model';
 import { CspOperationsAuditEvent } from '../csp-operations-audit-event/csp-operations-audit-event.model';
+import { CspPorterAssignment } from '../csp-porter-assignment/csp-porter-assignment.model';
+import { CspPorterAssignmentEvent } from '../csp-porter-assignment-event/csp-porter-assignment-event.model';
+import { CspPorterCalendarException } from '../csp-porter-calendar-exception/csp-porter-calendar-exception.model';
 import { BillingCustomer } from '../billing-customer/billing-customer.model';
 import { BillingSubscription } from '../billing-subscription/billing-subscription.model';
 import { PomodoroTask } from '../pomodoro-task/pomodoro-task.model';
@@ -288,6 +291,18 @@ export class User {
 
     @Field(() => [CspOperationsAuditEvent], {nullable:true})
     cspOperationsAuditEvents?: Array<CspOperationsAuditEvent>;
+
+    @Field(() => [CspPorterAssignment], {nullable:true})
+    cspPorterAssignmentsAssigned?: Array<CspPorterAssignment>;
+
+    @Field(() => [CspPorterAssignment], {nullable:true})
+    cspPorterAssignmentsEnded?: Array<CspPorterAssignment>;
+
+    @Field(() => [CspPorterAssignmentEvent], {nullable:true})
+    cspPorterAssignmentEvents?: Array<CspPorterAssignmentEvent>;
+
+    @Field(() => [CspPorterCalendarException], {nullable:true})
+    cspPorterCalendarExceptions?: Array<CspPorterCalendarException>;
 
     @Field(() => BillingCustomer, {nullable:true})
     billingCustomer?: BillingCustomer | null;

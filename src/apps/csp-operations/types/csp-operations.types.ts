@@ -37,6 +37,18 @@ export class CspOperationsContextView {
   @Field(() => Boolean)
   canManageDisplay!: boolean;
 
+  @Field(() => Boolean)
+  canViewPorters!: boolean;
+
+  @Field(() => Boolean)
+  canManagePorterPositions!: boolean;
+
+  @Field(() => Boolean)
+  canManagePorterAssignments!: boolean;
+
+  @Field(() => Boolean)
+  canManagePorterCalendar!: boolean;
+
   @Field(() => String, { nullable: true })
   scheduleUnitCode?: string | null;
 }

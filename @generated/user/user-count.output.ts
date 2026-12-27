@@ -162,6 +162,18 @@ export class UserCount {
     cspOperationsAuditEvents?: number;
 
     @Field(() => Int, {nullable:false})
+    cspPorterAssignmentsAssigned?: number;
+
+    @Field(() => Int, {nullable:false})
+    cspPorterAssignmentsEnded?: number;
+
+    @Field(() => Int, {nullable:false})
+    cspPorterAssignmentEvents?: number;
+
+    @Field(() => Int, {nullable:false})
+    cspPorterCalendarExceptions?: number;
+
+    @Field(() => Int, {nullable:false})
     billingSubscriptions?: number;
 
     @Field(() => Int, {nullable:false})

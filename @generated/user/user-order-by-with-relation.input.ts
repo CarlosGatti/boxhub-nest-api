@@ -52,6 +52,9 @@ import { CspDeescalationRequestOrderByRelationAggregateInput } from '../csp-dees
 import { CspDeescalationRequestEventOrderByRelationAggregateInput } from '../csp-deescalation-request-event/csp-deescalation-request-event-order-by-relation-aggregate.input';
 import { CspShiftHandoffOrderByRelationAggregateInput } from '../csp-shift-handoff/csp-shift-handoff-order-by-relation-aggregate.input';
 import { CspOperationsAuditEventOrderByRelationAggregateInput } from '../csp-operations-audit-event/csp-operations-audit-event-order-by-relation-aggregate.input';
+import { CspPorterAssignmentOrderByRelationAggregateInput } from '../csp-porter-assignment/csp-porter-assignment-order-by-relation-aggregate.input';
+import { CspPorterAssignmentEventOrderByRelationAggregateInput } from '../csp-porter-assignment-event/csp-porter-assignment-event-order-by-relation-aggregate.input';
+import { CspPorterCalendarExceptionOrderByRelationAggregateInput } from '../csp-porter-calendar-exception/csp-porter-calendar-exception-order-by-relation-aggregate.input';
 import { BillingCustomerOrderByWithRelationInput } from '../billing-customer/billing-customer-order-by-with-relation.input';
 import { BillingSubscriptionOrderByRelationAggregateInput } from '../billing-subscription/billing-subscription-order-by-relation-aggregate.input';
 import { PomodoroTaskOrderByRelationAggregateInput } from '../pomodoro-task/pomodoro-task-order-by-relation-aggregate.input';
@@ -294,6 +297,18 @@ export class UserOrderByWithRelationInput {
 
     @Field(() => CspOperationsAuditEventOrderByRelationAggregateInput, {nullable:true})
     cspOperationsAuditEvents?: CspOperationsAuditEventOrderByRelationAggregateInput;
+
+    @Field(() => CspPorterAssignmentOrderByRelationAggregateInput, {nullable:true})
+    cspPorterAssignmentsAssigned?: CspPorterAssignmentOrderByRelationAggregateInput;
+
+    @Field(() => CspPorterAssignmentOrderByRelationAggregateInput, {nullable:true})
+    cspPorterAssignmentsEnded?: CspPorterAssignmentOrderByRelationAggregateInput;
+
+    @Field(() => CspPorterAssignmentEventOrderByRelationAggregateInput, {nullable:true})
+    cspPorterAssignmentEvents?: CspPorterAssignmentEventOrderByRelationAggregateInput;
+
+    @Field(() => CspPorterCalendarExceptionOrderByRelationAggregateInput, {nullable:true})
+    cspPorterCalendarExceptions?: CspPorterCalendarExceptionOrderByRelationAggregateInput;
 
     @Field(() => BillingCustomerOrderByWithRelationInput, {nullable:true})
     billingCustomer?: BillingCustomerOrderByWithRelationInput;

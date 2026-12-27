@@ -4,6 +4,8 @@ import { ID } from '@nestjs/graphql';
 import { CspAdministrativeAreaType } from '../prisma/csp-administrative-area-type.enum';
 import { Int } from '@nestjs/graphql';
 import { CspOperationsFacility } from '../csp-operations-facility/csp-operations-facility.model';
+import { CspPorterPosition } from '../csp-porter-position/csp-porter-position.model';
+import { CspAdministrativeAreaCount } from './csp-administrative-area-count.output';
 
 @ObjectType()
 export class CspAdministrativeArea {
@@ -31,4 +33,10 @@ export class CspAdministrativeArea {
 
     @Field(() => CspOperationsFacility, {nullable:false})
     facility?: CspOperationsFacility;
+
+    @Field(() => [CspPorterPosition], {nullable:true})
+    porterPositions?: Array<CspPorterPosition>;
+
+    @Field(() => CspAdministrativeAreaCount, {nullable:false})
+    _count?: CspAdministrativeAreaCount;
 }

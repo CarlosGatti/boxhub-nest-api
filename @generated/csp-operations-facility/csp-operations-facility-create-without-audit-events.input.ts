@@ -9,6 +9,9 @@ import { CspAccountabilitySnapshotCreateNestedManyWithoutFacilityInput } from '.
 import { CspDeescalationRequestCreateNestedManyWithoutFacilityInput } from '../csp-deescalation-request/csp-deescalation-request-create-nested-many-without-facility.input';
 import { CspShiftHandoffCreateNestedManyWithoutFacilityInput } from '../csp-shift-handoff/csp-shift-handoff-create-nested-many-without-facility.input';
 import { CspDisplayProfileCreateNestedManyWithoutFacilityInput } from '../csp-display-profile/csp-display-profile-create-nested-many-without-facility.input';
+import { CspPorterPositionCreateNestedManyWithoutFacilityInput } from '../csp-porter-position/csp-porter-position-create-nested-many-without-facility.input';
+import { CspPorterAssignmentCreateNestedManyWithoutFacilityInput } from '../csp-porter-assignment/csp-porter-assignment-create-nested-many-without-facility.input';
+import { CspPorterWorkCalendarCreateNestedManyWithoutFacilityInput } from '../csp-porter-work-calendar/csp-porter-work-calendar-create-nested-many-without-facility.input';
 
 @InputType()
 export class CspOperationsFacilityCreateWithoutAuditEventsInput {
@@ -57,4 +60,13 @@ export class CspOperationsFacilityCreateWithoutAuditEventsInput {
 
     @Field(() => CspDisplayProfileCreateNestedManyWithoutFacilityInput, {nullable:true})
     displayProfiles?: CspDisplayProfileCreateNestedManyWithoutFacilityInput;
+
+    @Field(() => CspPorterPositionCreateNestedManyWithoutFacilityInput, {nullable:true})
+    porterPositions?: CspPorterPositionCreateNestedManyWithoutFacilityInput;
+
+    @Field(() => CspPorterAssignmentCreateNestedManyWithoutFacilityInput, {nullable:true})
+    porterAssignments?: CspPorterAssignmentCreateNestedManyWithoutFacilityInput;
+
+    @Field(() => CspPorterWorkCalendarCreateNestedManyWithoutFacilityInput, {nullable:true})
+    porterWorkCalendars?: CspPorterWorkCalendarCreateNestedManyWithoutFacilityInput;
 }

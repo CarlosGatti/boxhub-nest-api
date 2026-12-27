@@ -12,6 +12,9 @@ import { CspDeescalationRequestOrderByRelationAggregateInput } from '../csp-dees
 import { CspShiftHandoffOrderByRelationAggregateInput } from '../csp-shift-handoff/csp-shift-handoff-order-by-relation-aggregate.input';
 import { CspDisplayProfileOrderByRelationAggregateInput } from '../csp-display-profile/csp-display-profile-order-by-relation-aggregate.input';
 import { CspOperationsAuditEventOrderByRelationAggregateInput } from '../csp-operations-audit-event/csp-operations-audit-event-order-by-relation-aggregate.input';
+import { CspPorterPositionOrderByRelationAggregateInput } from '../csp-porter-position/csp-porter-position-order-by-relation-aggregate.input';
+import { CspPorterAssignmentOrderByRelationAggregateInput } from '../csp-porter-assignment/csp-porter-assignment-order-by-relation-aggregate.input';
+import { CspPorterWorkCalendarOrderByRelationAggregateInput } from '../csp-porter-work-calendar/csp-porter-work-calendar-order-by-relation-aggregate.input';
 
 @InputType()
 export class CspOperationsFacilityOrderByWithRelationInput {
@@ -66,4 +69,13 @@ export class CspOperationsFacilityOrderByWithRelationInput {
 
     @Field(() => CspOperationsAuditEventOrderByRelationAggregateInput, {nullable:true})
     auditEvents?: CspOperationsAuditEventOrderByRelationAggregateInput;
+
+    @Field(() => CspPorterPositionOrderByRelationAggregateInput, {nullable:true})
+    porterPositions?: CspPorterPositionOrderByRelationAggregateInput;
+
+    @Field(() => CspPorterAssignmentOrderByRelationAggregateInput, {nullable:true})
+    porterAssignments?: CspPorterAssignmentOrderByRelationAggregateInput;
+
+    @Field(() => CspPorterWorkCalendarOrderByRelationAggregateInput, {nullable:true})
+    porterWorkCalendars?: CspPorterWorkCalendarOrderByRelationAggregateInput;
 }

@@ -11,6 +11,9 @@ import { CspDeescalationRequest } from '../csp-deescalation-request/csp-deescala
 import { CspShiftHandoff } from '../csp-shift-handoff/csp-shift-handoff.model';
 import { CspDisplayProfile } from '../csp-display-profile/csp-display-profile.model';
 import { CspOperationsAuditEvent } from '../csp-operations-audit-event/csp-operations-audit-event.model';
+import { CspPorterPosition } from '../csp-porter-position/csp-porter-position.model';
+import { CspPorterAssignment } from '../csp-porter-assignment/csp-porter-assignment.model';
+import { CspPorterWorkCalendar } from '../csp-porter-work-calendar/csp-porter-work-calendar.model';
 import { CspOperationsFacilityCount } from './csp-operations-facility-count.output';
 
 @ObjectType()
@@ -66,6 +69,15 @@ export class CspOperationsFacility {
 
     @Field(() => [CspOperationsAuditEvent], {nullable:true})
     auditEvents?: Array<CspOperationsAuditEvent>;
+
+    @Field(() => [CspPorterPosition], {nullable:true})
+    porterPositions?: Array<CspPorterPosition>;
+
+    @Field(() => [CspPorterAssignment], {nullable:true})
+    porterAssignments?: Array<CspPorterAssignment>;
+
+    @Field(() => [CspPorterWorkCalendar], {nullable:true})
+    porterWorkCalendars?: Array<CspPorterWorkCalendar>;
 
     @Field(() => CspOperationsFacilityCount, {nullable:false})
     _count?: CspOperationsFacilityCount;

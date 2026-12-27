@@ -1,0 +1,14 @@
+import { registerEnumType } from '@nestjs/graphql';
+
+export enum CspPorterAssignmentEventType {
+    ASSIGNED = "ASSIGNED",
+    VOLUNTARY_WITHDRAWAL = "VOLUNTARY_WITHDRAWAL",
+    ADMINISTRATIVE_DISQUALIFICATION = "ADMINISTRATIVE_DISQUALIFICATION",
+    ASSIGNMENT_COMPLETED = "ASSIGNMENT_COMPLETED",
+    ASSIGNMENT_CANCELLED = "ASSIGNMENT_CANCELLED",
+    REPLACEMENT_RECORDED = "REPLACEMENT_RECORDED",
+    ADMINISTRATIVE_CORRECTION = "ADMINISTRATIVE_CORRECTION"
+}
+
+
+registerEnumType(CspPorterAssignmentEventType, { name: 'CspPorterAssignmentEventType', description: undefined })

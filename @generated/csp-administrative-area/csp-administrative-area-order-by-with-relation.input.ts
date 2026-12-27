@@ -2,6 +2,7 @@ import { Field } from '@nestjs/graphql';
 import { InputType } from '@nestjs/graphql';
 import { SortOrder } from '../prisma/sort-order.enum';
 import { CspOperationsFacilityOrderByWithRelationInput } from '../csp-operations-facility/csp-operations-facility-order-by-with-relation.input';
+import { CspPorterPositionOrderByRelationAggregateInput } from '../csp-porter-position/csp-porter-position-order-by-relation-aggregate.input';
 
 @InputType()
 export class CspAdministrativeAreaOrderByWithRelationInput {
@@ -29,4 +30,7 @@ export class CspAdministrativeAreaOrderByWithRelationInput {
 
     @Field(() => CspOperationsFacilityOrderByWithRelationInput, {nullable:true})
     facility?: CspOperationsFacilityOrderByWithRelationInput;
+
+    @Field(() => CspPorterPositionOrderByRelationAggregateInput, {nullable:true})
+    porterPositions?: CspPorterPositionOrderByRelationAggregateInput;
 }

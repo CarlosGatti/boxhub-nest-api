@@ -6,6 +6,7 @@ import { DateTimeFieldUpdateOperationsInput } from '../prisma/date-time-field-up
 import { NullableDateTimeFieldUpdateOperationsInput } from '../prisma/nullable-date-time-field-update-operations.input';
 import { CspHousingAssignmentUncheckedUpdateManyWithoutInmateNestedInput } from '../csp-housing-assignment/csp-housing-assignment-unchecked-update-many-without-inmate-nested.input';
 import { CspInmateTemporaryStatusUncheckedUpdateManyWithoutInmateNestedInput } from '../csp-inmate-temporary-status/csp-inmate-temporary-status-unchecked-update-many-without-inmate-nested.input';
+import { CspPorterAssignmentUncheckedUpdateManyWithoutInmateNestedInput } from '../csp-porter-assignment/csp-porter-assignment-unchecked-update-many-without-inmate-nested.input';
 
 @InputType()
 export class CspInmateUncheckedUpdateWithoutRequestsInput {
@@ -42,4 +43,7 @@ export class CspInmateUncheckedUpdateWithoutRequestsInput {
 
     @Field(() => CspInmateTemporaryStatusUncheckedUpdateManyWithoutInmateNestedInput, {nullable:true})
     temporaryStatus?: CspInmateTemporaryStatusUncheckedUpdateManyWithoutInmateNestedInput;
+
+    @Field(() => CspPorterAssignmentUncheckedUpdateManyWithoutInmateNestedInput, {nullable:true})
+    porterAssignments?: CspPorterAssignmentUncheckedUpdateManyWithoutInmateNestedInput;
 }

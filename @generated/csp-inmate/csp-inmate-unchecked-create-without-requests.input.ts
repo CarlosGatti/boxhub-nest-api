@@ -3,6 +3,7 @@ import { InputType } from '@nestjs/graphql';
 import { CspInmateRecordStatus } from '../prisma/csp-inmate-record-status.enum';
 import { CspHousingAssignmentUncheckedCreateNestedManyWithoutInmateInput } from '../csp-housing-assignment/csp-housing-assignment-unchecked-create-nested-many-without-inmate.input';
 import { CspInmateTemporaryStatusUncheckedCreateNestedManyWithoutInmateInput } from '../csp-inmate-temporary-status/csp-inmate-temporary-status-unchecked-create-nested-many-without-inmate.input';
+import { CspPorterAssignmentUncheckedCreateNestedManyWithoutInmateInput } from '../csp-porter-assignment/csp-porter-assignment-unchecked-create-nested-many-without-inmate.input';
 
 @InputType()
 export class CspInmateUncheckedCreateWithoutRequestsInput {
@@ -39,4 +40,7 @@ export class CspInmateUncheckedCreateWithoutRequestsInput {
 
     @Field(() => CspInmateTemporaryStatusUncheckedCreateNestedManyWithoutInmateInput, {nullable:true})
     temporaryStatus?: CspInmateTemporaryStatusUncheckedCreateNestedManyWithoutInmateInput;
+
+    @Field(() => CspPorterAssignmentUncheckedCreateNestedManyWithoutInmateInput, {nullable:true})
+    porterAssignments?: CspPorterAssignmentUncheckedCreateNestedManyWithoutInmateInput;
 }

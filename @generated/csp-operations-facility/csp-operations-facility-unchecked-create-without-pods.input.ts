@@ -8,6 +8,9 @@ import { CspDeescalationRequestUncheckedCreateNestedManyWithoutFacilityInput } f
 import { CspShiftHandoffUncheckedCreateNestedManyWithoutFacilityInput } from '../csp-shift-handoff/csp-shift-handoff-unchecked-create-nested-many-without-facility.input';
 import { CspDisplayProfileUncheckedCreateNestedManyWithoutFacilityInput } from '../csp-display-profile/csp-display-profile-unchecked-create-nested-many-without-facility.input';
 import { CspOperationsAuditEventUncheckedCreateNestedManyWithoutFacilityInput } from '../csp-operations-audit-event/csp-operations-audit-event-unchecked-create-nested-many-without-facility.input';
+import { CspPorterPositionUncheckedCreateNestedManyWithoutFacilityInput } from '../csp-porter-position/csp-porter-position-unchecked-create-nested-many-without-facility.input';
+import { CspPorterAssignmentUncheckedCreateNestedManyWithoutFacilityInput } from '../csp-porter-assignment/csp-porter-assignment-unchecked-create-nested-many-without-facility.input';
+import { CspPorterWorkCalendarUncheckedCreateNestedManyWithoutFacilityInput } from '../csp-porter-work-calendar/csp-porter-work-calendar-unchecked-create-nested-many-without-facility.input';
 
 @InputType()
 export class CspOperationsFacilityUncheckedCreateWithoutPodsInput {
@@ -56,4 +59,13 @@ export class CspOperationsFacilityUncheckedCreateWithoutPodsInput {
 
     @Field(() => CspOperationsAuditEventUncheckedCreateNestedManyWithoutFacilityInput, {nullable:true})
     auditEvents?: CspOperationsAuditEventUncheckedCreateNestedManyWithoutFacilityInput;
+
+    @Field(() => CspPorterPositionUncheckedCreateNestedManyWithoutFacilityInput, {nullable:true})
+    porterPositions?: CspPorterPositionUncheckedCreateNestedManyWithoutFacilityInput;
+
+    @Field(() => CspPorterAssignmentUncheckedCreateNestedManyWithoutFacilityInput, {nullable:true})
+    porterAssignments?: CspPorterAssignmentUncheckedCreateNestedManyWithoutFacilityInput;
+
+    @Field(() => CspPorterWorkCalendarUncheckedCreateNestedManyWithoutFacilityInput, {nullable:true})
+    porterWorkCalendars?: CspPorterWorkCalendarUncheckedCreateNestedManyWithoutFacilityInput;
 }

@@ -57,6 +57,9 @@ import { CspDeescalationRequestListRelationFilter } from '../csp-deescalation-re
 import { CspDeescalationRequestEventListRelationFilter } from '../csp-deescalation-request-event/csp-deescalation-request-event-list-relation-filter.input';
 import { CspShiftHandoffListRelationFilter } from '../csp-shift-handoff/csp-shift-handoff-list-relation-filter.input';
 import { CspOperationsAuditEventListRelationFilter } from '../csp-operations-audit-event/csp-operations-audit-event-list-relation-filter.input';
+import { CspPorterAssignmentListRelationFilter } from '../csp-porter-assignment/csp-porter-assignment-list-relation-filter.input';
+import { CspPorterAssignmentEventListRelationFilter } from '../csp-porter-assignment-event/csp-porter-assignment-event-list-relation-filter.input';
+import { CspPorterCalendarExceptionListRelationFilter } from '../csp-porter-calendar-exception/csp-porter-calendar-exception-list-relation-filter.input';
 import { BillingCustomerNullableRelationFilter } from '../billing-customer/billing-customer-nullable-relation-filter.input';
 import { BillingSubscriptionListRelationFilter } from '../billing-subscription/billing-subscription-list-relation-filter.input';
 import { PomodoroTaskListRelationFilter } from '../pomodoro-task/pomodoro-task-list-relation-filter.input';
@@ -308,6 +311,18 @@ export class UserWhereInput {
 
     @Field(() => CspOperationsAuditEventListRelationFilter, {nullable:true})
     cspOperationsAuditEvents?: CspOperationsAuditEventListRelationFilter;
+
+    @Field(() => CspPorterAssignmentListRelationFilter, {nullable:true})
+    cspPorterAssignmentsAssigned?: CspPorterAssignmentListRelationFilter;
+
+    @Field(() => CspPorterAssignmentListRelationFilter, {nullable:true})
+    cspPorterAssignmentsEnded?: CspPorterAssignmentListRelationFilter;
+
+    @Field(() => CspPorterAssignmentEventListRelationFilter, {nullable:true})
+    cspPorterAssignmentEvents?: CspPorterAssignmentEventListRelationFilter;
+
+    @Field(() => CspPorterCalendarExceptionListRelationFilter, {nullable:true})
+    cspPorterCalendarExceptions?: CspPorterCalendarExceptionListRelationFilter;
 
     @Field(() => BillingCustomerNullableRelationFilter, {nullable:true})
     billingCustomer?: BillingCustomerNullableRelationFilter;

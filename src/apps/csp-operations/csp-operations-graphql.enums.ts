@@ -7,3 +7,6 @@ export { CspDeescalationStatus } from '@generated/prisma/csp-deescalation-status
 export { CspDisplayPrivacyMode } from '@generated/prisma/csp-display-privacy-mode.enum';
 export { CspDisplayTheme } from '@generated/prisma/csp-display-theme.enum';
 export { CspAccountabilitySnapshotSource } from '@generated/prisma/csp-accountability-snapshot-source.enum';
+export { CspPorterAssignmentStatus } from '@generated/prisma/csp-porter-assignment-status.enum';
+export { CspPorterAssignmentEventType } from '@generated/prisma/csp-porter-assignment-event-type.enum';
+export { CspPorterCalendarExceptionType } from '@generated/prisma/csp-porter-calendar-exception-type.enum';

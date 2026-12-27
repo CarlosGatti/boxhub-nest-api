@@ -7,9 +7,10 @@ import { CspOperationsAuditService } from './csp-operations-audit.service';
 import { CspOperationsService } from './csp-operations.service';
 import { CspOperationsResolver } from './csp-operations.resolver';
 import { CspDisplayBoardResolver } from './csp-display-board.resolver';
+import { PortersModule } from './porters/porters.module';
 
 @Module({
-  imports: [AuthModule],
+  imports: [AuthModule, PortersModule],
   providers: [
     PrismaService,
     CspFacilityAccessService,
